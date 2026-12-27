@@ -1,0 +1,121 @@
+# Manager for nac_unchained (Omelnyk55)
+
+[![Aligned Release](https://img.shields.io/badge/nac__unchained-v2.0-blue)](https://github.com/Omelnyk55/nac_unchained/releases)
+[![Target Hardware](https://img.shields.io/badge/Hardware-NAC%20Wave%204%20(HW19%20%2F%20HW21)-success)](#compatibility)
+[![Languages](https://img.shields.io/badge/UI-EN%20%7C%20TR%20%7C%20FR%20%7C%20RU-informational)](#features)
+[![Upstream License](https://img.shields.io/badge/Upstream%20License-PolyForm%20Noncommercial%201.0.0-orange)](https://github.com/Omelnyk55/nac_unchained/blob/main/LICENSE)
+
+An experimental Android utility for deploying, configuring, updating, pausing, and uninstalling [**Omelnyk55/nac_unchained**](https://github.com/Omelnyk55/nac_unchained) (`Nac_Unchained_v2.0`) on rooted **PSA / Stellantis NAC Wave 4 (HW19 & HW21)** head units directly from an Android phone over SSH.
+
+> **Important:** This app is an independent, experimental runner that executes the official `nac_unchained` scripts **verbatim** (`install-all.sh`, `uninstall-all.sh`, `check-clean.sh`). Read the [Disclaimer](DISCLAIMER.md) before connecting to a vehicle. **Never run on NAC Wave 2.**
+
+---
+
+## Documentation
+
+| Document | Contents |
+| :--- | :--- |
+| **[GUIDE.md](GUIDE.md)** | Step-by-step install, update, pre-install config, pause/uninstall, and USB/ZIP manual export |
+| **[HELP.md](HELP.md)** | SSH/network troubleshooting, Android 17+ Local Network permission, interactive prompts, and FAQ |
+| **[CREDITS.md](CREDITS.md)** | Upstream authors, community contributors, license summary, and Android open-source libraries |
+| **[DISCLAIMER.md](DISCLAIMER.md)** | Zero-liability notice, Wave 4-only warning, and noncommercial terms |
+
+---
+
+## Compatibility
+
+- **Supported Head Units:** PSA / Stellantis **NAC Wave 4 (HW19 & HW21)** only
+- **Blocked:** **NAC Wave 2** (installation is blocked in-app when detected or warned)
+- **Tested Firmwares (per `nac_unchained` v2.0):**
+  - `44.07.33.32`
+  - `44.06.44.22`
+  - `44.07.05.22`
+  - `44.02.16.52`
+- **Root / SSH Access:** Requires root SSH access on the head unit (e.g., via [`ludwig-v/open-my-nac`](https://github.com/ludwig-v/open-my-nac) on ESP32-S3).
+- **Android Minimum:** Android 7.0 (`minSdk 24`), tested through Android 17 (`targetSdk 37`).
+- **App Package:** `com.aistudio.nacunchained.xkrpvm` (version `22.0`).
+
+---
+
+## Modules (`Nac_Unchained_v2.0`, 01–10)
+
+| # | Folder | Summary | `check-clean.sh` |
+| :-: | :--- | :--- | :-: |
+| 01 | `01_AA_AutoStart` | Automatically launches Android Auto when connected via USB, similar to CarPlay | Yes |
+| 02 | `02_Wireless_AA_CarPlay` | Wireless Android Auto and Apple CarPlay via built-in Wi-Fi *(v2.0: call & Siri fixes)* | — |
+| 03 | `03_True_Fullscreen` | Expands AA/CarPlay to true 1920×720 fullscreen *(v2.0: low-res/offset options & stock fallback)* | Yes |
+| 04 | `04_Cluster_Nav_From_Phone` | Legacy cluster mirroring *(deprecated in favor of `06_AA_Proxy_Cluster_Map`)* | — |
+| 05 | `05_Speed_And_Touch` | Doubles framerate (AA 60 FPS), improves touch response, drag CarPlay map with a finger | — |
+| 06 | `06_AA_Proxy_Cluster_Map` | Streams Google Maps, Waze & Apple Maps to the digital cluster *(v2.0: ~3× faster CarPlay map, 6 car presets, dynamic sizing, wired CarPlay maneuver arrows, decoder recovery, cold-start persistence, `payload/config`)* | — |
+| 07 | `07_Debloating` | Disables 5 unnecessary engineering/diagnostic services to reduce CPU load | Yes |
+| 08 | `08_Rear_Camera_Tweaks` | Wide rear camera view, sharpening, 25 FPS (VP1; auto-skipped on 360° VP2) | — |
+| 09 | `09_Themes_Menus` | Peugeot only (VP1): replaces themes 3 & 5, adds DS themes 7 SAPPHIRE & 8 CASHMERE, fixes color sync | — |
+| 10 | `10_Misc_Stuff` | CarPlay (wired) track metadata & album art on cluster, plus AA track text for older clusters | — |
+
+---
+
+## Features
+
+- **Pinned Verified Baseline (`Nac_Unchained_v2.0`):** Never auto-updates installer scripts or module definitions. Checks GitHub for newer releases/commits and notifies you only.
+- **Double Integrity Verification:**
+  1. **Local:** Verifies archive structure (`_framework`, `install-all.sh`, `uninstall-all.sh`, `README.md`, `LICENSE`, `01`–`10`), file sizes, MD5, and SHA-256.
+  2. **Remote (on NAC):** Transfers a single verified `.tar` archive (with automatic per-file SFTP fallback), verifies file sizes and MD5 inside `/var/temp/NAC_UNCHAINED`, and only then applies config overrides and executes `install-all.sh`.
+- **Selected-Module Pre-Install Settings:**
+  - Automatically hides configurations for modules you have not selected (including the **Module 06 Vehicle / Cluster Preset** section when Module 06 is excluded).
+  - Displays each option's **default value**, a **hint** (parsed from single- or multi-line `#` / `;` comments and inline comments, with verified v2.0 layout descriptions for `PICTURE`, `CROP_...`, `SIZE_...`, `CROP_FULL_ROUTE`, and `CROP_WINDOW_ROUTE`), and a **Modified** badge whenever a value differs from default.
+  - Preserves comments, quoting, and strict Unix **LF** line endings when applying overrides after remote integrity verification.
+  - Scopes deployed overrides and Module 06 auto-reply strictly to the target module selection.
+- **Live Interactive PTY Prompts:** Surfaces a top prompt card during `install-all.sh` / uninstall execution with quick buttons (`Yes (y)`, `No (n)`, numbered car presets up to 8 choices, `all`), free text input, Enter, and Ctrl+C.
+- **Safe Lifecycle Controls:** Temporary pause/resume via `/opt/nac-unchained/features/<module>/DISABLED`, official uninstall via `uninstall-all.sh`, factory backup verification under `/opt/nac-unchained/backup/`, read-only `check-clean.sh` execution, and NAC reboot control.
+- **Modern SSH Compatibility:** Powered by `mwiede/jsch` with lightweight **Bouncy Castle** adapters (`curve25519-sha256`, `ssh-ed25519`, `chacha20-poly1305@openssh.com`) for NAC OpenSSH 8.5, including passwordless root login.
+- **LAN Discovery:** Built-in SSH host scanner tuned for ESP32-S3 SoftAP (`192.168.4.x`) networks so you do not confuse `192.168.4.1` with the NAC IP.
+- **Manual USB / ZIP Fallback:** Export the verified package locally if SSH is unavailable.
+- **4 Languages & Adaptive M3 UI:** Full localization in **English**, **Turkish**, **French**, and **Russian**, with dynamic theming, dark/light/system mode, and accessible Material 3 layouts.
+
+---
+
+## Permissions
+
+Only the minimum permissions required for GitHub release checks and local SSH communication are declared:
+
+| Permission | Purpose |
+| :--- | :--- |
+| `INTERNET` | Check/download `Omelnyk55/nac_unchained` from GitHub and connect to the NAC over SSH |
+| `ACCESS_NETWORK_STATE` | Inspect connectivity state before network checks and LAN scanning |
+| `ACCESS_LOCAL_NETWORK` | Reach LAN hosts (`192.168.4.x`) on Android 17+ without silent packet drops |
+
+Cleartext HTTP traffic is disabled (`usesCleartextTraffic="false"`). No location, camera, microphone, or broad storage permissions are requested.
+
+---
+
+## Tech Stack
+
+- **Language & UI:** Kotlin, Jetpack Compose, Material 3, Navigation Compose
+- **Architecture:** MVVM with `ViewModel` + `StateFlow` / `collectAsStateWithLifecycle`
+- **Persistence:** Room (module cache & history), DataStore Preferences (settings, language, SSH profile, pre-install config)
+- **Networking & Crypto:** Retrofit, OkHttp, Moshi, JSch (`com.github.mwiede:jsch`), Bouncy Castle (`bcprov-jdk18on`)
+- **Images & Testing:** Coil, JUnit, Robolectric, Compose UI Test
+
+---
+
+## Build & Test
+
+1. Open the repository in Android Studio (or use Gradle CLI with JDK 11+).
+2. Run unit & Robolectric tests:
+   ```bash
+   ./gradlew :app:testDebugUnitTest
+   ```
+3. Assemble debug APK:
+   ```bash
+   ./gradlew :app:assembleDebug
+   ```
+
+> **Note:** No API keys are required to use GitHub release checks or SSH deployment.
+
+---
+
+## License & Attribution
+
+- Upstream project **`nac_unchained`** by **Omelnyk55** is licensed under [**PolyForm Noncommercial 1.0.0**](https://github.com/Omelnyk55/nac_unchained/blob/main/LICENSE) (personal, research, and hobby use only — commercial use, resale, or paid installation is strictly prohibited).
+- Root & SSH tooling **`open-my-nac`** is created by **ludwig-v**.
+- See [CREDITS.md](CREDITS.md) and [DISCLAIMER.md](DISCLAIMER.md) for full details.

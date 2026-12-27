@@ -369,8 +369,10 @@ object AppStringsEn : AppStrings {
     override val helpFaqs = listOf(
         LocalizedGuideStep("?", "Should I leave the password blank?", "open-my-nac provides passwordless root SSH by default; leave the password field empty unless you set one manually."),
         LocalizedGuideStep("?", "What should I pick when updating Module 06?", "If Module 06 is already installed, choose 'Keep Existing (Enter)'. Selecting a car preset replaces your current layout settings."),
+        LocalizedGuideStep("?", "Why are some module settings hidden?", "Pre-Install Settings only shows configs for selected modules (plus global/root files), hiding Module 06 presets when Module 06 isn't selected. Each entry displays its default value and hint."),
         LocalizedGuideStep("?", "Pause (DISABLED) vs. Uninstall?", "Pause only adds a DISABLED flag while keeping backups; uninstall executes the official script and restores original files."),
         LocalizedGuideStep("?", "Why not mix module versions?", "The _framework files differ across releases. Mixing v1.6 and v2.0 can cause broken cluster or framework behavior—always reinstall all active modules together."),
+        LocalizedGuideStep("?", "Do I need to back up /var/temp/NAC_UNCHAINED before updating?", "Yes, if you placed personal files there. Upgrades delete and recreate /var/temp/NAC_UNCHAINED before deploying the verified archive."),
         LocalizedGuideStep("?", "Why doesn't the app auto-update scripts?", "For head-unit safety, the Manager stays pinned to verified v2.0 and only notifies you when newer upstream changes appear."),
     )
 }

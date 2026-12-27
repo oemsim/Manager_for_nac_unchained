@@ -347,14 +347,16 @@ object AppStringsTr : AppStrings {
         LocalizedGuideStep("2", "Android 17+ Yerel Ağ İzni", "Android 17 cihazlarda 'Yerel Ağ Erişimi' izni verilmeden 192.168.4.x adresine giden paketler sessizce düşürülür (zaman aşımı). İzin uyarısı çıkarsa 'İzin Ver' deyin veya uygulama Ayarlarından açın."),
         LocalizedGuideStep("3", "Wi-Fi Yönlendirmesi & Mobil Veri", "İnterneti olmayan OPEN-MY-NAC ağına bağlıyken telefon bazı durumlarda trafiği mobil veriye yönlendirebilir. Bağlantı koparsa mobil veriyi ve VPN'i geçici olarak kapatın."),
         LocalizedGuideStep("4", "SSH Anahtar & Algoritma Desteği", "NAC OpenSSH 8.5 yalnızca curve25519-sha256 ve ssh-ed25519 kullanabilir. Uygulama yerleşik Bouncy Castle desteği ile bunu otomatik sağlar; şifre sorulmadan root girişi desteklenir."),
-        LocalizedGuideStep("5", "Kurulum Sırasındaki Soruları Yanıtlama", "install-all.sh veya kaldırma scripti soru sorduğunda ekranın üstünde 'NAC Yanıt Bekliyor' kartı açılır. 'Evet (y)', 'Hayır (n)', 'all' veya serbest metin gönderip Enter'a basın."),
+        LocalizedGuideStep("5", "Kurulum Sırasındaki Soruları Yanıtlama", "install-all.sh veya kaldırma scripti soru sorduğunda ekranın üstünde 'NAC Yanıt Bekliyor' kartı açılır. 'Evet (y)', 'Hayır (n)', numaralı araç ön ayarları, 'all' veya serbest metin gönderip Enter'a basın."),
         LocalizedGuideStep("6", "Manuel USB / ZIP Yedeği", "SSH kullanılamıyorsa doğrulanmış paketi 'USB / ZIP Kaydet' ile dışa aktarıp bilgisayardan resmi kurulum adımlarıyla aktarabilirsiniz."),
     )
     override val helpFaqs = listOf(
         LocalizedGuideStep("?", "Parola alanını boş bırakmalı mıyım?", "open-my-nac root SSH erişimi varsayılan olarak parolasızdır; özel bir parola koymadıysanız boş bırakabilirsiniz."),
         LocalizedGuideStep("?", "Modül 06 güncellenirken ne seçmeliyim?", "Modül 06 zaten kuruluysa 'Mevcudu Koru (Enter)' seçin. Yeni bir araç ön ayarı seçmek önceki ayarlarınızın üzerine yazar."),
+        LocalizedGuideStep("?", "Bazı modül ayarları neden gizli?", "Kurulum Öncesi Ayarlar yalnızca seçili modüllerin ayarlarını (ve genel dosyaları) gösterir; Modül 06 seçili değilse ön ayarları da gizlenir. Her seçenek varsayılan değerini ve ipucunu gösterir."),
         LocalizedGuideStep("?", "Duraklatma (DISABLED) ile Kaldırma farkı nedir?", "Duraklatma yalnızca DISABLED bayrağı oluşturur ve yedekleri korur; kaldırma ise resmi uninstall scriptini çalıştırıp orijinal dosyaları geri yükler."),
         LocalizedGuideStep("?", "Neden farklı sürüm modüllerini karıştırmamalıyım?", "v2.0 ve eski sürümlerin _framework dosyaları farklıdır. Karışık kurulum beklenmedik hatalara yol açar; tüm kurulu modülleri birlikte yeniden kurun."),
+        LocalizedGuideStep("?", "Güncellemeden önce /var/temp/NAC_UNCHAINED yedeklemeli miyim?", "İçinde kendi özel dosyalarınız varsa evet; yükseltme sırasında bu klasör silinip yeniden oluşturulur."),
         LocalizedGuideStep("?", "Uygulama neden otomatik güncellenmiyor?", "Araç güvenliği için Manager yalnızca doğrulanan v2.0 tabanıyla çalışır. GitHub'da yeni değişiklik görürseniz yalnızca bildirim alırsınız."),
     )
 }

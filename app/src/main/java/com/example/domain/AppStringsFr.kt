@@ -363,14 +363,16 @@ object AppStringsFr : AppStrings {
         LocalizedGuideStep("2", "Autorisation réseau local Android 17+", "Sur Android 17+, les paquets vers 192.168.4.x sont bloqués silencieusement sans l'autorisation « Réseau local ». Accordez-la lorsque demandé."),
         LocalizedGuideStep("3", "Routage Wi-Fi & données mobiles", "Sur un Wi-Fi sans internet, certains téléphones basculent vers la 4G/VPN. Coupez temporairement les données mobiles et le VPN en cas d'échec."),
         LocalizedGuideStep("4", "Algorithmes SSH modernes", "OpenSSH 8.5 du NAC peut exiger curve25519-sha256 et ssh-ed25519. Bouncy Castle intégré les active automatiquement, y compris root sans mot de passe."),
-        LocalizedGuideStep("5", "Répondre aux questions du script", "Lorsqu'install-all.sh pose une question, la carte « Le NAC attend une réponse » apparaît avec les boutons rapides (« Oui (y) », « Non (n) », « all »), texte libre, Entrée et Ctrl+C."),
+        LocalizedGuideStep("5", "Répondre aux questions du script", "Lorsqu'install-all.sh pose une question, la carte « Le NAC attend une réponse » apparaît avec les boutons rapides (« Oui (y) », « Non (n) », préréglages véhicule numérotés, « all »), texte libre, Entrée et Ctrl+C."),
         LocalizedGuideStep("6", "Export USB / ZIP manuel", "Si le SSH est indisponible, exportez le paquet vérifié via « Enregistrer USB / ZIP manuel » et suivez la procédure officielle sur ordinateur."),
     )
     override val helpFaqs = listOf(
         LocalizedGuideStep("?", "Laisser le mot de passe vide ?", "open-my-nac configure un accès root SSH sans mot de passe par défaut ; laissez vide sauf modification personnelle."),
         LocalizedGuideStep("?", "Que choisir lors d'une mise à jour du Module 06 ?", "Si le Module 06 est déjà installé, choisissez « Conserver (Entrée) ». Choisir un nouveau préréglage véhicule remplace vos réglages actuels."),
+        LocalizedGuideStep("?", "Pourquoi certains réglages sont-ils masqués ?", "Les paramètres pré-installation affichent uniquement les modules sélectionnés (et les fichiers globaux). Le Module 06 est masqué s'il n'est pas sélectionné. Chaque option indique sa valeur par défaut et son aide."),
         LocalizedGuideStep("?", "Pause (DISABLED) ou désinstallation ?", "La pause ajoute simplement un fichier DISABLED ; la désinstallation restaure les fichiers d'origine via le script officiel."),
         LocalizedGuideStep("?", "Pourquoi ne pas mélanger les versions ?", "Le dossier _framework diffère entre versions. Mélanger v1.6 et v2.0 provoque des anomalies ; réinstallez tous vos modules ensemble."),
+        LocalizedGuideStep("?", "Sauvegarder /var/temp/NAC_UNCHAINED avant mise à jour ?", "Oui si vous y avez mis des fichiers personnels : le dossier est supprimé puis recréé avant chaque déploiement vérifié."),
         LocalizedGuideStep("?", "Pourquoi aucune mise à jour automatique ?", "Pour la sécurité du NAC, le Manager reste verrouillé sur la v2.0 vérifiée et notifie uniquement les changements GitHub."),
     )
 }

@@ -91,7 +91,7 @@ object VerifiedBaseline {
         ),
         CreditEntry(
             name = "Açık Kaynak Android Kütüphaneleri",
-            role = "Jetpack Compose, Material 3, Retrofit, OkHttp, Moshi, Room, DataStore, Coil, JSch (mwiede)",
+            role = "Jetpack Compose, Material 3, Retrofit, OkHttp, Moshi, Room, DataStore, Coil, JSch (mwiede), Bouncy Castle",
             url = null,
         ),
     )

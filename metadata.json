@@ -1,6 +1,6 @@
 {
   "name": "Manager for nac_unchained (Omelnyk55)",
-  "description": "Nac_Unchained_v1.6 (Omelnyk55) uyumlu, bütünlük doğrulamalı PSA NAC Wave 4 Android kurulum aracı",
+  "description": "Nac_Unchained_v2.0 (Omelnyk55) uyumlu, bütünlük doğrulamalı PSA NAC Wave 4 Android kurulum aracı",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
