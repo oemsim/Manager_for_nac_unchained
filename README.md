@@ -33,7 +33,7 @@ An experimental Android utility for deploying, configuring, updating, pausing, a
   - `44.02.16.52`
 - **Root / SSH Access:** Requires root SSH access on the head unit (e.g., via [`ludwig-v/open-my-nac`](https://github.com/ludwig-v/open-my-nac) on ESP32-S3).
 - **Android Minimum:** Android 7.0 (`minSdk 24`), tested through Android 17 (`targetSdk 37`).
-- **App Package:** `com.aistudio.nacunchained.xkrpvm` (version `22.0`).
+- **App Package:** `com.aistudio.nacunchained.xkrpvm` (version `23.0`, build `23`).
 
 ---
 
@@ -111,6 +111,16 @@ Cleartext HTTP traffic is disabled (`usesCleartextTraffic="false"`). No location
    ```
 
 > **Note:** No API keys are required to use GitHub release checks or SSH deployment.
+
+---
+
+## Test APK Releases for Testers
+
+A GitHub Actions workflow is included at [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml):
+
+1. Sync this repository to GitHub.
+2. Open **Actions → Build & Publish Test APK → Run workflow** (keep **Publish APK as a GitHub Pre-release** checked), or push a tag like `v23.0-test`.
+3. The workflow runs unit tests, builds an installable signed tester APK (with the consistent project keystore from `debug.keystore.base64` — or switches to a full release APK if you add `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` repository secrets), attaches the `.apk` + `.sha256` checksum as a workflow artifact, and publishes a **GitHub Pre-release** for testers.
 
 ---
 
