@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Manager for nac_unchained (Omelnyk55)</string>
+    <string name="tab_overview">Accueil</string>
+    <string name="tab_modules">Modules</string>
+    <string name="tab_deploy">Unité</string>
+    <string name="tab_updates">Infos</string>
+    <string name="hero_subtitle">PSA / Stellantis NAC Wave 4 (HW19 &amp; HW21)</string>
+    <string name="hero_repo_label">nac_unchained (Omelnyk55)</string>
+    <string name="wave_warning_title">Wave 4 uniquement</string>
+    <string name="wave_warning_body">Ne jamais tenter sur un NAC Wave 2 (risque de briquage). Un accès root (SSH) est requis avant l\'installation.</string>
+    <string name="action_save_settings">Enregistrer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_close">Fermer</string>
+    <string name="cd_hero_banner">Vue du cockpit numérique NAC Wave 4</string>
+    <string name="cd_ssh_bridge">Liaison sans fil entre le téléphone et le NAC</string>
+    <string name="cd_refresh_repo">Actualiser le dépôt GitHub</string>
+    <string name="cd_settings">Ouvrir les paramètres</string>
+    <string name="cd_copy_logs">Copier les journaux</string>
+    <string name="cd_clear_logs">Effacer les journaux</string>
+    <string name="label_ssh_host">Adresse IP NAC</string>
+    <string name="label_ssh_port">Port</string>
+    <string name="label_ssh_user">Utilisateur</string>
+    <string name="label_ssh_password">Mot de passe</string>
+    <string name="label_remote_path">Dossier distant</string>
+    <string name="label_github_owner">Propriétaire</string>
+    <string name="label_github_repo">Dépôt</string>
+    <string name="label_github_branch">Branche</string>
+    <string name="label_auto_check">Vérifier les mises à jour au lancement</string>
+    <string name="label_theme_mode">Thème</string>
+    <string name="empty_commits_title">Aucun commit récupéré</string>
+    <string name="empty_commits_body">Appuyez sur « Vérifier » pour charger les derniers changements GitHub.</string>
+    <string name="empty_history_title">Historique vide</string>
+    <string name="empty_history_body">Les téléchargements, exports USB, vérifications et déploiements SSH sont enregistrés ici.</string>
+    <string name="empty_logs_body">La sortie SSH en direct et les messages officiels du NAC apparaîtront ici.</string>
+</resources>

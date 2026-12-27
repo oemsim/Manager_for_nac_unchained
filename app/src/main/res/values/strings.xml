@@ -1,0 +1,73 @@
+<resources>
+    <string name="app_name">Manager for nac_unchained (Omelnyk55)</string>
+    <string name="tab_overview">Genel</string>
+    <string name="tab_modules">Modüller</string>
+    <string name="tab_deploy">Araç</string>
+    <string name="tab_updates">Bilgi</string>
+
+    <string name="hero_subtitle">PSA / Stellantis NAC Wave 4 (HW19 &amp; HW21)</string>
+    <string name="hero_repo_label">nac_unchained (Omelnyk55)</string>
+    <string name="wave_warning_title">Yalnızca Wave 4 Uyumlu</string>
+    <string name="wave_warning_body">Wave 2 ünitelerinde kesinlikle denemeyin; cihaz kullanılamaz hale gelebilir. Kurulum öncesi root (SSH) erişimi gereklidir.</string>
+
+    <string name="action_sync_repo">Repoyu Kontrol Et</string>
+    <string name="action_download_zip">Paketi İndir</string>
+    <string name="action_export_usb">USB / Klasöre Kaydet</string>
+    <string name="action_open_github">GitHub\'da Aç</string>
+    <string name="action_open_releases">Sürümleri Görüntüle</string>
+    <string name="action_connect_ssh">SSH Bağlan ve Tara</string>
+    <string name="action_disconnect_ssh">Bağlantıyı Kes</string>
+    <string name="action_deploy_selected">Seçilileri Araca Yükle</string>
+    <string name="action_uninstall_selected">Kaldır</string>
+    <string name="action_reboot_nac">Üniteyi Yeniden Başlat</string>
+    <string name="action_save_settings">Kaydet</string>
+    <string name="action_copy_command">Kopyala</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_confirm">Onayla</string>
+
+    <string name="status_up_to_date">Güncel</string>
+    <string name="status_update_available">Güncelleme Var</string>
+    <string name="status_installed">Kurulu</string>
+    <string name="status_disabled">Devre Dışı</string>
+    <string name="status_not_installed">Kurulu Değil</string>
+    <string name="status_disconnected">Bağlı Değil</string>
+    <string name="status_connected">Bağlı</string>
+    <string name="status_connecting">Bağlanıyor…</string>
+    <string name="status_deprecated">Eski</string>
+
+    <string name="cd_hero_banner">NAC Wave 4 dijital kokpit görünümü</string>
+    <string name="cd_ssh_bridge">Telefon ile araç ünitesi kablosuz veri bağlantısı</string>
+    <string name="cd_refresh_repo">GitHub deposunu yenile</string>
+    <string name="cd_settings">Ayarları aç</string>
+    <string name="cd_back">Geri dön</string>
+    <string name="cd_module_status">Modül durumu</string>
+    <string name="cd_copy_logs">Logları kopyala</string>
+    <string name="cd_clear_logs">Logları temizle</string>
+    <string name="cd_open_external">Harici tarayıcıda aç</string>
+    <string name="cd_readme">README dokümantasyonu</string>
+
+    <string name="label_ssh_host">NAC IP Adresi</string>
+    <string name="label_ssh_port">Port</string>
+    <string name="label_ssh_user">Kullanıcı Adı</string>
+    <string name="label_ssh_password">Parola</string>
+    <string name="label_remote_path">Uzak Klasör</string>
+    <string name="label_github_owner">Repo Sahibi</string>
+    <string name="label_github_repo">Repo Adı</string>
+    <string name="label_github_branch">Dal (Branch)</string>
+    <string name="label_remember_password">Parolayı şifreli sakla</string>
+    <string name="label_auto_check">Açılışta güncellemeleri denetle</string>
+    <string name="label_theme_mode">Tema Görünümü</string>
+
+    <string name="theme_dark">Karanlık</string>
+    <string name="theme_light">Aydınlık</string>
+    <string name="theme_system">Sistem</string>
+
+    <string name="self_update_notice_title">Uygulama &amp; Katalog Güncellemesi</string>
+    <string name="self_update_notice_body">Bu uygulama GitHub reposunu doğrudan takip ederek modül listesini, scriptleri ve değişiklik günlüğünü otomatik günceller. Yeni bir Android APK sürümü yayımlandığında güvenli şekilde tarayıcı üzerinden GitHub Releases sayfasına yönlendirilirsiniz.</string>
+    <string name="empty_commits_title">Henüz commit kaydı yok</string>
+    <string name="empty_commits_body">GitHub reposundaki son değişiklikleri çekmek için \"Repoyu Kontrol Et\" düğmesine dokunun.</string>
+    <string name="empty_history_title">İşlem geçmişi boş</string>
+    <string name="empty_history_body">Paket indirme, USB dışa aktarma veya araca SSH dağıtım işlemleri burada kayıt altına alınır.</string>
+    <string name="empty_logs_body">SSH bağlantısı kurulduğunda veya araçta script çalıştırıldığında canlı terminal çıktısı burada görünür.</string>
+</resources>

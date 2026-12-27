@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Manager for nac_unchained (Omelnyk55)</string>
+    <string name="tab_overview">Главная</string>
+    <string name="tab_modules">Модули</string>
+    <string name="tab_deploy">Блок</string>
+    <string name="tab_updates">Инфо</string>
+    <string name="hero_subtitle">PSA / Stellantis NAC Wave 4 (HW19 &amp; HW21)</string>
+    <string name="hero_repo_label">nac_unchained (Omelnyk55)</string>
+    <string name="wave_warning_title">Только для Wave 4</string>
+    <string name="wave_warning_body">Никогда не пробуйте на NAC Wave 2 — устройство может выйти из строя. Перед установкой требуется root (SSH).</string>
+    <string name="action_save_settings">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_close">Закрыть</string>
+    <string name="cd_hero_banner">Цифровая панель NAC Wave 4</string>
+    <string name="cd_ssh_bridge">Беспроводная связь телефона и головного устройства</string>
+    <string name="cd_refresh_repo">Обновить репозиторий GitHub</string>
+    <string name="cd_settings">Открыть настройки</string>
+    <string name="cd_copy_logs">Копировать логи</string>
+    <string name="cd_clear_logs">Очистить логи</string>
+    <string name="label_ssh_host">IP-адрес NAC</string>
+    <string name="label_ssh_port">Порт</string>
+    <string name="label_ssh_user">Пользователь</string>
+    <string name="label_ssh_password">Пароль</string>
+    <string name="label_remote_path">Удалённая папка</string>
+    <string name="label_github_owner">Владелец</string>
+    <string name="label_github_repo">Репозиторий</string>
+    <string name="label_github_branch">Ветка</string>
+    <string name="label_auto_check">Проверять обновления при запуске</string>
+    <string name="label_theme_mode">Тема</string>
+    <string name="empty_commits_title">Коммиты ещё не загружены</string>
+    <string name="empty_commits_body">Нажмите «Проверить», чтобы получить последние изменения с GitHub.</string>
+    <string name="empty_history_title">История пуста</string>
+    <string name="empty_history_body">Загрузки, экспорт USB, проверки и SSH-установки записываются здесь.</string>
+    <string name="empty_logs_body">Здесь отображается вывод SSH и официальных скриптов NAC в реальном времени.</string>
+</resources>

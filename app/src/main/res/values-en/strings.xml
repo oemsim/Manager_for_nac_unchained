@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Manager for nac_unchained (Omelnyk55)</string>
+    <string name="tab_overview">Home</string>
+    <string name="tab_modules">Modules</string>
+    <string name="tab_deploy">Unit</string>
+    <string name="tab_updates">Info</string>
+    <string name="hero_subtitle">PSA / Stellantis NAC Wave 4 (HW19 &amp; HW21)</string>
+    <string name="hero_repo_label">nac_unchained (Omelnyk55)</string>
+    <string name="wave_warning_title">Wave 4 Only</string>
+    <string name="wave_warning_body">Never attempt on Wave 2 head units; it may brick the device. Root (SSH) access is required before installation.</string>
+    <string name="action_save_settings">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="cd_hero_banner">NAC Wave 4 digital cockpit view</string>
+    <string name="cd_ssh_bridge">Wireless link between phone and head unit</string>
+    <string name="cd_refresh_repo">Refresh GitHub repository</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_copy_logs">Copy logs</string>
+    <string name="cd_clear_logs">Clear logs</string>
+    <string name="label_ssh_host">NAC IP Address</string>
+    <string name="label_ssh_port">Port</string>
+    <string name="label_ssh_user">Username</string>
+    <string name="label_ssh_password">Password</string>
+    <string name="label_remote_path">Remote Path</string>
+    <string name="label_github_owner">Repo Owner</string>
+    <string name="label_github_repo">Repo Name</string>
+    <string name="label_github_branch">Branch</string>
+    <string name="label_auto_check">Check for updates on launch</string>
+    <string name="label_theme_mode">Theme Mode</string>
+    <string name="empty_commits_title">No commits fetched yet</string>
+    <string name="empty_commits_body">Tap \"Check\" to fetch the latest repository activity from GitHub.</string>
+    <string name="empty_history_title">Action history is empty</string>
+    <string name="empty_history_body">Downloads, USB exports, verifications, and SSH deployments are recorded here.</string>
+    <string name="empty_logs_body">Live SSH output and official script messages from the NAC will appear here.</string>
+</resources>
