@@ -15,10 +15,21 @@ An experimental Android utility for deploying, configuring, updating, pausing, a
 
 | Document | Contents |
 | :--- | :--- |
+| **[Download_APK.md](Download_APK.md)** | Download, SHA-256 verify, install, and update tester APKs from GitHub Releases |
 | **[GUIDE.md](GUIDE.md)** | Step-by-step install, update, pre-install config, pause/uninstall, and USB/ZIP manual export |
 | **[HELP.md](HELP.md)** | SSH/network troubleshooting, Android 17+ Local Network permission, interactive prompts, and FAQ |
 | **[CREDITS.md](CREDITS.md)** | Upstream authors, community contributors, license summary, and Android open-source libraries |
 | **[DISCLAIMER.md](DISCLAIMER.md)** | Zero-liability notice, Wave 4-only warning, and noncommercial terms |
+
+---
+
+## Screenshots
+
+| Home & Compatibility | Modules Catalog | Pre-Install Settings | Help & Troubleshooting |
+| :---: | :---: | :---: | :---: |
+| ![Home overview](docs/screenshots/home_overview.jpg) | ![Modules catalog](docs/screenshots/modules_catalog.jpg) | ![Pre-install config](docs/screenshots/unit_preinstall_config.jpg) | ![Help and guide](docs/screenshots/help_guide.jpg) |
+
+*Illustrative UI previews — exact appearance may vary slightly by screen size, theme, and selected language (EN / TR / FR / RU).*
 
 ---
 
@@ -120,7 +131,9 @@ A GitHub Actions workflow is included at [`.github/workflows/build-apk.yml`](.gi
 
 1. Sync this repository to GitHub.
 2. Open **Actions → Build & Publish Test APK → Run workflow** (keep **Publish APK as a GitHub Pre-release** checked), or push a tag like `v23.0-test`.
-3. The workflow runs unit tests, builds an installable signed tester APK (with the consistent project keystore from `debug.keystore.base64` — or switches to a full release APK if you add `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` repository secrets), attaches the `.apk` + `.sha256` checksum as a workflow artifact, and publishes a **GitHub Pre-release** for testers.
+3. The workflow builds an installable signed tester APK (with the consistent project keystore from `debug.keystore.base64` — or switches to a full release APK if you add `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` repository secrets), attaches the `.apk` + `.sha256` checksum as a workflow artifact, runs unit tests, and publishes a **GitHub Pre-release** for testers.
+
+For step-by-step sideload and SHA-256 verification instructions, see **[Download_APK.md](Download_APK.md)**.
 
 ---
 

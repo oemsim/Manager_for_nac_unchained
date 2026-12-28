@@ -3,6 +3,8 @@
 This guide mirrors the official [**Omelnyk55/nac_unchained**](https://github.com/Omelnyk55/nac_unchained) `Nac_Unchained_v2.0` workflow used inside **Manager for nac_unchained (Omelnyk55)**.
 
 > **Wave 4 Only:** Never run any script on **NAC Wave 2**. Verify your head unit is **NAC Wave 4 (HW19 or HW21)** running a supported firmware (`44.07.33.32`, `44.06.44.22`, `44.07.05.22`, or `44.02.16.52`).
+>
+> **Need the app first?** See [Download_APK.md](Download_APK.md) for downloading and installing the tester APK from GitHub Releases.
 
 ---
 
@@ -17,6 +19,8 @@ This guide mirrors the official [**Omelnyk55/nac_unchained**](https://github.com
    - Download the full release archive in the Manager.
    - The app checks mandatory root files (`install-all.sh`, `uninstall-all.sh`, `README.md`, `LICENSE`), `_framework`, modules `01`–`10`, individual file sizes, MD5 checksums, and the archive SHA-256 hash.
    - Installation remains locked if local integrity verification fails.
+
+   <img src="docs/screenshots/home_overview.jpg" alt="Home overview and integrity check preview" width="280" />
 
 3. **Connect via SSH**
    - Use **Find NAC** to scan the `192.168.4.x` subnet, or enter the NAC IP address directly.
@@ -40,6 +44,10 @@ This guide mirrors the official [**Omelnyk55/nac_unchained**](https://github.com
        - `CROP_...` — crop area applied to the map on the cluster
        - `SIZE_...` — map placement and size on the cluster
        - `CROP_FULL_ROUTE` / `CROP_WINDOW_ROUTE` — crop area while an active route is displayed on the cluster
+
+   | Selecting Modules | Pre-Install Settings (Selected Only) |
+   | :---: | :---: |
+   | <img src="docs/screenshots/modules_catalog.jpg" alt="Modules catalog preview" width="260" /> | <img src="docs/screenshots/unit_preinstall_config.jpg" alt="Pre-install settings preview" width="260" /> |
 
 5. **Upload, Double-Verify & Install**
    - Confirm the safety checklist dialogs (Wave 4 confirmed, vehicle parked, license/risk accepted).

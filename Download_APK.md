@@ -1,0 +1,67 @@
+# Download & Install APK (Testers)
+
+How to download, verify, install, and update **Manager for nac_unchained (Omelnyk55)** from **GitHub Releases**.
+
+> **Important:** This app is an experimental utility for **PSA / Stellantis NAC Wave 4 (HW19 & HW21)** only. **Never run on NAC Wave 2.** Read [DISCLAIMER.md](DISCLAIMER.md) before connecting to a vehicle.
+
+---
+
+## 1. Download the Latest Test APK
+
+1. Open the repository's **Releases** tab on GitHub (look for pre-releases labeled **`Test Build v<version> (build <code_number>)`**).
+   - Latest target version: `v23.0` (`versionCode 23`, package `com.aistudio.nacunchained.xkrpvm`).
+2. Under **Assets**, download:
+   - `nac-unchained-manager-v<version>-b<build>-test.apk` *(or `-release.apk` when release-signed)*
+   - `nac-unchained-manager-v<version>-b<build>-test.apk.sha256` *(optional checksum file)*
+
+> **No release listed yet?** Repository maintainers can generate one anytime under **Actions → Build & Publish Test APK → Run workflow** (keep **Publish APK as a GitHub Pre-release** enabled).
+
+---
+
+## 2. Verify the File Checksum (Recommended)
+
+Compare the downloaded APK against the `.sha256` hash listed in the Release notes:
+
+- **Linux / macOS:**
+  ```bash
+  sha256sum nac-unchained-manager-v*-test.apk
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  Get-FileHash .\nac-unchained-manager-v*-test.apk -Algorithm SHA256
+  ```
+
+Only install if the hash matches character-for-character.
+
+---
+
+## 3. Install on Android (Android 7.0+ / API 24–37)
+
+1. Tap the downloaded `.apk` file in your browser **Downloads** or **Files** app.
+2. If Android asks, allow **"Install unknown apps"** for that browser or file manager.
+3. Tap **Install** (if Google Play Protect warns about an unrecognized developer / sideloaded test build, tap **More details → Install anyway** only if you downloaded it directly from this repository's Releases page and verified the SHA-256).
+4. Open **Manager for nac_unchained**.
+5. Accept the **Disclaimer** on first launch and grant **Local Network** permission on **Android 17+** when connecting to your NAC (`192.168.4.x`).
+
+---
+
+## 4. Updating to a Newer Test Build
+
+- Tester APKs built via GitHub Actions reuse the same consistent project keystore (`debug.keystore.base64`), so newer builds install directly **over** older tester builds without losing your saved settings, history, or language preference.
+- **Note:** If a build switches from a debug-signed `-test.apk` to a release-signed `-release.apk` (or Google Play build), Android requires uninstalling the previous version first because the signing certificates differ.
+
+---
+
+## 5. Uninstalling the Manager App
+
+- Uninstall **Manager for nac_unchained** like any normal Android app (**App Info → Uninstall**).
+- Uninstalling the Android app does **not** alter or remove any `nac_unchained` modules already installed on your vehicle's NAC unit. To pause or uninstall head-unit modules, follow [GUIDE.md](GUIDE.md#3-pausing-vs-uninstalling).
+
+---
+
+## Related Docs
+
+- [README.md](README.md) — Overview, features & module table
+- [GUIDE.md](GUIDE.md) — Vehicle install, update, pre-install config & uninstall guide
+- [HELP.md](HELP.md) — SSH troubleshooting & FAQ
+- [DISCLAIMER.md](DISCLAIMER.md) — Warnings & zero-liability notice

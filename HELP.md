@@ -6,6 +6,8 @@ Quick solutions for connecting to your **PSA / Stellantis NAC Wave 4 (HW19/HW21)
 
 ## Troubleshooting
 
+<img src="docs/screenshots/help_guide.jpg" alt="In-app Help Center and Troubleshooting preview" width="280" />
+
 ### 1. Finding the Real NAC IP Address
 - On the `OPEN-MY-NAC` Wi-Fi network, `192.168.4.1` is normally the **ESP32-S3 web UI**, not the NAC SSH server.
 - Tap **Find NAC** in the Manager to scan `192.168.4.x`, or open `http://192.168.4.1` and run:
@@ -49,6 +51,8 @@ To prevent clutter and accidental edits, Pre-Install Settings only shows configu
 
 ### What do the Default values and hints mean?
 Each config entry displays its original value from the archive (`Default: ...`, or `(empty)` if blank), a hint from the file's comments or verified `v2.0` documentation, and a **Modified** badge whenever you change it. Overrides are applied after remote integrity verification with strict Unix LF line endings.
+
+<img src="docs/screenshots/unit_preinstall_config.jpg" alt="Pre-install settings with defaults, hints, and Modified badge preview" width="280" />
 
 ### What is the difference between Pause (`DISABLED`) and Uninstall?
 - **Pause** creates `/opt/nac-unchained/features/<module>/DISABLED` and keeps all factory backups intact.
