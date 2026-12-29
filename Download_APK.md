@@ -11,15 +11,15 @@ How to download, verify, install, and update **Manager for nac_unchained (Omelny
 <!-- DOWNLOAD_INFO:START -->
 | Field | Latest Release (`2026-12-29`) |
 | :--- | :--- |
-| **Release Tag** | [**`v24.0-b24`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v24.0-b24) (Pre-release (Testers)) |
-| **Direct APK Download** | [**`nac-unchained-manager-v24.0-b24-test.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v24.0-b24/nac-unchained-manager-v24.0-b24-test.apk) (27M) |
-| **SHA-256 File** | [**`nac-unchained-manager-v24.0-b24-test.apk.sha256`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v24.0-b24/nac-unchained-manager-v24.0-b24-test.apk.sha256) |
-| **SHA-256 Hash** | `9c82c4f6adf664073067616bbe0316d2248af9ee8776eba94733a098326979d8` |
-| **Version / Build** | `v24.0` (`versionCode 24`) |
+| **Release Tag** | [**`v26.0-b26`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v26.0-b26) (Pre-release (Testers)) |
+| **Direct APK Download** | [**`nac-unchained-manager-v26.0-b26-test.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v26.0-b26/nac-unchained-manager-v26.0-b26-test.apk) (27M) |
+| **SHA-256 File** | [**`nac-unchained-manager-v26.0-b26-test.apk.sha256`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v26.0-b26/nac-unchained-manager-v26.0-b26-test.apk.sha256) |
+| **SHA-256 Hash** | `abc6dae728fa6b0063a6ff8c4861c02fce125d092e9bcbcb77428bf7748e03f0` |
+| **Version / Build** | `v26.0` (`versionCode 26`) |
 | **Package ID** | `com.aistudio.nacunchained.xkrpvm` |
 | **Aligned `nac_unchained`** | [`Nac_Unchained_v2.1`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.1) |
-| **Build / Tests** | test (debug-signed) · Unit tests: `success` |
-| **Source Commit** | [`e3d5d7e`](https://github.com/oemsim/Manager_for_nac_unchained/commit/e3d5d7ecd0fb32bf1a3ac99106e574935895ca37) |
+| **Build / Tests** | test (debug-signed) · Unit tests: `failure` |
+| **Source Commit** | [`2fa9b13`](https://github.com/oemsim/Manager_for_nac_unchained/commit/2fa9b131781dcf13aa33716b08252ace7fb2732c) |
 | **All Releases** | [Browse all releases](https://github.com/oemsim/Manager_for_nac_unchained/releases) |
 <!-- DOWNLOAD_INFO:END -->
 
@@ -37,14 +37,14 @@ Compare the downloaded APK against the `.sha256` hash listed in the Release note
 <!-- CHECKSUM_CMDS:START -->
 - **Linux / macOS:**
   ```bash
-  sha256sum nac-unchained-manager-v24.0-b24-test.apk
+  sha256sum nac-unchained-manager-v26.0-b26-test.apk
   ```
 - **Windows (PowerShell):**
   ```powershell
-  Get-FileHash .\nac-unchained-manager-v24.0-b24-test.apk -Algorithm SHA256
+  Get-FileHash .\nac-unchained-manager-v26.0-b26-test.apk -Algorithm SHA256
   ```
 
-Expected SHA-256: `9c82c4f6adf664073067616bbe0316d2248af9ee8776eba94733a098326979d8`
+Expected SHA-256: `abc6dae728fa6b0063a6ff8c4861c02fce125d092e9bcbcb77428bf7748e03f0`
 <!-- CHECKSUM_CMDS:END -->
 
 Only install if the hash matches character-for-character.
