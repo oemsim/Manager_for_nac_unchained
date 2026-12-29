@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.nacunchained.xkrpvm"
     minSdk = 24
     targetSdk = 37
-    versionCode = 24
-    versionName = "24.0"
+    versionCode = 26
+    versionName = "26.0"
 
     val appGithubRepo = (System.getenv("GITHUB_REPOSITORY") ?: "").trim()
       .replace("\\", "\\\\")
