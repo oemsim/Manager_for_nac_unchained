@@ -179,7 +179,7 @@ jobs:
           prerelease: true
           make_latest: 'false'
           body: |
-            Tester build of **Manager for nac_unchained (Omelnyk55)** aligned with `Nac_Unchained_v2.0`.
+            Tester build of **Manager for nac_unchained (Omelnyk55)** aligned with `Nac_Unchained_v2.1`.
 
             - **Version:** `${{ env.VERSION_NAME }}` (`versionCode ${{ env.VERSION_CODE }}`)
             - **Package:** `com.aistudio.nacunchained.xkrpvm`

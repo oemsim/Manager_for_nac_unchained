@@ -168,7 +168,7 @@ fun PreInstallConfigCard(
                     )
 
                     if (showModule06Section) {
-                        // Module 06 v2.0 cluster & vehicle preset selector
+                        // Module 06 v2.1 cluster & vehicle preset selector
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 text = s.preInstallClusterLabel,

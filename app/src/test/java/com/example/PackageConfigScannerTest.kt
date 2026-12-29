@@ -104,10 +104,10 @@ class PackageConfigScannerTest {
                     zos.write(content.toByteArray(Charsets.UTF_8))
                     zos.closeEntry()
                 }
-                addEntry("nac_unchained-v2.0/06_AA_Proxy_Cluster_Map/payload/config", "PICTURE=\"0 0 0 0\"\nCROP_FULL_ROUTE=\"10\"\nCROP_WINDOW_ROUTE=\"5\"\n")
-                addEntry("nac_unchained-v2.0/10_Misc_Stuff/settings.conf", "# Track title\nSHOW_TITLE=1\n")
-                addEntry("nac_unchained-v2.0/01_AA_AutoStart/install.sh", "#!/bin/sh\nFOO=bar\n")
-                addEntry("nac_unchained-v2.0/README.md", "# Docs\nKEY=val\n")
+                addEntry("nac_unchained-v2.1/06_AA_Proxy_Cluster_Map/payload/config", "PICTURE=\"0 0 0 0\"\nCROP_FULL_ROUTE=\"10\"\nCROP_WINDOW_ROUTE=\"5\"\n")
+                addEntry("nac_unchained-v2.1/10_Misc_Stuff/settings.conf", "# Track title\nSHOW_TITLE=1\n")
+                addEntry("nac_unchained-v2.1/01_AA_AutoStart/install.sh", "#!/bin/sh\nFOO=bar\n")
+                addEntry("nac_unchained-v2.1/README.md", "# Docs\nKEY=val\n")
             }
 
             val scanned = PackageConfigScanner.scanZip(tempZip)

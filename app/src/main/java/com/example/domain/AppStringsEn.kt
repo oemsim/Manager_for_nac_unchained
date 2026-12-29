@@ -22,9 +22,9 @@ object AppStringsEn : AppStrings {
     override val cdCopyLogs = "Copy logs"
     override val cdClearLogs = "Clear logs"
     override val cdClearNotices = "Clear notices"
-    override val verifiedBadge = "✓ COMPATIBLE • Nac_Unchained_v2.0 (01–10)"
-    override val verifiedCompiledNote = "nac_unchained (Omelnyk55) • Nac_Unchained_v2.0 compatible"
-    override val verifiedReleaseNotes = "v2.0: Module 02 wireless CarPlay calls/Siri fixes; Module 03 low-resolution/offset options & safe stock fallback; Module 06 ~3× faster CarPlay cluster map, dynamic sizing, 6 car presets (Peugeot 3008/5008 pre-/post-2020, 508, 2008, Citroën C5 Aircross, Opel Corsa F), wired CarPlay maneuvers (Apple/Google Maps), decoder auto-recovery, cold-start persistence & unified payload/config keys (PICTURE, CROP_..., SIZE_..., CROP_FULL_ROUTE, CROP_WINDOW_ROUTE)."
+    override val verifiedBadge = "✓ COMPATIBLE • Nac_Unchained_v2.1 (01–10)"
+    override val verifiedCompiledNote = "nac_unchained (Omelnyk55) • Nac_Unchained_v2.1 compatible"
+    override val verifiedReleaseNotes = "v2.1: Module 02 (v9) wireless CarPlay track info & album art (CP_TRACK, CP_TRACK_COVER) and Wi-Fi crash watcher fix (issue 97); Module 06 (v19) wireless CarPlay maneuvers on cluster (requires 02 v2.1) & feature-apply.sh --status diagnostics; Module 10 (v4) Navi key switch (NAVI_KEY=2 last view, 1 phone map, 0 stock; hold 2 s = stock) & wireless CarPlay track/cover; check-clean.sh across all 10 modules; D-Bus reboot fix (issues 82, 96)."
     override val disclaimerTitle = "Experimental Tool • Disclaimer"
     override val disclaimerBody = "This app is solely a simple, experimental bridge to run the referenced nac_unchained (Omelnyk55) repository verbatim from Android using the exact same scripts. All credits belong to the original authors (Omelnyk55, ludwig-v, and community contributors). For NAC Wave 4 (HW19/HW21) only; NEVER run on Wave 2 units (may brick the device). All risk and responsibility lie entirely with the user; no warranty or liability is accepted."
     override val disclaimerAcceptButton = "I Understand & Accept"
@@ -49,7 +49,7 @@ object AppStringsEn : AppStrings {
     override val compatCardTitle = "Compatibility & Repo Check"
     override val pillNewVersion = "New Version"
     override val pillCompatible = "✓ OK"
-    override val pillCompatibleV16 = "✓ OK • v2.0"
+    override val pillCompatibleV16 = "✓ OK • v2.1"
     override val verifiedVersionLine = "Verified release"
     override val latestGithubLabel = "Latest GitHub"
     override val lastCheckedLabel = "Last checked"
@@ -139,11 +139,11 @@ object AppStringsEn : AppStrings {
     override val pillOff = "Off"
     override val btnVerifyBackups = "Verify Factory Backups"
     override val deployCardTitle = "Package Deployment"
-    override val deployNeedDownload = "Download the Nac_Unchained_v2.0 package from the Home tab first."
+    override val deployNeedDownload = "Download the Nac_Unchained_v2.1 package from the Home tab first."
     override val deployIntegrityFailed = "Local integrity check (name/size/MD5) failed or incomplete! Installation is locked for safety."
     override val deployReadyDesc = "Verified package ready: old remote folder is wiped and recreated, all files are uploaded via SFTP, and name/size/MD5 are verified on the NAC before install-all.sh runs."
-    override val v16NoMixTitle = "Official v2.0 Rule • Do Not Mix Versions"
-    override val v16NoMixBody = "Old /var/temp/NAC_UNCHAINED is automatically cleared during upgrade. Never mix features from different releases (e.g. v1.6 and v2.0); reinstall all modules you use together."
+    override val v16NoMixTitle = "Official v2.1 Rule • Do Not Mix Versions"
+    override val v16NoMixBody = "Old /var/temp/NAC_UNCHAINED is automatically cleared during upgrade. Never mix features from different releases (e.g. v2.0 and v2.1); reinstall 02, 06, and 10 together for wireless CarPlay track, cover, and maneuvers."
     override val btnIncludeInstalledFmt = "Include %1\$d Installed Modules (%2\$s)"
     override val remoteVerifyPassedFmt = "✓ NAC Remote Integrity Check PASSED (%1\$d/%2\$d files)"
     override val remoteVerifyFailed = "✗ NAC Remote Integrity Check FAILED (Install Aborted)"
@@ -171,17 +171,17 @@ object AppStringsEn : AppStrings {
     override val scriptRunningHint = "Script is running — send a reply here whenever prompted."
     override val safetyDialogTitle = "Safety Checklist"
     override val mixRiskTitle = "Version Mixing Risk Detected"
-    override val mixRiskBody = "Some modules are already installed on the unit but not selected. Official v2.0 guidelines require reinstalling all installed features from the new release together."
-    override val safetyIntroFmt = "The old folder will be wiped, the full v2.0 package and %d selected modules uploaded, verified on-NAC (name/size/MD5), then official install-all.sh executed. Please confirm:"
+    override val mixRiskBody = "Some modules are already installed on the unit but not selected. Official v2.1 guidelines require reinstalling all installed features from the new release together."
+    override val safetyIntroFmt = "The old folder will be wiped, the full v2.1 package and %d selected modules uploaded, verified on-NAC (name/size/MD5), then official install-all.sh executed. Please confirm:"
     override val safetyCheckWave4 = "I verified my unit is NAC Wave 4 (HW19/HW21), NOT Wave 2."
     override val safetyCheckParked = "Vehicle is safely parked and power will not be interrupted."
     override val safetyCheckRisk = "I will not mix releases and accept the non-commercial license and full responsibility."
     override val btnStartInstall = "Start Install"
     override val rebootDialogTitle = "Reboot Head Unit"
-    override val rebootDialogBody = "'sync && reboot' will be sent to the NAC head unit. Proceed only while safely parked."
+    override val rebootDialogBody = "A D-Bus reboot command (fallback: systemctl --force reboot) will be sent to the NAC head unit. Proceed only while safely parked."
     override val compatPolicyTitle = "Compatibility & Update Policy"
     override val compatPolicyChanges = "A newer nac_unchained (Omelnyk55) release or commit was detected. Auto-update is disabled: wait for a Manager update or install manually via GitHub at your own risk."
-    override val compatPolicyMatch = "This tool is pinned and verified strictly for nac_unchained (Omelnyk55) Nac_Unchained_v2.0 (01–10). Upstream changes only trigger a notification recommending a Manager update."
+    override val compatPolicyMatch = "This tool is pinned and verified strictly for nac_unchained (Omelnyk55) Nac_Unchained_v2.1 (01–10). Upstream changes only trigger a notification recommending a Manager update."
     override val pillNewVersionManager = "NEW RELEASE • Manager Update Recommended"
     override val btnCheckNow = "Check Now"
     override val btnGitHubManual = "GitHub Manual"
@@ -215,7 +215,7 @@ object AppStringsEn : AppStrings {
     override val labelAppVersion = "App Version"
     override val guideTabTroubleshoot = "Troubleshoot"
     override val helpTitle = "Help Center & Guide"
-    override val helpSubtitle = "Safe install, update, uninstall, and SSH connection guide for Omelnyk55/nac_unchained v2.0."
+    override val helpSubtitle = "Safe install, update, uninstall, and SSH connection guide for Omelnyk55/nac_unchained v2.1."
     override val helpFaqTitle = "Frequently Asked Questions"
     override val labelNotYet = "Not yet"
     override val verifyMismatchSummaryFmt = "Missing: %1\$d • Size: %2\$d • MD5: %3\$d"
@@ -235,8 +235,8 @@ object AppStringsEn : AppStrings {
     override val preInstallApplyingConfigs = "Applying config overrides on NAC (LF)…"
     override val preInstallSummaryFmt = "Module 06: %1\$s • Overrides: %2\$d"
     override val preInstallOverridesCountFmt = "%d overrides"
-    override val preInstallLatestRepoNote = "Aligned with the latest GitHub release: Nac_Unchained_v2.0."
-    override val preInstallVehiclePresetsNote = "v2.0 presets (selected live on install): Peugeot 3008/5008 (pre- & post-2020), 508, 2008, Citroën C5 Aircross, Opel Corsa F. Once downloaded, payload/config keys (PICTURE, CROP_..., SIZE_..., CROP_FULL_ROUTE, CROP_WINDOW_ROUTE) appear below."
+    override val preInstallLatestRepoNote = "Aligned with the latest GitHub release: Nac_Unchained_v2.1."
+    override val preInstallVehiclePresetsNote = "v2.1 presets (selected live on install): Peugeot 3008/5008 (pre- & post-2020), 508, 2008, Citroën C5 Aircross, Opel Corsa F. Once downloaded, keys for 02 (CP_TRACK, CP_TRACK_COVER), 06 (CARPLAY_TURNS, CARPLAY_PICTURE, CROP_..., SIZE_...), and 10 (NAVI_KEY) appear below."
     override val preInstallDefaultValueFmt = "Default: %s"
     override val preInstallEmptyValue = "(empty)"
     override val preInstallModifiedBadge = "Modified"
@@ -317,15 +317,15 @@ object AppStringsEn : AppStrings {
     override val sshUnknownHostErrorFmt = "Invalid IP or hostname (%s)."
     override val moduleDescriptions = mapOf(
         "01_AA_AutoStart" to "Automatically launches Android Auto when connected via USB, similar to CarPlay. (Supports check-clean.sh.)",
-        "02_Wireless_AA_CarPlay" to "Enables wireless Android Auto and Apple CarPlay via the built-in Wi-Fi hotspot. (v2.0: Wireless CarPlay calls and Siri fixes.)",
-        "03_True_Fullscreen" to "Expands Android Auto and CarPlay to true 1920×720 fullscreen by removing side bars. (v2.0: Low-resolution/offset options & safe stock fallback; supports check-clean.sh.)",
-        "04_Cluster_Nav_From_Phone" to "Mirrors Android Auto map onto the instrument cluster (deprecated in favor of 06_AA_Proxy_Cluster_Map).",
-        "05_Speed_And_Touch" to "Doubles framerate (Android Auto 60 FPS), improves touch response, and enables dragging the CarPlay map with a finger.",
-        "06_AA_Proxy_Cluster_Map" to "Streams Google Maps, Waze, and Apple Maps navigation to the digital cluster. (v2.0: ~3× faster CarPlay map, 6 car presets, dynamic sizing, maneuver arrows, decoder recovery, cold-start persistence & payload/config layout settings.)",
+        "02_Wireless_AA_CarPlay" to "Enables wireless Android Auto and Apple CarPlay via the built-in Wi-Fi hotspot. (v2.1 / v9: Wireless CarPlay track info & album art (CP_TRACK, CP_TRACK_COVER) and Wi-Fi crash watcher fix; supports check-clean.sh.)",
+        "03_True_Fullscreen" to "Expands Android Auto and CarPlay to true 1920×720 fullscreen by removing side bars. (Low-resolution/offset options & safe stock fallback; supports check-clean.sh.)",
+        "04_Cluster_Nav_From_Phone" to "Mirrors Android Auto map onto the instrument cluster (deprecated in favor of 06_AA_Proxy_Cluster_Map; supports check-clean.sh).",
+        "05_Speed_And_Touch" to "Doubles framerate (Android Auto 60 FPS), improves touch response, and enables dragging the CarPlay map with a finger. (Supports check-clean.sh.)",
+        "06_AA_Proxy_Cluster_Map" to "Streams Google Maps, Waze, and Apple Maps navigation to the digital cluster. (v2.1 / v19: Wireless CarPlay maneuvers with 02 v2.1, feature-apply.sh --status, 6 car presets, dynamic sizing & payload/config layout settings; supports check-clean.sh.)",
         "07_Debloating" to "Disables 5 unnecessary engineering/diagnostic services to reduce CPU load. (Supports check-clean.sh.)",
-        "08_Rear_Camera_Tweaks" to "Expands rear camera to full wide view, sharpens image, and raises framerate to 25 FPS (VP1 units; auto-skipped with 360° VP2).",
-        "09_Themes_Menus" to "Peugeot only (VP1): Replaces themes 3 & 5 and adds DS themes 7 SAPPHIRE & 8 CASHMERE (requires 8 ambiances telecoded). Fixes climate/audio/CarPlay theme color retention.",
-        "10_Misc_Stuff" to "Individual switches for CarPlay (wired) track title/artist/album and dynamic album cover art on the cluster, plus AA track text for older clusters.",
+        "08_Rear_Camera_Tweaks" to "Expands rear camera to full wide view, sharpens image, and raises framerate to 25 FPS (VP1 units; auto-skipped with 360° VP2; supports check-clean.sh).",
+        "09_Themes_Menus" to "Peugeot only (VP1): Replaces themes 3 & 5 and adds DS themes 7 SAPPHIRE & 8 CASHMERE (requires 8 ambiances telecoded). (Supports check-clean.sh.)",
+        "10_Misc_Stuff" to "Individual switches: (v2.1 / v4) New Navi key switch (NAVI_KEY=2 last view, 1 phone map, 0 stock; hold 2 s = stock), plus wired & wireless CarPlay (with 02 v2.1) track info and album cover art; supports check-clean.sh.",
     )
     override val creditDisplayNames = mapOf(
         "Omelnyk55" to "Omelnyk55",
@@ -341,14 +341,14 @@ object AppStringsEn : AppStrings {
     )
     override val installSteps = listOf(
         LocalizedGuideStep("1", "Verify Prerequisites", "Confirm NAC Wave 4 (HW19/HW21), one of the supported firmwares (${VerifiedBaseline.TESTED_FIRMWARES.joinToString(", ")}), and root SSH access. Never run on Wave 2."),
-        LocalizedGuideStep("2", "Download & Local Integrity Check", "Downloads full Nac_Unchained_v2.0 archive; verifies _framework, install-all.sh, uninstall-all.sh, README.md, LICENSE, 01–10 folders, sizes, MD5, and SHA-256."),
-        LocalizedGuideStep("3", "Pre-Install Settings & payload/config", "Pick one of the 6 live car presets for Module 06 on install (or Keep Existing on update). Detected payload/config keys (PICTURE, CROP_..., SIZE_..., CROP_FULL_ROUTE, CROP_WINDOW_ROUTE) can be edited with LF endings."),
+        LocalizedGuideStep("2", "Download & Local Integrity Check", "Downloads full Nac_Unchained_v2.1 archive; verifies _framework, install-all.sh, uninstall-all.sh, README.md, LICENSE, 01–10 folders, sizes, MD5, and SHA-256."),
+        LocalizedGuideStep("3", "Pre-Install Settings & payload/config", "Pick one of the 6 live car presets for Module 06 on install (or Keep Existing on update). Detected payload/config keys for 02 (CP_TRACK, CP_TRACK_COVER), 06 (CARPLAY_TURNS, CARPLAY_PICTURE, CROP_..., SIZE_...), and 10 (NAVI_KEY) can be edited with LF endings."),
         LocalizedGuideStep("4", "Wipe Old Folder & Verified Single-Archive Upload", "Deletes and recreates /var/temp/NAC_UNCHAINED, streams a verified single .tar archive, verifies size/MD5 on the NAC and extracts (falls back to SFTP per-file if needed)."),
-        LocalizedGuideStep("5", "Official Script & Reboot", "After double verification (and optional LF payload/config overrides), runs 'sh install-all.sh <nums...>'. Reboot once when done."),
+        LocalizedGuideStep("5", "Official Script & Reboot", "After double verification (and optional LF payload/config overrides), runs 'sh install-all.sh <nums...>'. Reboot once using the D-Bus reboot command."),
     )
     override val updateSteps = listOf(
         LocalizedGuideStep("1", "Save Custom Files First", "Before deleting old /var/temp/NAC_UNCHAINED, back up any custom files of your own stored inside it."),
-        LocalizedGuideStep("2", "No Version Mixing (v2.0 Rule)", "Never mix modules from different releases (e.g. v1.6 and v2.0). Reinstall all active modules together from the v2.0 package."),
+        LocalizedGuideStep("2", "No Version Mixing (v2.1 Rule)", "Never mix modules from different releases (e.g. v2.0 and v2.1). Reinstall 02, 06, and 10 together from v2.1 for wireless CarPlay track, cover, and maneuvers."),
         LocalizedGuideStep("3", "Keep Module 06 Settings (Enter)", "If Module 06 is already installed, press Enter (Keep Existing) when asked for the vehicle/cluster preset — picking a preset overwrites your current settings."),
         LocalizedGuideStep("4", "Notify-Only Tracking & Clean Replace", "This Manager never auto-updates; it alerts you on new releases. Upgrades wipe the old folder, double-verify the new archive, and preserve your settings."),
     )
@@ -356,7 +356,7 @@ object AppStringsEn : AppStrings {
         LocalizedGuideStep("1", "Temporary Pause (Optional)", "Create /opt/nac-unchained/features/<module>/DISABLED to safely pause a feature without uninstalling (delete it to re-enable)."),
         LocalizedGuideStep("2", "Official Uninstall Script", "Checks script presence, then executes official 'sh uninstall-all.sh <num>' (or <module>/uninstall.sh) to revert only targeted lines/bytes."),
         LocalizedGuideStep("3", "Backups Preserved & Service Cleanup", "Original factory backups stay intact in /opt/nac-unchained/backup/. Removing the last feature automatically removes nac-unchained.service."),
-        LocalizedGuideStep("4", "Reboot & check-clean.sh Check", "Reboot the NAC, then run the module's read-only check-clean.sh script to verify nothing remains."),
+        LocalizedGuideStep("4", "D-Bus Reboot & check-clean.sh Check", "Reboot the NAC (D-Bus fix avoids dbus errors), then run any module's read-only check-clean.sh script (available on all 10 modules) to verify nothing remains."),
     )
     override val troubleshootSteps = listOf(
         LocalizedGuideStep("1", "Find the Real NAC IP Address", "On OPEN-MY-NAC Wi-Fi, 192.168.4.1 is usually the ESP32-S3 web UI. Open http://192.168.4.1 and run 'ip -4 addr show scope global' to confirm the NAC IP (often 192.168.4.2 or .3), or tap 'Find NAC'."),
@@ -371,8 +371,8 @@ object AppStringsEn : AppStrings {
         LocalizedGuideStep("?", "What should I pick when updating Module 06?", "If Module 06 is already installed, choose 'Keep Existing (Enter)'. Selecting a car preset replaces your current layout settings."),
         LocalizedGuideStep("?", "Why are some module settings hidden?", "Pre-Install Settings only shows configs for selected modules (plus global/root files), hiding Module 06 presets when Module 06 isn't selected. Each entry displays its default value and hint."),
         LocalizedGuideStep("?", "Pause (DISABLED) vs. Uninstall?", "Pause only adds a DISABLED flag while keeping backups; uninstall executes the official script and restores original files."),
-        LocalizedGuideStep("?", "Why not mix module versions?", "The _framework files differ across releases. Mixing v1.6 and v2.0 can cause broken cluster or framework behavior—always reinstall all active modules together."),
+        LocalizedGuideStep("?", "Why not mix module versions?", "The _framework and shared IPC files differ across releases. Mixing v2.0 and v2.1 can cause broken wireless CarPlay track/maneuver or framework behavior—always reinstall all active modules together."),
         LocalizedGuideStep("?", "Do I need to back up /var/temp/NAC_UNCHAINED before updating?", "Yes, if you placed personal files there. Upgrades delete and recreate /var/temp/NAC_UNCHAINED before deploying the verified archive."),
-        LocalizedGuideStep("?", "Why doesn't the app auto-update scripts?", "For head-unit safety, the Manager stays pinned to verified v2.0 and only notifies you when newer upstream changes appear."),
+        LocalizedGuideStep("?", "Why doesn't the app auto-update scripts?", "For head-unit safety, the Manager stays pinned to verified v2.1 and only notifies you when newer upstream changes appear."),
     )
 }

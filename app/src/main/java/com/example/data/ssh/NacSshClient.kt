@@ -492,7 +492,7 @@ class NacSshClient(context: Context) {
         onLog("• Kurulu modül: ${installedSet.size}${if (installedSet.isNotEmpty()) " (${installedOut.sorted().joinToString(", ")})" else ""}")
         if (waveWarning != null) onLog("⚠ $waveWarning")
         if (firmwareCompatibility == FirmwareCompatibility.UNVERIFIED_WAVE4) {
-            onLog("⚠ UYARI: Tespit edilen firmware ($fw) v2.0 doğrulama listesinde (${VerifiedBaseline.TESTED_FIRMWARES.joinToString(", ")}) görünmüyor. Dikkatli ilerleyin.")
+            onLog("⚠ UYARI: Tespit edilen firmware ($fw) v2.1 doğrulama listesinde (${VerifiedBaseline.TESTED_FIRMWARES.joinToString(", ")}) görünmüyor. Dikkatli ilerleyin.")
         }
 
         return RemoteScanResult(
@@ -533,7 +533,7 @@ class NacSshClient(context: Context) {
     }
 
     /**
-     * Strictly follows nac_unchained (Omelnyk55) v2.0 clean-upgrade procedure:
+     * Strictly follows nac_unchained (Omelnyk55) v2.1 clean-upgrade procedure:
      * validates target path safety, deletes stale folder completely, recreates it,
      * and uploads the ENTIRE extracted repository verbatim.
      *
@@ -565,9 +565,9 @@ class NacSshClient(context: Context) {
             val parentDir = targetBase.substringBeforeLast('/').ifBlank { "/" }
             val remoteTarPath = "$parentDir/.nac_unchained_stage.tar"
 
-            // Official v2.0 upgrade rule: remove old folder and stale temp tar completely.
+            // Official v2.1 upgrade rule: remove old folder and stale temp tar completely.
             val wipeCmd = "rm -rf ${shellQuote(targetBase)} ${shellQuote(remoteTarPath)} && mkdir -p ${shellQuote(targetBase)}"
-            onLog("• Cleaning $targetBase (v2.0 clean upgrade rule)…")
+            onLog("• Cleaning $targetBase (v2.1 clean upgrade rule)…")
             onLog("$ $wipeCmd")
             val wipeCode = runExecStreaming(active, wipeCmd, onLog)
             if (wipeCode != 0) {
@@ -1090,8 +1090,9 @@ class NacSshClient(context: Context) {
     suspend fun rebootUnit(onLog: (String) -> Unit): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val active = session?.takeIf { it.isConnected } ?: error("Aktif SSH oturumu yok.")
-            onLog("$ sync && reboot")
-            runExecStreaming(active, "sync && reboot", onLog)
+            val cmd = "sync; DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket reboot || systemctl --force reboot"
+            onLog("$ $cmd")
+            runExecStreaming(active, cmd, onLog)
             disconnect()
             onLog("• Ünite yeniden başlatma komutu gönderildi. SSH oturumu kapatıldı.")
         }
@@ -1347,7 +1348,7 @@ class NacSshClient(context: Context) {
             if (lower.contains("all") || combinedLower.contains("type all") || combinedLower.contains("'all'")) {
                 add("all")
             }
-            // Extract numbered choices if present in context or prompt (e.g. "1)", "2)", "1.", "2." for v2.0 6-car presets)
+            // Extract numbered choices if present in context or prompt (e.g. "1)", "2)", "1.", "2." for v2.1 6-car presets)
             val contextText = (contextLines + promptText).joinToString("\n")
             val numOptions = Regex("""(?:^|\n|\s)([1-9])[).]\s+[A-Za-z]""").findAll(contextText)
                 .map { it.groupValues[1] }

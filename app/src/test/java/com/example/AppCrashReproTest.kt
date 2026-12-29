@@ -39,7 +39,7 @@ class AppCrashReproTest {
             s.preInstallDefaultValueFmt.format("0 0 0 0")
             s.preInstallOverridesCountFmt.format(2)
             s.msgUpstreamChangesFmt.format("v1.7")
-            s.msgRepoCompatibleFmt.format("Nac_Unchained_v2.0")
+            s.msgRepoCompatibleFmt.format("Nac_Unchained_v2.1")
             s.msgRepoSyncFailedFmt.format("err")
             s.msgDownloadVerifiedFmt.format(42, "abcd1234")
             s.msgDownloadFailedFmt.format("err")
