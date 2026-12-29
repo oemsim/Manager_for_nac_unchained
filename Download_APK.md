@@ -14,12 +14,12 @@ How to download, verify, install, and update **Manager for nac_unchained (Omelny
 | **Release Tag** | [**`v24.0-b24`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v24.0-b24) (Pre-release (Testers)) |
 | **Direct APK Download** | [**`nac-unchained-manager-v24.0-b24-test.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v24.0-b24/nac-unchained-manager-v24.0-b24-test.apk) (27M) |
 | **SHA-256 File** | [**`nac-unchained-manager-v24.0-b24-test.apk.sha256`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v24.0-b24/nac-unchained-manager-v24.0-b24-test.apk.sha256) |
-| **SHA-256 Hash** | `ac801e2a6f80afd0995f6b545a4ad2223984d9652d9b30eb5a29a6c2d8d89f0e` |
+| **SHA-256 Hash** | `9c82c4f6adf664073067616bbe0316d2248af9ee8776eba94733a098326979d8` |
 | **Version / Build** | `v24.0` (`versionCode 24`) |
 | **Package ID** | `com.aistudio.nacunchained.xkrpvm` |
 | **Aligned `nac_unchained`** | [`Nac_Unchained_v2.1`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.1) |
 | **Build / Tests** | test (debug-signed) · Unit tests: `success` |
-| **Source Commit** | [`2c39c2c`](https://github.com/oemsim/Manager_for_nac_unchained/commit/2c39c2ceb4acf455612cf93771b2676308aac93d) |
+| **Source Commit** | [`e3d5d7e`](https://github.com/oemsim/Manager_for_nac_unchained/commit/e3d5d7ecd0fb32bf1a3ac99106e574935895ca37) |
 | **All Releases** | [Browse all releases](https://github.com/oemsim/Manager_for_nac_unchained/releases) |
 <!-- DOWNLOAD_INFO:END -->
 
@@ -44,7 +44,7 @@ Compare the downloaded APK against the `.sha256` hash listed in the Release note
   Get-FileHash .\nac-unchained-manager-v24.0-b24-test.apk -Algorithm SHA256
   ```
 
-Expected SHA-256: `ac801e2a6f80afd0995f6b545a4ad2223984d9652d9b30eb5a29a6c2d8d89f0e`
+Expected SHA-256: `9c82c4f6adf664073067616bbe0316d2248af9ee8776eba94733a098326979d8`
 <!-- CHECKSUM_CMDS:END -->
 
 Only install if the hash matches character-for-character.

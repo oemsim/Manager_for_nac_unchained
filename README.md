@@ -141,12 +141,12 @@ Every commit pushed to `main` (and every `v*` tag or manual run) triggers [`.git
 4. Updates the badges, version info, checksum commands, and download links in **`README.md`** and **`Download_APK.md`** and commits them back to `main` (`[skip ci]`).
 
 <!-- LATEST_RELEASE:START -->
-**Latest Build:** [`v24.0-b24`](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v24.0-b24) (Pre-release (Testers)) — released `2026-12-29` · commit [`2c39c2c`](https://github.com/oemsim/Manager_for_nac_unchained/commit/2c39c2ceb4acf455612cf93771b2676308aac93d)
+**Latest Build:** [`v24.0-b24`](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v24.0-b24) (Pre-release (Testers)) — released `2026-12-29` · commit [`e3d5d7e`](https://github.com/oemsim/Manager_for_nac_unchained/commit/e3d5d7ecd0fb32bf1a3ac99106e574935895ca37)
 
 | Field | Details |
 | :--- | :--- |
 | **Direct Download** | [**`nac-unchained-manager-v24.0-b24-test.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v24.0-b24/nac-unchained-manager-v24.0-b24-test.apk) (27M) |
-| **SHA-256 Checksum** | [`nac-unchained-manager-v24.0-b24-test.apk.sha256`](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v24.0-b24/nac-unchained-manager-v24.0-b24-test.apk.sha256) · `ac801e2a6f80afd0995f6b545a4ad2223984d9652d9b30eb5a29a6c2d8d89f0e` |
+| **SHA-256 Checksum** | [`nac-unchained-manager-v24.0-b24-test.apk.sha256`](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v24.0-b24/nac-unchained-manager-v24.0-b24-test.apk.sha256) · `9c82c4f6adf664073067616bbe0316d2248af9ee8776eba94733a098326979d8` |
 | **App Version** | `v24.0` (`versionCode 24`) · `com.aistudio.nacunchained.xkrpvm` |
 | **Aligned Upstream** | [`Nac_Unchained_v2.1`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.1) |
 | **Build / Tests** | test (debug-signed) · Unit tests: `success` |
