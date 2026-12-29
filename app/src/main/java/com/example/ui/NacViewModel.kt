@@ -893,6 +893,90 @@ class NacViewModel(
         }
     }
 
+    fun uninstallAllModules() {
+        val state = uiState.value
+        if (state.sshState != SshConnectionState.CONNECTED) {
+            showBanner(s().msgNeedSsh, isError = true)
+            return
+        }
+        if (state.deviceInfo.waveWarning != null) {
+            showBanner(s().msgWave2Blocked, isError = true)
+            return
+        }
+        viewModelScope.launch {
+            val remotePath = state.sshConfig.remotePath
+            if (!state.deviceInfo.hasRemoteUninstallAll && state.localPackage?.integrityPassed == true) {
+                ephemeral.update {
+                    it.copy(deployProgress = TransferProgress(true, 0.1f, s().msgExtractingLocal))
+                }
+                val (extracted, _) = repository.extractLocalPackage().getOrElse { err ->
+                    ephemeral.update {
+                        it.copy(
+                            deployProgress = TransferProgress(),
+                            bannerMessage = err.localizedMessage ?: s().msgExtractFailed,
+                            bannerIsError = true,
+                        )
+                    }
+                    return@launch
+                }
+                val uploadRes = sshClient.uploadPackage(
+                    extractedRoot = extracted,
+                    remotePath = remotePath,
+                    onProgress = { progress, label ->
+                        ephemeral.update {
+                            it.copy(deployProgress = TransferProgress(true, 0.1f + progress * 0.5f, label))
+                        }
+                    },
+                    onLog = { appendLog(it) },
+                )
+                if (uploadRes.isFailure) {
+                    val msg = uploadRes.exceptionOrNull()?.localizedMessage ?: "SFTP"
+                    ephemeral.update {
+                        it.copy(
+                            deployProgress = TransferProgress(),
+                            bannerMessage = s().msgUploadErrorFmt.format(msg),
+                            bannerIsError = true,
+                        )
+                    }
+                    repository.recordAction("ERROR", s().actSftpError, msg, false)
+                    return@launch
+                }
+            }
+
+            ephemeral.update {
+                it.copy(deployProgress = TransferProgress(true, 0.7f, s().msgUninstallingAll))
+            }
+            sshClient.uninstallAllModules(
+                remotePath = remotePath,
+                onLog = { appendLog(it) },
+                onPrompt = { prompt -> ephemeral.update { it.copy(pendingPrompt = prompt) } },
+                onRunningChanged = { running -> ephemeral.update { it.copy(isScriptRunning = running) } },
+            )
+                .onSuccess {
+                    rescanInternal()
+                    ephemeral.update {
+                        it.copy(
+                            deployProgress = TransferProgress(),
+                            bannerMessage = s().msgUninstallAllSuccess,
+                            bannerIsError = false,
+                        )
+                    }
+                    repository.recordAction("UNINSTALL", s().actUninstallAllSuccess, remotePath, true)
+                }
+                .onFailure { err ->
+                    val msg = err.localizedMessage ?: "uninstall-all.sh"
+                    ephemeral.update {
+                        it.copy(
+                            deployProgress = TransferProgress(),
+                            bannerMessage = s().msgUninstallAllFailedFmt.format(msg),
+                            bannerIsError = true,
+                        )
+                    }
+                    repository.recordAction("ERROR", s().actUninstallError, "uninstall-all: $msg", false)
+                }
+        }
+    }
+
     fun toggleModuleDisabled(moduleId: String, currentlyDisabled: Boolean) {
         if (uiState.value.sshState != SshConnectionState.CONNECTED) {
             showBanner(s().msgNeedSsh, isError = true)

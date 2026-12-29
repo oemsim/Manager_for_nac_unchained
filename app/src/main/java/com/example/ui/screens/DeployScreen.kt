@@ -36,6 +36,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -122,6 +123,7 @@ fun DeployScreen(
     onDisconnectSsh: () -> Unit,
     onScanNetwork: (Int) -> Unit,
     onDeploySelected: () -> Unit,
+    onUninstallAll: () -> Unit,
     onVerifyBackups: () -> Unit,
     onRebootNac: () -> Unit,
     onExportUsb: () -> Unit,
@@ -152,6 +154,7 @@ fun DeployScreen(
 
     var showRebootConfirm by remember { mutableStateOf(false) }
     var showDeployConfirm by remember { mutableStateOf(false) }
+    var showUninstallAllConfirm by remember { mutableStateOf(false) }
     var confirmWave4 by remember { mutableStateOf(false) }
     var confirmParked by remember { mutableStateOf(false) }
     var confirmLicenseRisk by remember { mutableStateOf(false) }
@@ -646,7 +649,7 @@ fun DeployScreen(
                             }
                         }
                         Text(
-                            text = "${s.labelArch}: ${state.deviceInfo.architecture.ifBlank { "?" }}  •  ${s.pillInstalled}: ${state.installedCount}  •  ${s.pillDisabled}: ${state.disabledCount}",
+                            text = "${s.labelArch}: ${state.deviceInfo.architecture.ifBlank { "?" }}  •  ${s.pillInstalled}: ${state.deviceInfo.installedComponents.size.coerceAtLeast(state.installedCount)}  •  ${s.pillDisabled}: ${state.disabledCount}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -661,15 +664,45 @@ fun DeployScreen(
                             style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(
-                            text = if (state.deviceInfo.installedVersionHint.isNotBlank()) {
-                                "${s.labelVersionHint}: ${state.deviceInfo.installedVersionHint}"
-                            } else {
-                                "${s.labelNoVersionFile}${if (state.deviceInfo.bootApplyMeta.isNotBlank()) " (${state.deviceInfo.bootApplyMeta})" else ""}"
-                            },
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
-                            color = MaterialTheme.colorScheme.primary,
-                        )
+                        val detectedHint = state.deviceInfo.installedVersionHint
+                        val isOlderInstalledVersion = remember(detectedHint) {
+                            isOlderThanVerifiedBaseline(detectedHint)
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = if (detectedHint.isNotBlank()) {
+                                    "${s.labelVersionHint}: $detectedHint"
+                                } else {
+                                    "${s.labelNoVersionFile}${if (state.deviceInfo.bootApplyMeta.isNotBlank()) " (${state.deviceInfo.bootApplyMeta})" else ""}"
+                                },
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                                color = if (isOlderInstalledVersion) {
+                                    MaterialTheme.colorScheme.secondary
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (isOlderInstalledVersion) {
+                                StatusPill(
+                                    text = s.pillOldVersion,
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
+                        }
+                        if (state.deviceInfo.backupFolders.isNotEmpty()) {
+                            Text(
+                                text = "${s.labelBackupFolders}: ${state.deviceInfo.backupFolders.joinToString(", ")}",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        val knownModuleIds = remember(state.modules) { state.modules.map { it.id }.toSet() }
                         if (state.deviceInfo.installedComponents.isNotEmpty()) {
                             Column(
                                 modifier = Modifier
@@ -684,22 +717,39 @@ fun DeployScreen(
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 state.deviceInfo.installedComponents.forEach { comp ->
+                                    val isLegacy = comp.id !in knownModuleIds
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = comp.id,
-                                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            ) {
+                                                Text(
+                                                    text = comp.id,
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                                if (isLegacy) {
+                                                    StatusPill(
+                                                        text = s.pillLegacyModule,
+                                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                    )
+                                                }
+                                            }
                                             Text(
                                                 text = buildString {
                                                     append(if (comp.status == ModuleInstallStatus.DISABLED) s.pillDisabled else s.pillInstalled)
+                                                    if (comp.versionHint.isNotBlank()) {
+                                                        append(" • ")
+                                                        append(s.labelInstalledVersionFmt.format(comp.versionHint))
+                                                    }
                                                     append(" • ")
                                                     append(if (comp.hasBackup) s.labelBackupOk else s.labelBackupMissing)
                                                     append(" • ")
@@ -708,7 +758,7 @@ fun DeployScreen(
                                                 },
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
+                                                maxLines = 2,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
                                         }
@@ -738,6 +788,26 @@ fun DeployScreen(
                             Icon(Icons.Rounded.FolderCopy, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(s.btnVerifyBackups)
+                        }
+                        if (
+                            state.deviceInfo.installedComponents.isNotEmpty() ||
+                            state.deviceInfo.hasFrameworkService ||
+                            state.deviceInfo.hasRemoteUninstallAll
+                        ) {
+                            OutlinedButton(
+                                onClick = { showUninstallAllConfirm = true },
+                                enabled = isConnected && !state.deployProgress.isActive && !state.isScriptRunning && state.deviceInfo.waveWarning == null,
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error,
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("uninstall_all_button"),
+                            ) {
+                                Icon(Icons.Rounded.DeleteForever, null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(s.btnUninstallAll, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
                         }
                     }
                 }
@@ -1157,6 +1227,84 @@ fun DeployScreen(
                 TextButton(onClick = { showRebootConfirm = false }) { Text(s.actionCancel) }
             },
         )
+    }
+
+    if (showUninstallAllConfirm) {
+        val installedList = state.deviceInfo.installedComponents
+        AlertDialog(
+            onDismissRequest = { showUninstallAllConfirm = false },
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.DeleteForever,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            },
+            title = { Text(s.uninstallAllDialogTitle) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val bodyText = if (installedList.isNotEmpty()) {
+                        s.uninstallAllDialogBodyFmt.format(
+                            installedList.size,
+                            installedList.joinToString(", ") { it.id },
+                        )
+                    } else {
+                        s.uninstallAllDialogEmptyBody
+                    }
+                    Text(
+                        text = bodyText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (!state.deviceInfo.hasRemoteUninstallAll && state.localPackage?.integrityPassed == true) {
+                        Text(
+                            text = s.uninstallAllUploadNote,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showUninstallAllConfirm = false
+                        onUninstallAll()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                    modifier = Modifier.testTag("confirm_uninstall_all_button"),
+                ) {
+                    Text(s.btnUninstallAll)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showUninstallAllConfirm = false },
+                    modifier = Modifier.testTag("cancel_uninstall_all_button"),
+                ) {
+                    Text(s.actionCancel)
+                }
+            },
+        )
+    }
+}
+
+private fun isOlderThanVerifiedBaseline(rawHint: String): Boolean {
+    val clean = rawHint.trim()
+    if (clean.isBlank()) return false
+    if (VerifiedBaseline.matchesVerifiedTag(clean)) return false
+    val match = Regex("""(?i)v?(\d+)(?:\.(\d+))?(?:\.(\d+))?""").find(clean) ?: return false
+    val major = match.groupValues[1].toIntOrNull() ?: return false
+    val minor = match.groupValues[2].toIntOrNull() ?: 0
+    val patch = match.groupValues[3].toIntOrNull() ?: 0
+    return when {
+        major < 2 -> true
+        major == 2 && minor < 1 -> true
+        major == 2 && minor == 1 && patch < 0 -> true
+        else -> false
     }
 }
 

@@ -395,6 +395,7 @@ private fun NacRootApp(
                                 onDisconnectSsh = viewModel::disconnectSsh,
                                 onScanNetwork = viewModel::scanNetworkForNac,
                                 onDeploySelected = viewModel::deploySelectedModules,
+                                onUninstallAll = viewModel::uninstallAllModules,
                                 onVerifyBackups = viewModel::verifyBackups,
                                 onRebootNac = viewModel::rebootNacUnit,
                                 onExportUsb = triggerExport,

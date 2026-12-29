@@ -224,6 +224,7 @@ data class InstalledComponentInfo(
     val status: ModuleInstallStatus,
     val hasBackup: Boolean,
     val modifiedHint: String = "",
+    val versionHint: String = "",
     val hasRemoteUninstallScript: Boolean = false,
     val hasCheckCleanScript: Boolean = false,
 )

@@ -165,6 +165,19 @@ interface AppStrings {
     val btnInstallToCarFmt: String
     val btnReboot: String
     val btnExportUsbZip: String
+    val btnUninstallAll: String
+    val uninstallAllDialogTitle: String
+    val uninstallAllDialogBodyFmt: String
+    val uninstallAllDialogEmptyBody: String
+    val uninstallAllUploadNote: String
+    val msgUninstallingAll: String
+    val msgUninstallAllSuccess: String
+    val msgUninstallAllFailedFmt: String
+    val actUninstallAllSuccess: String
+    val labelBackupFolders: String
+    val pillOldVersion: String
+    val pillLegacyModule: String
+    val labelInstalledVersionFmt: String
     val guideTitle: String
     val guideTabInstall: String
     val guideTabUpdate: String

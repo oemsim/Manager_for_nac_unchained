@@ -414,9 +414,15 @@ class NacSshClient(context: Context) {
         } else ""
 
         // Read genuine version hints only if present on NAC; never invent a version number.
+        // Note: avoid `cat ... | head -n 1 || grep ...` because `head` always exits 0 and masks missing files.
         val rawVersionHint = runExec(
             activeSession,
-            "cat /opt/nac-unchained/VERSION /opt/nac-unchained/version.txt $qRemote/VERSION 2>/dev/null | head -n 1 || grep -m1 -Eo 'v[0-9]+\\.[0-9]+(\\.[0-9]+)?' /opt/nac-unchained/boot-apply.sh $qRemote/README.md 2>/dev/null || true"
+            "v=''; " +
+                "for f in /opt/nac-unchained/VERSION /opt/nac-unchained/version.txt $qRemote/VERSION $qRemote/version.txt; do " +
+                "if [ -s \"\$f\" ]; then v=\$(head -n 1 \"\$f\" 2>/dev/null | tr -d '\\r'); [ -n \"\$v\" ] && break; fi; done; " +
+                "if [ -z \"\$v\" ]; then for gf in $qRemote/README.md /opt/nac-unchained/boot-apply.sh /opt/nac-unchained/preload-sync.sh; do " +
+                "if [ -f \"\$gf\" ]; then v=\$(grep -m1 -Eo 'Nac_Unchained_v[0-9]+(\\.[0-9]+)*|v[0-9]+\\.[0-9]+(\\.[0-9]+)?' \"\$gf\" 2>/dev/null | head -n 1 || true); [ -n \"\$v\" ] && break; fi; done; fi; " +
+                "printf '%s\\n' \"\$v\""
         ).output.trim().lines().firstOrNull { it.isNotBlank() }.orEmpty()
 
         val installedOut = runExec(
@@ -432,16 +438,24 @@ class NacSshClient(context: Context) {
         val backupSet = backupFolders.toSet()
         val installedSet = installedOut.toSet()
 
-        // Fetch per-module modified hint, remote uninstall.sh and check-clean.sh availability
+        // Fetch per-module modified hint, version hint, remote uninstall.sh and check-clean.sh availability
         val featureMetaRaw = if (installedOut.isNotEmpty()) {
             runExec(
                 activeSession,
-                "for d in ${VerifiedBaseline.FEATURES_ROOT_PATH}/*; do [ -d \"\$d\" ] || continue; b=\$(basename \"\$d\"); dt=\$(date -r \"\$d\" '+%Y-%m-%d %H:%M' 2>/dev/null || echo ''); u=\$([ -f $qRemote/\"\$b\"/uninstall.sh ] && echo YES || echo NO); c=\$([ -f $qRemote/\"\$b\"/check-clean.sh ] && echo YES || echo NO); printf '%s\\t%s\\t%s\\t%s\\n' \"\$b\" \"\$dt\" \"\$u\" \"\$c\"; done 2>/dev/null || true"
+                "for d in ${VerifiedBaseline.FEATURES_ROOT_PATH}/*; do [ -d \"\$d\" ] || continue; b=\$(basename \"\$d\"); " +
+                    "dt=\$(date -r \"\$d\" '+%Y-%m-%d %H:%M' 2>/dev/null || echo ''); " +
+                    "u=\$([ -f $qRemote/\"\$b\"/uninstall.sh ] && echo YES || echo NO); " +
+                    "c=\$([ -f $qRemote/\"\$b\"/check-clean.sh ] && echo YES || echo NO); " +
+                    "mv=''; " +
+                    "for vf in \"\$d/VERSION\" \"\$d/version.txt\"; do if [ -s \"\$vf\" ]; then mv=\$(head -n 1 \"\$vf\" 2>/dev/null | tr -d '\\r\\t'); break; fi; done; " +
+                    "if [ -z \"\$mv\" ]; then for gf in \"\$d/apply.sh\" \"\$d/feature.sh\" \"\$d/install.sh\" \"\$d/run.sh\"; do if [ -f \"\$gf\" ]; then mv=\$(grep -m1 -Eo 'v[0-9]+(\\.[0-9]+)*' \"\$gf\" 2>/dev/null | head -n 1 | tr -d '\\r\\t' || true); [ -n \"\$mv\" ] && break; fi; done; fi; " +
+                    "printf '%s\\t%s\\t%s\\t%s\\t%s\\n' \"\$b\" \"\$dt\" \"\$u\" \"\$c\" \"\$mv\"; done 2>/dev/null || true"
             ).output
         } else ""
         val featureDates = mutableMapOf<String, String>()
         val featureHasUninstall = mutableMapOf<String, Boolean>()
         val featureHasCheckClean = mutableMapOf<String, Boolean>()
+        val featureVersions = mutableMapOf<String, String>()
         featureMetaRaw.lineSequence().forEach { line ->
             val parts = line.split('\t')
             if (parts.size >= 3) {
@@ -450,6 +464,9 @@ class NacSshClient(context: Context) {
                 featureHasUninstall[id] = parts[2].trim() == "YES"
                 if (parts.size >= 4) {
                     featureHasCheckClean[id] = parts[3].trim() == "YES"
+                }
+                if (parts.size >= 5) {
+                    featureVersions[id] = parts[4].trim()
                 }
             }
         }
@@ -460,6 +477,7 @@ class NacSshClient(context: Context) {
                 status = if (id in disabledOut) ModuleInstallStatus.DISABLED else ModuleInstallStatus.INSTALLED,
                 hasBackup = id in backupSet,
                 modifiedHint = featureDates[id].orEmpty(),
+                versionHint = featureVersions[id].orEmpty(),
                 hasRemoteUninstallScript = featureHasUninstall[id] == true || hasRemoteUninstallAll,
                 hasCheckCleanScript = featureHasCheckClean[id] == true,
             )
@@ -588,17 +606,16 @@ class NacSshClient(context: Context) {
 
             try {
                 if (canTryTar != null) {
-                    val hasTar = runExec(active, "command -v tar >/dev/null 2>&1 && echo YES || echo NO")
-                        .output.trim() == "YES"
+                    val tarCmd = resolveRemoteTarCommand(active)
                     val availKb = runExec(active, "df -Pk ${shellQuote(parentDir)} 2>/dev/null | awk 'NR==2{print \$4}'")
                         .output.trim().toLongOrNull() ?: 0L
                     val requiredBytes = (canTryTar.sizeBytes * 22L) / 10L + (2L * 1024L * 1024L)
                     val availBytes = availKb * 1024L
                     val hasSpace = availBytes == 0L || availBytes >= requiredBytes
 
-                    if (hasTar && hasSpace) {
+                    if (tarCmd != null && hasSpace) {
                         val sizeMb = "%.2f".format(canTryTar.sizeBytes / (1024f * 1024f))
-                        onLog("• Uploading single archive ($sizeMb MB, ${canTryTar.fileCount} files, MD5 ${canTryTar.md5.take(8)}…)…")
+                        onLog("• Tek arşiv yükleniyor ($sizeMb MB, ${canTryTar.fileCount} dosya, MD5 ${canTryTar.md5.take(8)}…, araç: $tarCmd)…")
                         val sftp = active.openChannel("sftp") as ChannelSftp
                         sftp.connect(CHANNEL_CONNECT_TIMEOUT_MS)
                         try {
@@ -655,19 +672,41 @@ class NacSshClient(context: Context) {
 
                         // Extract archive cleanly & remove temp tar immediately.
                         onProgress(0.92f, "Extracting on NAC…")
-                        val extractCmd = "tar -xf ${shellQuote(remoteTarPath)} -C ${shellQuote(targetBase)} && rm -f ${shellQuote(remoteTarPath)} && find ${shellQuote(targetBase)} -name '*.sh' -exec chmod 755 {} +"
-                        onLog("$ tar -xf … -C $targetBase")
+                        val extractCmd = "$tarCmd -xf ${shellQuote(remoteTarPath)} -C ${shellQuote(targetBase)}"
+                        onLog("$ $tarCmd -xf … -C $targetBase")
                         val extractRes = runExec(active, extractCmd, timeoutMs = 60_000)
-                        if (extractRes.exitCode != 0) {
-                            runExec(active, "rm -f ${shellQuote(remoteTarPath)}")
-                            error("tar extraction failed (exit code ${extractRes.exitCode}): ${extractRes.output.take(200)}")
+                        runExec(active, "rm -f ${shellQuote(remoteTarPath)}")
+                        if (extractRes.exitCode == 0) {
+                            runExec(
+                                active,
+                                "find ${shellQuote(targetBase)} -name '*.sh' -exec chmod 755 {} \\; 2>/dev/null || true",
+                                timeoutMs = 30_000,
+                            )
+                            onProgress(1f, "Extracted (${canTryTar.fileCount} files)")
+                            onLog("✓ Tek arşiv TAR aktarımı ve açma tamamlandı (${canTryTar.fileCount} dosya).")
+                            return@runCatching
+                        } else {
+                            val errDetail = listOf(extractRes.stderr, extractRes.output)
+                                .map { it.trim() }
+                                .firstOrNull { it.isNotBlank() }
+                                .orEmpty()
+                                .take(200)
+                            onLog("⚠ TAR açma başarısız (kod ${extractRes.exitCode}${if (errDetail.isNotBlank()) ": $errDetail" else ""}). Klasör temizlenip dosya dosya SFTP yedeğine geçiliyor…")
+                            val reWipeCode = runExec(
+                                active,
+                                "rm -rf ${shellQuote(targetBase)} && mkdir -p ${shellQuote(targetBase)}",
+                            ).exitCode
+                            if (reWipeCode != 0) {
+                                error("TAR sonrası hedef klasör temizlenemedi (kod: $reWipeCode).")
+                            }
                         }
-                        onProgress(1f, "Extracted (${canTryTar.fileCount} files)")
-                        onLog("✓ Single-archive TAR transfer & extraction complete (${canTryTar.fileCount} files).")
-                        return@runCatching
                     } else {
-                        val reason = if (!hasTar) "tar command unavailable" else "insufficient free space for 2x tar extraction"
-                        onLog("• Single-archive TAR skipped ($reason). Using file-by-file SFTP fallback.")
+                        val reason = if (tarCmd == null) {
+                            "NAC üzerinde tar veya busybox tar bulunamadı"
+                        } else {
+                            "2x tar açma için boş alan yetersiz"
+                        }
+                        onLog("• Tek arşiv TAR atlandı ($reason). Otomatik olarak dosya dosya SFTP aktarımı kullanılıyor…")
                     }
                 }
             } finally {
@@ -1044,6 +1083,58 @@ class NacSshClient(context: Context) {
         }
     }
 
+    suspend fun uninstallAllModules(
+        remotePath: String,
+        onLog: (String) -> Unit,
+        onPrompt: (InteractivePrompt?) -> Unit = {},
+        onRunningChanged: (Boolean) -> Unit = {},
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val active = session?.takeIf { it.isConnected } ?: error("Aktif SSH oturumu yok.")
+            val base = validateSafeStagePath(remotePath)
+            val qBase = shellQuote(base)
+
+            val hasAllUninstall = runExec(active, "test -f $qBase/uninstall-all.sh && echo YES || echo NO")
+                .output.trim() == "YES"
+            if (!hasAllUninstall) {
+                error("Resmi uninstall-all.sh scripti NAC üzerinde ($base) bulunamadı. Önce doğrulanmış paketi indirin veya araca aktarın.")
+            }
+
+            val cmd = "cd $qBase && sh uninstall-all.sh"
+            onLog("• Toplu kaldırma başlatılıyor: resmi uninstall-all.sh bulundu.")
+            onLog("$ $cmd")
+            val res = runExecStreaming(
+                activeSession = active,
+                command = cmd,
+                onLog = onLog,
+                interactive = true,
+                onPrompt = onPrompt,
+                onRunningChanged = onRunningChanged,
+            )
+            if (res != 0) error("uninstall-all.sh çıkış kodu $res ile sonlandı.")
+
+            val remainingCount = runExec(
+                active,
+                "ls -1 ${VerifiedBaseline.FEATURES_ROOT_PATH} 2>/dev/null | wc -l || echo 0"
+            ).output.trim().toIntOrNull() ?: 0
+            val serviceStillExists = runExec(
+                active,
+                "test -f /etc/systemd/system/${VerifiedBaseline.SERVICE_NAME} && echo YES || echo NO"
+            ).output.trim() == "YES"
+            if (remainingCount == 0 && !serviceStillExists) {
+                onLog("✓ Tüm modüller ve ${VerifiedBaseline.SERVICE_NAME} temizlendi. Orijinal yedekler ${VerifiedBaseline.BACKUP_ROOT_PATH}/ altında korunur.")
+            } else {
+                if (remainingCount > 0) {
+                    onLog("⚠ UYARI: uninstall-all.sh tamamlandı ancak /opt/nac-unchained/features altında hâlâ $remainingCount klasör görünüyor.")
+                }
+                if (serviceStillExists) {
+                    onLog("⚠ UYARI: ${VerifiedBaseline.SERVICE_NAME} hâlâ mevcut görünüyor.")
+                }
+            }
+            onLog("TALİMAT: Kaldırma işleminin etkinleşmesi için NAC ünitesini yeniden başlatın.")
+        }
+    }
+
     suspend fun toggleModuleDisabled(
         moduleId: String,
         disable: Boolean,
@@ -1146,29 +1237,58 @@ class NacSshClient(context: Context) {
         }
     }
 
-    private data class ExecResult(val exitCode: Int, val output: String)
+    private data class ExecResult(
+        val exitCode: Int,
+        val output: String,
+        val stderr: String = "",
+    )
+
+    private fun resolveRemoteTarCommand(activeSession: Session): String? {
+        val raw = runExec(activeSession, buildTarResolveShellCommand())
+            .output
+            .trim()
+            .lines()
+            .firstOrNull { it.isNotBlank() }
+            ?.trim()
+            .orEmpty()
+        return raw.takeIf { it.isNotBlank() && isSafeTarCommand(it) }
+    }
 
     private fun runExec(activeSession: Session, command: String, timeoutMs: Int = 15_000): ExecResult {
         val channel = activeSession.openChannel("exec") as ChannelExec
         channel.setCommand(command)
         channel.setPty(false)
         val outBuilder = StringBuilder()
+        val errBuilder = StringBuilder()
         val deadline = System.currentTimeMillis() + timeoutMs.toLong()
-        channel.inputStream.use { input ->
+        val outStream = channel.inputStream
+        val errStream = channel.extInputStream
+        try {
             channel.connect(timeoutMs.coerceIn(5_000, CHANNEL_CONNECT_TIMEOUT_MS))
-            val reader = BufferedReader(InputStreamReader(input))
+            val outReader = BufferedReader(InputStreamReader(outStream))
+            val errReader = BufferedReader(InputStreamReader(errStream))
             val buffer = CharArray(2048)
             while (true) {
-                while (reader.ready()) {
-                    val read = reader.read(buffer)
+                while (outReader.ready()) {
+                    val read = outReader.read(buffer)
                     if (read <= 0) break
                     outBuilder.append(buffer, 0, read)
                 }
+                while (errReader.ready()) {
+                    val read = errReader.read(buffer)
+                    if (read <= 0) break
+                    errBuilder.append(buffer, 0, read)
+                }
                 if (channel.isClosed) {
-                    while (reader.ready()) {
-                        val read = reader.read(buffer)
+                    while (outReader.ready()) {
+                        val read = outReader.read(buffer)
                         if (read <= 0) break
                         outBuilder.append(buffer, 0, read)
+                    }
+                    while (errReader.ready()) {
+                        val read = errReader.read(buffer)
+                        if (read <= 0) break
+                        errBuilder.append(buffer, 0, read)
                     }
                     break
                 }
@@ -1178,10 +1298,13 @@ class NacSshClient(context: Context) {
                 }
                 Thread.sleep(35)
             }
+        } finally {
+            runCatching { outStream.close() }
+            runCatching { errStream.close() }
         }
         val code = channel.exitStatus
         runCatching { channel.disconnect() }
-        return ExecResult(code, outBuilder.toString())
+        return ExecResult(code, outBuilder.toString(), errBuilder.toString())
     }
 
     private fun runExecStreaming(
@@ -1803,5 +1926,34 @@ class NacSshClient(context: Context) {
 
     private fun shellQuote(value: String): String {
         return "'" + value.replace("'", "'\"'\"'") + "'"
+    }
+
+    companion object {
+        private val SAFE_TAR_ABS_PATH_REGEX = Regex("^/[A-Za-z0-9._/-]+/tar$")
+        private val ALLOWED_TAR_COMMANDS = setOf(
+            "tar",
+            "/bin/tar",
+            "/usr/bin/tar",
+            "/usr/local/bin/tar",
+            "/sbin/tar",
+            "busybox tar",
+            "/bin/busybox tar",
+        )
+
+        internal fun buildTarResolveShellCommand(): String =
+            "command -v tar 2>/dev/null || " +
+                "( [ -x /bin/tar ] && echo /bin/tar ) || " +
+                "( [ -x /usr/bin/tar ] && echo /usr/bin/tar ) || " +
+                "( [ -x /usr/local/bin/tar ] && echo /usr/local/bin/tar ) || " +
+                "( [ -x /sbin/tar ] && echo /sbin/tar ) || " +
+                "( command -v busybox >/dev/null 2>&1 && busybox --list 2>/dev/null | grep -qx tar && echo 'busybox tar' ) || " +
+                "( [ -x /bin/busybox ] && /bin/busybox --list 2>/dev/null | grep -qx tar && echo '/bin/busybox tar' ) || " +
+                "true"
+
+        internal fun isSafeTarCommand(cmd: String): Boolean {
+            val trimmed = cmd.trim()
+            if (trimmed.contains("..")) return false
+            return trimmed in ALLOWED_TAR_COMMANDS || SAFE_TAR_ABS_PATH_REGEX.matches(trimmed)
+        }
     }
 }

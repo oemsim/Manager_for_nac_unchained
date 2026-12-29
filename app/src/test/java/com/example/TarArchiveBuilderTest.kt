@@ -1,8 +1,10 @@
 package com.example
 
+import com.example.data.ssh.NacSshClient
 import com.example.data.ssh.TarArchiveBuilder
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -113,6 +115,22 @@ class TarArchiveBuilderTest {
         }
         TarArchiveBuilder.validateRelativePath("scripts/install.sh")
         TarArchiveBuilder.validateRelativePath("README.md")
+    }
+
+    @Test
+    fun isSafeTarCommand_allowsOnlyExpectedTarPathsAndBusybox() {
+        assertTrue(NacSshClient.isSafeTarCommand("tar"))
+        assertTrue(NacSshClient.isSafeTarCommand("/bin/tar"))
+        assertTrue(NacSshClient.isSafeTarCommand("/usr/bin/tar"))
+        assertTrue(NacSshClient.isSafeTarCommand("/opt/bin/tar"))
+        assertTrue(NacSshClient.isSafeTarCommand("busybox tar"))
+        assertTrue(NacSshClient.isSafeTarCommand("/bin/busybox tar"))
+
+        assertFalse(NacSshClient.isSafeTarCommand(""))
+        assertFalse(NacSshClient.isSafeTarCommand("tar; rm -rf /"))
+        assertFalse(NacSshClient.isSafeTarCommand("/bin/../bin/tar"))
+        assertFalse(NacSshClient.isSafeTarCommand("sh -c tar"))
+        assertFalse(NacSshClient.isSafeTarCommand("/bin/busybox sh"))
     }
 
     private data class ParsedTarEntry(

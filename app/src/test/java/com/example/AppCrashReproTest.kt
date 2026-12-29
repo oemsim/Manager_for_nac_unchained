@@ -75,6 +75,9 @@ class AppCrashReproTest {
             s.appUpdateSizeFmt.format("12.3 MB")
             s.msgAppUpToDateFmt.format("23.0", 23)
             s.msgAppUpdateCheckFailedFmt.format("HTTP 404")
+            s.uninstallAllDialogBodyFmt.format(3, "01_AA_AutoStart, 02_Wireless_AA_CarPlay")
+            s.msgUninstallAllFailedFmt.format("exit 1")
+            s.labelInstalledVersionFmt.format("v2.0")
         }
     }
 
