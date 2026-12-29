@@ -26,8 +26,10 @@ import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -68,6 +70,8 @@ import com.example.ui.theme.JetBrainsMonoFamily
 fun SettingsSheet(
     settings: AppSettings,
     sshConfig: SshConfig,
+    isCheckingAppUpdate: Boolean,
+    onCheckAppUpdate: (repoInput: String) -> Unit,
     onSave: (AppSettings, SshConfig) -> Unit,
     onOpenHelp: () -> Unit,
     onOpenLegal: () -> Unit,
@@ -79,6 +83,8 @@ fun SettingsSheet(
     var repo by remember(settings) { mutableStateOf(settings.repoName) }
     var branch by remember(settings) { mutableStateOf(settings.repoBranch) }
     var autoCheck by remember(settings) { mutableStateOf(settings.autoCheckOnLaunch) }
+    var appUpdateRepo by remember(settings) { mutableStateOf(settings.appUpdateRepo) }
+    var autoCheckAppUpdates by remember(settings) { mutableStateOf(settings.autoCheckAppUpdates) }
     var themeMode by remember(settings) { mutableStateOf(settings.themeMode) }
     var language by remember(settings) { mutableStateOf(settings.language) }
 
@@ -332,10 +338,77 @@ fun SettingsSheet(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = "v${BuildConfig.VERSION_NAME} • ${VerifiedBaseline.VERIFIED_RELEASE_TAG}",
+                            text = "v${BuildConfig.VERSION_NAME} (b${BuildConfig.VERSION_CODE}) • ${VerifiedBaseline.VERIFIED_RELEASE_TAG}",
                             style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
                             color = MaterialTheme.colorScheme.onSurface,
                         )
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    Text(
+                        text = s.appUpdateSectionTitle,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = appUpdateRepo,
+                        onValueChange = { appUpdateRepo = it },
+                        label = { Text(s.labelAppUpdateRepo) },
+                        placeholder = {
+                            Text(BuildConfig.APP_GITHUB_REPO.ifBlank { "owner/repo" })
+                        },
+                        supportingText = { Text(s.appUpdateRepoHint) },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("settings_app_update_repo_input"),
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = s.labelAutoCheckAppUpdates,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = s.appUpdateAutoCheckSub,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = autoCheckAppUpdates,
+                            onCheckedChange = { autoCheckAppUpdates = it },
+                            modifier = Modifier.testTag("settings_auto_check_app_updates_switch"),
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { onCheckAppUpdate(appUpdateRepo) },
+                        enabled = !isCheckingAppUpdate,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("settings_check_app_update_button"),
+                    ) {
+                        if (isCheckingAppUpdate) {
+                            CircularProgressIndicator(
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(s.btnCheckingAppUpdate)
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.SystemUpdate,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(s.btnCheckAppUpdate)
+                        }
                     }
                 }
             }
@@ -367,6 +440,8 @@ fun SettingsSheet(
                                 repoName = repo.trim().ifBlank { VerifiedBaseline.REPO_NAME },
                                 repoBranch = branch.trim().ifBlank { "main" },
                                 autoCheckOnLaunch = autoCheck,
+                                appUpdateRepo = appUpdateRepo.trim(),
+                                autoCheckAppUpdates = autoCheckAppUpdates,
                                 themeMode = themeMode,
                                 language = language,
                             ),

@@ -375,4 +375,21 @@ object AppStringsRu : AppStrings {
         LocalizedGuideStep("?", "Зачем сохранять свои файлы перед обновлением?", "Перед чистой установкой удаляется старая папка /var/temp/NAC_UNCHAINED. Сначала скопируйте оттуда собственные файлы."),
         LocalizedGuideStep("?", "Почему приложение не обновляется автоматически?", "Для безопасности Manager привязан к проверенной базе v2.1. При изменениях на GitHub вы получаете только уведомление."),
     )
+    override val appUpdateSectionTitle = "Обновления приложения (Manager)"
+    override val labelAppUpdateRepo = "Репозиторий GitHub Manager (owner/repo)"
+    override val appUpdateRepoHint = "Заполняется автоматически для APK, собранных через GitHub Actions."
+    override val labelAutoCheckAppUpdates = "Проверять новую версию Manager при запуске"
+    override val appUpdateAutoCheckSub = "Спрашивает при наличии новой версии и открывает ссылку GitHub после подтверждения."
+    override val btnCheckAppUpdate = "Проверить обновления"
+    override val btnCheckingAppUpdate = "Проверка…"
+    override val appUpdateDialogTitle = "Доступна новая версия Manager"
+    override val appUpdateCurrentVsNewFmt = "Текущая: v%1\$s (build %2\$d) → Новая: %3\$s"
+    override val appUpdateSizeFmt = "Размер: %s"
+    override val appUpdatePrereleaseBadge = "Пре-релиз / Тест"
+    override val appUpdateBrowserNote = "После подтверждения проверенная ссылка GitHub откроется в браузере, чтобы установить новый APK поверх текущего."
+    override val appUpdateAccept = "Скачать и обновить"
+    override val appUpdateLater = "Позже"
+    override val msgAppUpToDateFmt = "Приложение актуально (v%1\$s • build %2\$d)."
+    override val msgAppUpdateRepoMissing = "Сначала укажите репозиторий GitHub Manager (owner/repo) в Настройках."
+    override val msgAppUpdateCheckFailedFmt = "Не удалось проверить обновления приложения: %s"
 }

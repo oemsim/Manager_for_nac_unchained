@@ -59,6 +59,7 @@ data class GitHubReleaseDto(
     val body: String? = null,
     @Json(name = "published_at") val publishedAt: String? = null,
     @Json(name = "html_url") val htmlUrl: String = "",
+    val prerelease: Boolean = false,
     val assets: List<GitHubReleaseAssetDto> = emptyList(),
 )
 

@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
@@ -54,6 +55,7 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -77,6 +79,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.domain.AppLanguage
 import com.example.domain.AppStrings
+import com.example.domain.AppUpdateChecker
 import com.example.domain.LocalAppStrings
 import com.example.domain.SshConnectionState
 import com.example.domain.UpdateAdvisory
@@ -424,6 +427,10 @@ private fun NacRootApp(
             SettingsSheet(
                 settings = state.settings,
                 sshConfig = state.sshConfig,
+                isCheckingAppUpdate = state.isCheckingAppUpdate,
+                onCheckAppUpdate = { repoInput ->
+                    viewModel.checkForAppUpdate(silent = false, overrideRepo = repoInput)
+                },
                 onSave = viewModel::saveSettings,
                 onOpenHelp = {
                     viewModel.openSettings(false)
@@ -436,6 +443,103 @@ private fun NacRootApp(
                     currentTab = NacTab.UPDATES
                 },
                 onDismiss = { viewModel.openSettings(false) },
+            )
+        }
+
+        val pendingUpdate = state.availableAppUpdate
+        if (pendingUpdate != null && state.settings.disclaimerAccepted) {
+            val sizeText = AppUpdateChecker.formatFileSizeMb(pendingUpdate.apkSizeBytes)
+            AlertDialog(
+                onDismissRequest = viewModel::dismissAppUpdate,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Rounded.SystemUpdate,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                title = {
+                    Text(
+                        text = s.appUpdateDialogTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = s.appUpdateCurrentVsNewFmt.format(
+                                BuildConfig.VERSION_NAME,
+                                BuildConfig.VERSION_CODE,
+                                pendingUpdate.tagName,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        if (pendingUpdate.isPrerelease) {
+                            Text(
+                                text = s.appUpdatePrereleaseBadge,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        if (!pendingUpdate.apkFileName.isNullOrBlank()) {
+                            val fileLabel = if (sizeText.isNotBlank()) {
+                                "${pendingUpdate.apkFileName} • ${s.appUpdateSizeFmt.format(sizeText)}"
+                            } else {
+                                pendingUpdate.apkFileName
+                            }
+                            Text(
+                                text = fileLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else if (sizeText.isNotBlank()) {
+                            Text(
+                                text = s.appUpdateSizeFmt.format(sizeText),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (pendingUpdate.notes.isNotBlank()) {
+                            Text(
+                                text = pendingUpdate.notes.take(800),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        Text(
+                            text = s.appUpdateBrowserNote,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = viewModel::dismissAppUpdate,
+                        modifier = Modifier.testTag("app_update_dialog_later"),
+                    ) {
+                        Text(s.appUpdateLater)
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            if (AppUpdateChecker.isSafeGitHubUrl(pendingUpdate.downloadUrl)) {
+                                openExternalUrl(pendingUpdate.downloadUrl)
+                            }
+                            viewModel.dismissAppUpdate()
+                        },
+                        modifier = Modifier.testTag("app_update_dialog_accept"),
+                    ) {
+                        Text(s.appUpdateAccept)
+                    }
+                },
             )
         }
 

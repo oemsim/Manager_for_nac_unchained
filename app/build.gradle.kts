@@ -16,8 +16,13 @@ android {
     applicationId = "com.aistudio.nacunchained.xkrpvm"
     minSdk = 24
     targetSdk = 37
-    versionCode = 23
-    versionName = "23.0"
+    versionCode = 24
+    versionName = "24.0"
+
+    val appGithubRepo = (System.getenv("GITHUB_REPOSITORY") ?: "").trim()
+      .replace("\\", "\\\\")
+      .replace("\"", "\\\"")
+    buildConfigField("String", "APP_GITHUB_REPO", "\"$appGithubRepo\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

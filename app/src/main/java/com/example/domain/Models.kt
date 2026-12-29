@@ -268,4 +268,6 @@ data class AppSettings(
     val acknowledgedWave4Warning: Boolean = false,
     val disclaimerAccepted: Boolean = false,
     val disclaimerAcceptedAtMillis: Long = 0L,
+    val appUpdateRepo: String = "",
+    val autoCheckAppUpdates: Boolean = true,
 )

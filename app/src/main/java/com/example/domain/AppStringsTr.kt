@@ -359,4 +359,21 @@ object AppStringsTr : AppStrings {
         LocalizedGuideStep("?", "Güncellemeden önce /var/temp/NAC_UNCHAINED yedeklemeli miyim?", "İçinde kendi özel dosyalarınız varsa evet; yükseltme sırasında bu klasör silinip yeniden oluşturulur."),
         LocalizedGuideStep("?", "Uygulama neden otomatik güncellenmiyor?", "Araç güvenliği için Manager yalnızca doğrulanan v2.1 tabanıyla çalışır. GitHub'da yeni değişiklik görürseniz yalnızca bildirim alırsınız."),
     )
+    override val appUpdateSectionTitle = "Uygulama Güncellemeleri (Manager)"
+    override val labelAppUpdateRepo = "Manager GitHub Reposu (owner/repo)"
+    override val appUpdateRepoHint = "GitHub Actions ile derlenen APK'larda otomatik dolar."
+    override val labelAutoCheckAppUpdates = "Açılışta yeni Manager sürümünü kontrol et"
+    override val appUpdateAutoCheckSub = "Yeni sürüm varsa size sorar; onaylarsanız GitHub indirme bağlantısını açar."
+    override val btnCheckAppUpdate = "Güncelleme Kontrol Et"
+    override val btnCheckingAppUpdate = "Kontrol ediliyor…"
+    override val appUpdateDialogTitle = "Yeni Manager Sürümü Mevcut"
+    override val appUpdateCurrentVsNewFmt = "Mevcut: v%1\$s (build %2\$d) → Yeni: %3\$s"
+    override val appUpdateSizeFmt = "Boyut: %s"
+    override val appUpdatePrereleaseBadge = "Ön sürüm / Test"
+    override val appUpdateBrowserNote = "Kabul ettiğinizde doğrulanmış GitHub indirme bağlantısı tarayıcıda açılır; yeni APK'yı mevcut uygulamanın üzerine kurabilirsiniz."
+    override val appUpdateAccept = "İndir ve Güncelle"
+    override val appUpdateLater = "Sonra"
+    override val msgAppUpToDateFmt = "Uygulama güncel (v%1\$s • build %2\$d)."
+    override val msgAppUpdateRepoMissing = "Önce Ayarlar'dan Manager GitHub reposunu (owner/repo) girin."
+    override val msgAppUpdateCheckFailedFmt = "Uygulama güncellemesi kontrol edilemedi: %s"
 }

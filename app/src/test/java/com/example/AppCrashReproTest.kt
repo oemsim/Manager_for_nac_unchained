@@ -71,6 +71,10 @@ class AppCrashReproTest {
             s.sshRefusedErrorFmt.format("192.168.4.2", 22)
             s.sshNoRouteErrorFmt.format("192.168.4.2")
             s.sshUnknownHostErrorFmt.format("192.168.4.2")
+            s.appUpdateCurrentVsNewFmt.format("23.0", 23, "v24.0-b24")
+            s.appUpdateSizeFmt.format("12.3 MB")
+            s.msgAppUpToDateFmt.format("23.0", 23)
+            s.msgAppUpdateCheckFailedFmt.format("HTTP 404")
         }
     }
 

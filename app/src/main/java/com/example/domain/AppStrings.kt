@@ -232,6 +232,24 @@ interface AppStrings {
     val btnOpenHelp: String
     val btnOpenLegal: String
     val labelAppVersion: String
+    // Self-update (Manager APK)
+    val appUpdateSectionTitle: String
+    val labelAppUpdateRepo: String
+    val appUpdateRepoHint: String
+    val labelAutoCheckAppUpdates: String
+    val appUpdateAutoCheckSub: String
+    val btnCheckAppUpdate: String
+    val btnCheckingAppUpdate: String
+    val appUpdateDialogTitle: String
+    val appUpdateCurrentVsNewFmt: String
+    val appUpdateSizeFmt: String
+    val appUpdatePrereleaseBadge: String
+    val appUpdateBrowserNote: String
+    val appUpdateAccept: String
+    val appUpdateLater: String
+    val msgAppUpToDateFmt: String
+    val msgAppUpdateRepoMissing: String
+    val msgAppUpdateCheckFailedFmt: String
     // Help & Troubleshooting
     val guideTabTroubleshoot: String
     val helpTitle: String

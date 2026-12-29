@@ -6,15 +6,23 @@ How to download, verify, install, and update **Manager for nac_unchained (Omelny
 
 ---
 
-## 1. Download the Latest Test APK
+## 1. Download the Latest APK
 
-1. Open the repository's **Releases** tab on GitHub (look for pre-releases labeled **`Test Build v<version> (build <code_number>)`**).
-   - Latest target version: `v23.0` (`versionCode 23`, package `com.aistudio.nacunchained.xkrpvm`).
-2. Under **Assets**, download:
-   - `nac-unchained-manager-v<version>-b<build>-test.apk` *(or `-release.apk` when release-signed)*
-   - `nac-unchained-manager-v<version>-b<build>-test.apk.sha256` *(optional checksum file)*
+<!-- DOWNLOAD_INFO:START -->
+| Field | Details |
+| :--- | :--- |
+| **Target Version / Build** | `v23.0` (`versionCode 23`) |
+| **Package ID** | `com.aistudio.nacunchained.xkrpvm` |
+| **Aligned `nac_unchained`** | [`Nac_Unchained_v2.1`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.1) |
+| **APK Filename Pattern** | `nac-unchained-manager-v<version>-b<build>-test.apk` *(or `-release.apk` when release-signed)* |
+| **SHA-256 File Pattern** | `nac-unchained-manager-v<version>-b<build>-test.apk.sha256` |
+| **Release Links** | *Populated automatically by GitHub Actions after the next commit to `main` or manual workflow run.* |
+<!-- DOWNLOAD_INFO:END -->
 
-> **No release listed yet?** Repository maintainers can generate one anytime under **Actions → Build & Publish Test APK → Run workflow** (keep **Publish APK as a GitHub Pre-release** enabled).
+1. Click the **Direct APK Download** link above (or open the repository's **Releases** tab on GitHub).
+2. Optionally download the matching `.sha256` checksum file to verify integrity.
+
+> **No release listed yet?** Pushing a commit to `main` automatically creates one — or run **Actions → Build & Publish APK Release → Run workflow** anytime.
 
 ---
 
@@ -22,6 +30,7 @@ How to download, verify, install, and update **Manager for nac_unchained (Omelny
 
 Compare the downloaded APK against the `.sha256` hash listed in the Release notes:
 
+<!-- CHECKSUM_CMDS:START -->
 - **Linux / macOS:**
   ```bash
   sha256sum nac-unchained-manager-v*-test.apk
@@ -30,6 +39,7 @@ Compare the downloaded APK against the `.sha256` hash listed in the Release note
   ```powershell
   Get-FileHash .\nac-unchained-manager-v*-test.apk -Algorithm SHA256
   ```
+<!-- CHECKSUM_CMDS:END -->
 
 Only install if the hash matches character-for-character.
 

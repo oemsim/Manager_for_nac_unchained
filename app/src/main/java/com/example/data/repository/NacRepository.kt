@@ -1,5 +1,6 @@
 package com.example.data.repository
 
+import com.example.BuildConfig
 import com.example.data.local.ActionLogDao
 import com.example.data.local.ActionLogEntity
 import com.example.data.local.CommitDao
@@ -14,6 +15,8 @@ import com.example.data.remote.PackageDownloader
 import com.example.domain.ActionLogItem
 import com.example.domain.AppLanguage
 import com.example.domain.AppSettings
+import com.example.domain.AppUpdateChecker
+import com.example.domain.AppUpdateInfo
 import com.example.domain.EditableConfigFile
 import com.example.domain.LocalPackageInfo
 import com.example.domain.ModuleCategory
@@ -209,6 +212,96 @@ class NacRepository(
                 isSuccess = false,
             )
         }
+    }
+
+    /**
+     * Checks the Manager APK's own GitHub Releases (never the upstream nac_unchained repo)
+     * using rate-limit-free Atom feed first, optionally enriched via the REST API to obtain
+     * direct `.apk` asset URL, size, prerelease status, and release notes.
+     */
+    suspend fun checkSelfUpdate(overrideRepo: String? = null): Result<AppUpdateInfo?> {
+        val settings = prefs.appSettings.first()
+        val rawRepo = overrideRepo?.trim()?.ifBlank { null }
+            ?: settings.appUpdateRepo.trim().ifBlank { BuildConfig.APP_GITHUB_REPO.trim() }
+        val (owner, repo) = AppUpdateChecker.parseOwnerRepo(rawRepo)
+            ?: return Result.failure(IllegalArgumentException(ERR_APP_UPDATE_REPO_MISSING))
+
+        val atomResult = feedClient.fetchReleasesAtom(owner, repo)
+        val restResult = runCatching { gitHubApi.getReleases(owner, repo, perPage = 10) }
+
+        val atomRelease = atomResult.getOrNull()
+        val restReleases = restResult.getOrNull().orEmpty()
+
+        if (atomResult.isFailure && restResult.isFailure) {
+            return Result.failure(
+                atomResult.exceptionOrNull()
+                    ?: restResult.exceptionOrNull()
+                    ?: IllegalStateException("GitHub unreachable")
+            )
+        }
+
+        val currentVersion = BuildConfig.VERSION_NAME
+        val currentBuild = BuildConfig.VERSION_CODE
+
+        val matchedRest = restReleases
+            .filter { AppUpdateChecker.isNewerVersion(it.tagName, currentVersion, currentBuild) }
+            .let { newer -> newer.firstOrNull { !it.prerelease } ?: newer.firstOrNull() }
+
+        if (matchedRest != null) {
+            val pageUrl = matchedRest.htmlUrl.ifBlank {
+                "https://github.com/$owner/$repo/releases/tag/${matchedRest.tagName}"
+            }
+            val apkAsset = matchedRest.assets.firstOrNull {
+                it.name.endsWith(".apk", ignoreCase = true) &&
+                    AppUpdateChecker.isSafeGitHubUrl(it.browserDownloadUrl)
+            }
+            val safePageUrl = pageUrl.takeIf { AppUpdateChecker.isSafeGitHubUrl(it) }
+            val downloadUrl = apkAsset?.browserDownloadUrl ?: safePageUrl
+                ?: return Result.success(null)
+            return Result.success(
+                AppUpdateInfo(
+                    tagName = matchedRest.tagName,
+                    releaseTitle = matchedRest.name?.takeIf { it.isNotBlank() } ?: matchedRest.tagName,
+                    notes = matchedRest.body.orEmpty().trim(),
+                    releasePageUrl = safePageUrl ?: downloadUrl,
+                    downloadUrl = downloadUrl,
+                    apkFileName = apkAsset?.name,
+                    apkSizeBytes = apkAsset?.size?.takeIf { it > 0L },
+                    isPrerelease = matchedRest.prerelease,
+                    publishedAt = matchedRest.publishedAt.orEmpty(),
+                )
+            )
+        }
+
+        if (atomRelease != null &&
+            AppUpdateChecker.isNewerVersion(atomRelease.tagName, currentVersion, currentBuild)
+        ) {
+            val matchingMeta = restReleases.firstOrNull { it.tagName.equals(atomRelease.tagName, ignoreCase = true) }
+            val pageUrl = atomRelease.htmlUrl.ifBlank {
+                "https://github.com/$owner/$repo/releases/tag/${atomRelease.tagName}"
+            }
+            val safePageUrl = pageUrl.takeIf { AppUpdateChecker.isSafeGitHubUrl(it) }
+                ?: return Result.success(null)
+            val apkAsset = matchingMeta?.assets?.firstOrNull {
+                it.name.endsWith(".apk", ignoreCase = true) &&
+                    AppUpdateChecker.isSafeGitHubUrl(it.browserDownloadUrl)
+            }
+            return Result.success(
+                AppUpdateInfo(
+                    tagName = atomRelease.tagName,
+                    releaseTitle = atomRelease.name.ifBlank { atomRelease.tagName },
+                    notes = (matchingMeta?.body ?: atomRelease.body).trim(),
+                    releasePageUrl = safePageUrl,
+                    downloadUrl = apkAsset?.browserDownloadUrl ?: safePageUrl,
+                    apkFileName = apkAsset?.name,
+                    apkSizeBytes = apkAsset?.size?.takeIf { it > 0L },
+                    isPrerelease = matchingMeta?.prerelease ?: false,
+                    publishedAt = atomRelease.publishedAt,
+                )
+            )
+        }
+
+        return Result.success(null)
     }
 
     suspend fun downloadLatestPackage(
@@ -530,4 +623,8 @@ class NacRepository(
             updatedAtMillis = now,
         ),
     )
+
+    companion object {
+        const val ERR_APP_UPDATE_REPO_MISSING = "APP_UPDATE_REPO_MISSING"
+    }
 }

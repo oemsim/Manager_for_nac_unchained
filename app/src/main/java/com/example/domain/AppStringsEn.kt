@@ -375,4 +375,21 @@ object AppStringsEn : AppStrings {
         LocalizedGuideStep("?", "Do I need to back up /var/temp/NAC_UNCHAINED before updating?", "Yes, if you placed personal files there. Upgrades delete and recreate /var/temp/NAC_UNCHAINED before deploying the verified archive."),
         LocalizedGuideStep("?", "Why doesn't the app auto-update scripts?", "For head-unit safety, the Manager stays pinned to verified v2.1 and only notifies you when newer upstream changes appear."),
     )
+    override val appUpdateSectionTitle = "App Updates (Manager)"
+    override val labelAppUpdateRepo = "Manager GitHub Repo (owner/repo)"
+    override val appUpdateRepoHint = "Filled automatically for APKs built via GitHub Actions."
+    override val labelAutoCheckAppUpdates = "Check for new Manager version on launch"
+    override val appUpdateAutoCheckSub = "Prompts you when a newer release exists and opens the GitHub download link if accepted."
+    override val btnCheckAppUpdate = "Check for Update"
+    override val btnCheckingAppUpdate = "Checking…"
+    override val appUpdateDialogTitle = "New Manager Version Available"
+    override val appUpdateCurrentVsNewFmt = "Current: v%1\$s (build %2\$d) → New: %3\$s"
+    override val appUpdateSizeFmt = "Size: %s"
+    override val appUpdatePrereleaseBadge = "Pre-release / Test"
+    override val appUpdateBrowserNote = "If you accept, the verified GitHub download link opens in your browser so you can install the new APK over the existing app."
+    override val appUpdateAccept = "Download & Update"
+    override val appUpdateLater = "Later"
+    override val msgAppUpToDateFmt = "App is up to date (v%1\$s • build %2\$d)."
+    override val msgAppUpdateRepoMissing = "Enter the Manager GitHub repository (owner/repo) in Settings first."
+    override val msgAppUpdateCheckFailedFmt = "Could not check for app updates: %s"
 }

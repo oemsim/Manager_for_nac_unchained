@@ -30,6 +30,8 @@ class PreferencesRepository(private val context: Context) {
         val repoName = stringPreferencesKey("repo_name")
         val repoBranch = stringPreferencesKey("repo_branch")
         val autoCheck = booleanPreferencesKey("auto_check")
+        val appUpdateRepo = stringPreferencesKey("app_update_repo")
+        val autoCheckAppUpdates = booleanPreferencesKey("auto_check_app_updates")
         val themeMode = stringPreferencesKey("theme_mode")
         val appLanguage = stringPreferencesKey("app_language")
         val ackWave4 = booleanPreferencesKey("ack_wave4")
@@ -103,6 +105,8 @@ class PreferencesRepository(private val context: Context) {
             acknowledgedWave4Warning = prefs[Keys.ackWave4] ?: false,
             disclaimerAccepted = accepted,
             disclaimerAcceptedAtMillis = prefs[Keys.disclaimerAcceptedAt] ?: 0L,
+            appUpdateRepo = prefs[Keys.appUpdateRepo].orEmpty(),
+            autoCheckAppUpdates = prefs[Keys.autoCheckAppUpdates] ?: true,
         )
     }
 
@@ -251,6 +255,8 @@ class PreferencesRepository(private val context: Context) {
             prefs[Keys.repoName] = settings.repoName.trim().ifBlank { "nac_unchained" }
             prefs[Keys.repoBranch] = settings.repoBranch.trim().ifBlank { "main" }
             prefs[Keys.autoCheck] = settings.autoCheckOnLaunch
+            prefs[Keys.appUpdateRepo] = settings.appUpdateRepo.trim()
+            prefs[Keys.autoCheckAppUpdates] = settings.autoCheckAppUpdates
             prefs[Keys.themeMode] = settings.themeMode.name
             prefs[Keys.appLanguage] = settings.language.name
             prefs[Keys.ackWave4] = settings.acknowledgedWave4Warning

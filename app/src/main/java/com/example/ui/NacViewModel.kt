@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.BuildConfig
 import com.example.data.repository.NacRepository
 import com.example.data.ssh.DiscoveredSshHost
 import com.example.data.ssh.NacSshClient
@@ -11,6 +12,7 @@ import com.example.domain.ActionLogItem
 import com.example.domain.AppLanguage
 import com.example.domain.AppSettings
 import com.example.domain.AppStrings
+import com.example.domain.AppUpdateInfo
 import com.example.domain.ClusterTypeChoice
 import com.example.domain.EditableConfigFile
 import com.example.domain.InteractivePrompt
@@ -80,6 +82,8 @@ data class NacUiState(
     val bannerMessage: String? = null,
     val bannerIsError: Boolean = false,
     val showSettingsSheet: Boolean = false,
+    val isCheckingAppUpdate: Boolean = false,
+    val availableAppUpdate: AppUpdateInfo? = null,
 ) {
     val filteredModules: List<NacModule>
         get() = modules.filter { mod ->
@@ -135,6 +139,8 @@ private data class EphemeralUiState(
     val bannerIsError: Boolean = false,
     val showSettingsSheet: Boolean = false,
     val editableConfigFiles: List<EditableConfigFile> = emptyList(),
+    val isCheckingAppUpdate: Boolean = false,
+    val availableAppUpdate: AppUpdateInfo? = null,
 )
 
 class NacViewModel(
@@ -214,6 +220,8 @@ class NacViewModel(
             bannerMessage = eph.bannerMessage,
             bannerIsError = eph.bannerIsError,
             showSettingsSheet = eph.showSettingsSheet,
+            isCheckingAppUpdate = eph.isCheckingAppUpdate,
+            availableAppUpdate = eph.availableAppUpdate,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -243,6 +251,10 @@ class NacViewModel(
             applyLanguage(settings.language)
             if (settings.autoCheckOnLaunch) {
                 syncRepository(silentOnError = true)
+            }
+            val configuredAppRepo = settings.appUpdateRepo.ifBlank { BuildConfig.APP_GITHUB_REPO }
+            if (settings.autoCheckAppUpdates && configuredAppRepo.isNotBlank()) {
+                checkForAppUpdate(silent = true)
             }
         }
     }
@@ -331,6 +343,57 @@ class NacViewModel(
                     }
                 }
         }
+    }
+
+    fun checkForAppUpdate(silent: Boolean = false, overrideRepo: String? = null) {
+        if (ephemeral.value.isCheckingAppUpdate) return
+        viewModelScope.launch {
+            ephemeral.update {
+                it.copy(
+                    isCheckingAppUpdate = true,
+                    bannerMessage = if (silent) it.bannerMessage else null,
+                )
+            }
+            repository.checkSelfUpdate(overrideRepo)
+                .onSuccess { update ->
+                    ephemeral.update { state ->
+                        when {
+                            update != null -> state.copy(
+                                isCheckingAppUpdate = false,
+                                availableAppUpdate = update,
+                            )
+                            !silent -> state.copy(
+                                isCheckingAppUpdate = false,
+                                bannerMessage = s().msgAppUpToDateFmt.format(
+                                    BuildConfig.VERSION_NAME,
+                                    BuildConfig.VERSION_CODE,
+                                ),
+                                bannerIsError = false,
+                            )
+                            else -> state.copy(isCheckingAppUpdate = false)
+                        }
+                    }
+                }
+                .onFailure { err ->
+                    val rawMsg = err.message.orEmpty()
+                    val msg = when {
+                        rawMsg == NacRepository.ERR_APP_UPDATE_REPO_MISSING -> s().msgAppUpdateRepoMissing
+                        rawMsg.contains("403") -> s().msgGitHubRateLimit
+                        else -> s().msgAppUpdateCheckFailedFmt.format(rawMsg.ifBlank { "HTTP" })
+                    }
+                    ephemeral.update { state ->
+                        state.copy(
+                            isCheckingAppUpdate = false,
+                            bannerMessage = if (silent) state.bannerMessage else msg,
+                            bannerIsError = if (silent) state.bannerIsError else true,
+                        )
+                    }
+                }
+        }
+    }
+
+    fun dismissAppUpdate() {
+        ephemeral.update { it.copy(availableAppUpdate = null) }
     }
 
     fun downloadLatestPackage() {

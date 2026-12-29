@@ -1,6 +1,9 @@
 # Manager for nac_unchained (Omelnyk55)
 
+<!-- RELEASE_BADGES:START -->
 [![Aligned Release](https://img.shields.io/badge/nac__unchained-v2.1-blue)](https://github.com/Omelnyk55/nac_unchained/releases)
+[![Latest APK](https://img.shields.io/badge/APK-v23.0--b23-brightgreen)](#automated-apk-releases)
+<!-- RELEASE_BADGES:END -->
 [![Target Hardware](https://img.shields.io/badge/Hardware-NAC%20Wave%204%20(HW19%20%2F%20HW21)-success)](#compatibility)
 [![Languages](https://img.shields.io/badge/UI-EN%20%7C%20TR%20%7C%20FR%20%7C%20RU-informational)](#features)
 [![Upstream License](https://img.shields.io/badge/Upstream%20License-PolyForm%20Noncommercial%201.0.0-orange)](https://github.com/Omelnyk55/nac_unchained/blob/main/LICENSE)
@@ -44,7 +47,9 @@ An experimental Android utility for deploying, configuring, updating, pausing, a
   - `44.02.16.52`
 - **Root / SSH Access:** Requires root SSH access on the head unit (e.g., via [`ludwig-v/open-my-nac`](https://github.com/ludwig-v/open-my-nac) on ESP32-S3).
 - **Android Minimum:** Android 7.0 (`minSdk 24`), tested through Android 17 (`targetSdk 37`).
-- **App Package:** `com.aistudio.nacunchained.xkrpvm` (version `23.0`, build `23`).
+<!-- APP_PACKAGE:START -->
+- **App Package:** `com.aistudio.nacunchained.xkrpvm` (version `23.0`, build `23`, aligned with `Nac_Unchained_v2.1`).
+<!-- APP_PACKAGE:END -->
 
 ---
 
@@ -126,13 +131,18 @@ Cleartext HTTP traffic is disabled (`usesCleartextTraffic="false"`). No location
 
 ---
 
-## Test APK Releases for Testers
+## Automated APK Releases
 
-A GitHub Actions workflow is included at [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml):
+Every commit pushed to `main` (and every `v*` tag or manual run) triggers [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml), which automatically:
 
-1. Sync this repository to GitHub.
-2. Open **Actions → Build & Publish Test APK → Run workflow** (keep **Publish APK as a GitHub Pre-release** checked), or push a tag like `v23.0-test`.
-3. The workflow builds an installable signed tester APK (with the consistent project keystore from `debug.keystore.base64` — or switches to a full release APK if you add `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` repository secrets), attaches the `.apk` + `.sha256` checksum as a workflow artifact, runs unit tests, and publishes a **GitHub Pre-release** for testers.
+1. Builds a signed APK (using `debug.keystore.base64` for consistent tester upgrades, or `RELEASE_KEYSTORE_BASE64` / `STORE_PASSWORD` / `KEY_PASSWORD` secrets when configured for a full release) and generates its `.sha256` checksum.
+2. Runs unit & Robolectric tests and uploads the build artifacts.
+3. Publishes (or updates) the GitHub Release with direct download links, checksums, aligned `nac_unchained` tag, and commit changelog.
+4. Updates the badges, version info, checksum commands, and download links in **`README.md`** and **`Download_APK.md`** and commits them back to `main` (`[skip ci]`).
+
+<!-- LATEST_RELEASE:START -->
+*Release links, version details, and SHA-256 checksums are populated automatically here after the next push to `main` or manual run of **Actions → Build & Publish APK Release**.*
+<!-- LATEST_RELEASE:END -->
 
 For step-by-step sideload and SHA-256 verification instructions, see **[Download_APK.md](Download_APK.md)**.
 

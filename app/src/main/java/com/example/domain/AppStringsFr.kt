@@ -375,4 +375,21 @@ object AppStringsFr : AppStrings {
         LocalizedGuideStep("?", "Sauvegarder /var/temp/NAC_UNCHAINED avant mise à jour ?", "Oui si vous y avez mis des fichiers personnels : le dossier est supprimé puis recréé avant chaque déploiement vérifié."),
         LocalizedGuideStep("?", "Pourquoi aucune mise à jour automatique ?", "Pour la sécurité du NAC, le Manager reste verrouillé sur la v2.1 vérifiée et notifie uniquement les changements GitHub."),
     )
+    override val appUpdateSectionTitle = "Mises à jour de l'application (Manager)"
+    override val labelAppUpdateRepo = "Dépôt GitHub du Manager (owner/repo)"
+    override val appUpdateRepoHint = "Rempli automatiquement pour les APK compilés via GitHub Actions."
+    override val labelAutoCheckAppUpdates = "Vérifier la version du Manager au lancement"
+    override val appUpdateAutoCheckSub = "Vous avertit si une nouvelle version existe et ouvre le lien GitHub après accord."
+    override val btnCheckAppUpdate = "Vérifier les mises à jour"
+    override val btnCheckingAppUpdate = "Vérification…"
+    override val appUpdateDialogTitle = "Nouvelle version du Manager disponible"
+    override val appUpdateCurrentVsNewFmt = "Actuelle : v%1\$s (build %2\$d) → Nouvelle : %3\$s"
+    override val appUpdateSizeFmt = "Taille : %s"
+    override val appUpdatePrereleaseBadge = "Pré-version / Test"
+    override val appUpdateBrowserNote = "Si vous acceptez, le lien GitHub vérifié s'ouvre dans le navigateur pour installer le nouvel APK par-dessus l'application actuelle."
+    override val appUpdateAccept = "Télécharger et mettre à jour"
+    override val appUpdateLater = "Plus tard"
+    override val msgAppUpToDateFmt = "L'application est à jour (v%1\$s • build %2\$d)."
+    override val msgAppUpdateRepoMissing = "Renseignez d'abord le dépôt GitHub du Manager (owner/repo) dans les Paramètres."
+    override val msgAppUpdateCheckFailedFmt = "Impossible de vérifier les mises à jour de l'application : %s"
 }

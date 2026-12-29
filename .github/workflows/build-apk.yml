@@ -1,4 +1,4 @@
-name: Build & Publish Test APK
+name: Build & Publish APK Release
 
 on:
   push:
@@ -6,13 +6,18 @@ on:
     tags: [ 'v*' ]
   workflow_dispatch:
     inputs:
-      create_prerelease:
-        description: 'Publish APK as a GitHub Pre-release for testers'
+      create_release:
+        description: 'Publish APK as a GitHub Release'
+        required: false
+        type: boolean
+        default: true
+      mark_as_prerelease:
+        description: 'Mark release as a pre-release (auto-false for release-signed builds)'
         required: false
         type: boolean
         default: true
       release_tag:
-        description: 'Tag for the pre-release (defaults to v<versionName>-test)'
+        description: 'Custom release tag (defaults to v<versionName>-b<versionCode>)'
         required: false
         type: string
         default: ''
@@ -20,13 +25,21 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: apk-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  build-apk:
+  build-and-release:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
 
       - name: Set up JDK 21
         uses: actions/setup-java@v6
@@ -97,49 +110,74 @@ jobs:
             keytool -list -keystore debug.keystore -storepass android | head -n 5
           fi
 
-      - name: Build APK
+      - name: Build APK & collect metadata
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
+          MARK_PRERELEASE_INPUT: ${{ inputs.mark_as_prerelease }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           VERSION_NAME="$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')"
           VERSION_CODE="$(grep -oE 'versionCode\s*=\s*[0-9]+' app/build.gradle.kts | head -n1 | sed -E 's/[^0-9]*([0-9]+).*/\1/')"
+          APP_ID="$(grep -oE 'applicationId\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')"
+          UPSTREAM_TAG="$(grep -oE 'VERIFIED_RELEASE_TAG\s*=\s*"[^"]+"' app/src/main/java/com/example/domain/VerifiedBaseline.kt | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')"
+          RELEASE_DATE="$(date -u +%Y-%m-%d)"
+          COMMIT_SHA="${GITHUB_SHA}"
+
           mkdir -p dist
 
           if [ "${USE_RELEASE_SIGNING}" = "true" ] && [ -n "${STORE_PASSWORD:-}" ] && [ -n "${KEY_PASSWORD:-}" ]; then
             ./gradlew :app:assembleRelease --no-daemon --stacktrace
             SRC_APK="app/build/outputs/apk/release/app-release.apk"
-            DEST_APK="dist/nac-unchained-manager-v${VERSION_NAME}-b${VERSION_CODE}-release.apk"
-            BUILD_KIND="release"
+            APK_FILENAME="nac-unchained-manager-v${VERSION_NAME}-b${VERSION_CODE}-release.apk"
+            BUILD_KIND="release (signed)"
+            IS_PRERELEASE="false"
           else
             ./gradlew :app:assembleDebug --no-daemon --stacktrace
             SRC_APK="app/build/outputs/apk/debug/app-debug.apk"
-            DEST_APK="dist/nac-unchained-manager-v${VERSION_NAME}-b${VERSION_CODE}-test.apk"
+            APK_FILENAME="nac-unchained-manager-v${VERSION_NAME}-b${VERSION_CODE}-test.apk"
             BUILD_KIND="test (debug-signed)"
+            if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${MARK_PRERELEASE_INPUT}" = "false" ]; then
+              IS_PRERELEASE="false"
+            else
+              IS_PRERELEASE="true"
+            fi
           fi
 
+          DEST_APK="dist/${APK_FILENAME}"
           cp "$SRC_APK" "$DEST_APK"
-          (cd dist && sha256sum "$(basename "$DEST_APK")" > "$(basename "$DEST_APK").sha256")
+          (cd dist && sha256sum "$APK_FILENAME" > "${APK_FILENAME}.sha256")
 
           APK_SIZE="$(du -h "$DEST_APK" | awk '{print $1}')"
           APK_SHA256="$(awk '{print $1}' "${DEST_APK}.sha256")"
 
-          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
-          echo "VERSION_CODE=${VERSION_CODE}" >> "$GITHUB_ENV"
-          echo "DEST_APK=${DEST_APK}" >> "$GITHUB_ENV"
-          echo "BUILD_KIND=${BUILD_KIND}" >> "$GITHUB_ENV"
-          echo "APK_SHA256=${APK_SHA256}" >> "$GITHUB_ENV"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            RELEASE_TAG="${GITHUB_REF#refs/tags/}"
+          elif [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ -n "${RELEASE_TAG_INPUT:-}" ]; then
+            RELEASE_TAG="$(printf '%s' "${RELEASE_TAG_INPUT}" | tr -d '[:space:]')"
+          else
+            RELEASE_TAG="v${VERSION_NAME}-b${VERSION_CODE}"
+          fi
 
           {
-            echo "### Built APK"
-            echo "- **File:** \`$(basename "$DEST_APK")\` (${APK_SIZE})"
-            echo "- **Version:** \`${VERSION_NAME}\` (build \`${VERSION_CODE}\`)"
-            echo "- **Type:** ${BUILD_KIND}"
-            echo "- **SHA-256:** \`${APK_SHA256}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "VERSION_NAME=${VERSION_NAME}"
+            echo "VERSION_CODE=${VERSION_CODE}"
+            echo "APP_ID=${APP_ID}"
+            echo "UPSTREAM_TAG=${UPSTREAM_TAG}"
+            echo "APK_FILENAME=${APK_FILENAME}"
+            echo "DEST_APK=${DEST_APK}"
+            echo "APK_SIZE=${APK_SIZE}"
+            echo "APK_SHA256=${APK_SHA256}"
+            echo "BUILD_KIND=${BUILD_KIND}"
+            echo "IS_PRERELEASE=${IS_PRERELEASE}"
+            echo "RELEASE_TAG=${RELEASE_TAG}"
+            echo "RELEASE_DATE=${RELEASE_DATE}"
+            echo "COMMIT_SHA=${COMMIT_SHA}"
+          } >> "$GITHUB_ENV"
 
-          echo "Built ${DEST_APK} (${BUILD_KIND}, ${APK_SIZE})"
+          echo "Built ${DEST_APK} (${BUILD_KIND}, ${APK_SIZE}) for release tag ${RELEASE_TAG}"
           cat "${DEST_APK}.sha256"
 
       - name: Run unit & Robolectric tests
@@ -156,38 +194,96 @@ jobs:
             ${{ env.DEST_APK }}.sha256
           retention-days: 30
 
-      - name: Resolve pre-release tag
-        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_prerelease)
+      - name: Generate release notes
+        if: github.event_name != 'workflow_dispatch' || inputs.create_release
         env:
-          RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
+          REPO: ${{ github.repository }}
+          TEST_OUTCOME: ${{ steps.unit_tests.outcome }}
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            TAG="${GITHUB_REF#refs/tags/}"
-          elif [ -n "${RELEASE_TAG_INPUT:-}" ]; then
-            TAG="${RELEASE_TAG_INPUT}"
-          else
-            TAG="v${VERSION_NAME}-test"
-          fi
-          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+          BASE_URL="https://github.com/${REPO}"
+          RELEASE_URL="${BASE_URL}/releases/tag/${RELEASE_TAG}"
+          APK_URL="${BASE_URL}/releases/download/${RELEASE_TAG}/${APK_FILENAME}"
+          SHA_URL="${BASE_URL}/releases/download/${RELEASE_TAG}/${APK_FILENAME}.sha256"
+          SHORT_SHA="${COMMIT_SHA:0:7}"
 
-      - name: Publish GitHub Pre-release
-        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_prerelease)
+          PREV_TAG="$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)"
+          if [ -n "${PREV_TAG:-}" ]; then
+            CHANGELOG="$(git log "${PREV_TAG}..HEAD" --no-merges --grep='\[skip ci\]' --invert-grep --pretty=format:'- %s (%h)' -n 20 || true)"
+          else
+            CHANGELOG="$(git log --no-merges --grep='\[skip ci\]' --invert-grep --pretty=format:'- %s (%h)' -n 15 || true)"
+          fi
+          if [ -z "${CHANGELOG:-}" ]; then
+            CHANGELOG="- Automated build from commit \`${SHORT_SHA}\`"
+          fi
+
+          cat > dist/release-notes.md <<EOF
+          Automated build of **Manager for nac_unchained (Omelnyk55)** aligned with [\`${UPSTREAM_TAG}\`](https://github.com/Omelnyk55/nac_unchained/releases/tag/${UPSTREAM_TAG}).
+
+          ### Downloads
+          - **APK:** [\`${APK_FILENAME}\`](${APK_URL}) (${APK_SIZE})
+          - **SHA-256:** [\`${APK_FILENAME}.sha256\`](${SHA_URL})
+          - **Release Page:** [${RELEASE_TAG}](${RELEASE_URL})
+          - **Install Guide:** [Download_APK.md](${BASE_URL}/blob/main/Download_APK.md)
+
+          ### Build Details
+          - **Version:** \`${VERSION_NAME}\` (\`versionCode ${VERSION_CODE}\`)
+          - **Package:** \`${APP_ID}\`
+          - **Build Type:** \`${BUILD_KIND}\`
+          - **Unit Tests:** \`${TEST_OUTCOME}\`
+          - **Commit:** [\`${SHORT_SHA}\`](${BASE_URL}/commit/${COMMIT_SHA})
+          - **Date (UTC):** \`${RELEASE_DATE}\`
+          - **SHA-256:** \`${APK_SHA256}\`
+
+          ### Changes
+          ${CHANGELOG}
+
+          > **Warning:** Experimental **NAC Wave 4 (HW19/HW21)** utility only — never run on NAC Wave 2. See [DISCLAIMER.md](${BASE_URL}/blob/main/DISCLAIMER.md).
+          EOF
+
+          {
+            echo "### Built & Released APK"
+            echo "- **Tag:** [\`${RELEASE_TAG}\`](${RELEASE_URL})"
+            echo "- **File:** [\`${APK_FILENAME}\`](${APK_URL}) (${APK_SIZE})"
+            echo "- **Version:** \`${VERSION_NAME}\` (build \`${VERSION_CODE}\`)"
+            echo "- **Type:** ${BUILD_KIND}"
+            echo "- **Unit tests:** \`${TEST_OUTCOME}\`"
+            echo "- **SHA-256:** \`${APK_SHA256}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'workflow_dispatch' || inputs.create_release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          name: "Test Build v${{ env.VERSION_NAME }} (build ${{ env.VERSION_CODE }})"
-          prerelease: true
-          make_latest: 'false'
-          body: |
-            Tester build of **Manager for nac_unchained (Omelnyk55)** aligned with `Nac_Unchained_v2.1`.
-
-            - **Version:** `${{ env.VERSION_NAME }}` (`versionCode ${{ env.VERSION_CODE }}`)
-            - **Package:** `com.aistudio.nacunchained.xkrpvm`
-            - **Build type:** `${{ env.BUILD_KIND }}`
-            - **Unit tests:** `${{ steps.unit_tests.outcome }}`
-            - **SHA-256:** `${{ env.APK_SHA256 }}`
-
-            > **Note:** Experimental Wave 4 tool only — never run on NAC Wave 2. See `DISCLAIMER.md` before use.
+          name: "v${{ env.VERSION_NAME }} (build ${{ env.VERSION_CODE }})"
+          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
+          make_latest: ${{ env.IS_PRERELEASE != 'true' && 'true' || 'false' }}
+          body_path: dist/release-notes.md
           files: |
             ${{ env.DEST_APK }}
             ${{ env.DEST_APK }}.sha256
+
+      - name: Update README.md & Download_APK.md links and commit to main
+        if: (github.event_name != 'workflow_dispatch' || inputs.create_release) && github.ref == 'refs/heads/main'
+        env:
+          REPO: ${{ github.repository }}
+          TEST_OUTCOME: ${{ steps.unit_tests.outcome }}
+        run: |
+          python3 .github/scripts/update_release_docs.py .
+
+          if git diff --quiet -- README.md Download_APK.md; then
+            echo "Documentation links are already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md Download_APK.md
+          git commit -m "chore(release): update docs & links for ${RELEASE_TAG} [skip ci]"
+
+          if git pull --rebase origin main && git push origin HEAD:main; then
+            echo "Updated README.md and Download_APK.md on main for ${RELEASE_TAG}."
+          else
+            echo "::warning::Could not push updated docs to main (check branch protection or workflow write permissions)."
+            echo "> **Note:** GitHub Release \`${RELEASE_TAG}\` succeeded, but pushing updated links to \`main\` was blocked by repository rules/permissions." >> "$GITHUB_STEP_SUMMARY"
+          fi
