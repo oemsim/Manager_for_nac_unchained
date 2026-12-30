@@ -89,32 +89,21 @@ jobs:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -n "${RELEASE_KEYSTORE_BASE64:-}" ]; then
-            if [ -z "${STORE_PASSWORD:-}" ] || [ -z "${KEY_PASSWORD:-}" ]; then
-              echo "::error::RELEASE_KEYSTORE_BASE64 is set, but STORE_PASSWORD or KEY_PASSWORD is missing. Refusing to fall back to debug signing because that would change the APK signature!"
-              exit 1
-            fi
-            printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > my-upload-key.jks
-            if [ ! -s my-upload-key.jks ]; then
-              echo "::error::Decoded release keystore is empty! Check RELEASE_KEYSTORE_BASE64 secret."
-              exit 1
-            fi
-            echo "USE_RELEASE_SIGNING=true" >> "$GITHUB_ENV"
-            echo "Release keystore decoded from secrets."
-          else
-            if [ ! -s debug.keystore.base64 ]; then
-              echo "::error::Neither RELEASE_KEYSTORE_BASE64 secret nor debug.keystore.base64 file is available! Refusing to generate a random temporary keystore because that changes the APK signature on every build. Commit debug.keystore.base64 or configure RELEASE_KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD secrets."
-              exit 1
-            fi
-            echo "USE_RELEASE_SIGNING=false" >> "$GITHUB_ENV"
-            tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
-            if [ ! -s debug.keystore ]; then
-              echo "::error::Decoded debug.keystore is empty! Check debug.keystore.base64."
-              exit 1
-            fi
-            echo "Decoded project debug.keystore for consistent tester signatures."
-            keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "Alias name:|Owner:|Valid from:|SHA256:"
+          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ] || [ -z "${STORE_PASSWORD:-}" ] || [ -z "${KEY_PASSWORD:-}" ]; then
+            echo "::error::Release signing secrets are incomplete! Set all three GitHub repository secrets: RELEASE_KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD (keystore alias must be 'upload'). Refusing to fall back to debug or random signing."
+            exit 1
           fi
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > my-upload-key.jks
+          if [ ! -s my-upload-key.jks ]; then
+            echo "::error::Decoded release keystore is empty! Check the RELEASE_KEYSTORE_BASE64 secret."
+            exit 1
+          fi
+          if ! keytool -list -keystore my-upload-key.jks -storepass "$STORE_PASSWORD" -alias upload >/dev/null 2>&1; then
+            echo "::error::Keystore decoded, but could not open alias 'upload' with STORE_PASSWORD! Make sure the keystore has alias 'upload' and STORE_PASSWORD matches."
+            exit 1
+          fi
+          echo "USE_RELEASE_SIGNING=true" >> "$GITHUB_ENV"
+          echo "Verified private release keystore (alias 'upload') from GitHub Secrets."
 
       - name: Build APK & collect metadata
         env:

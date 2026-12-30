@@ -135,7 +135,7 @@ Cleartext HTTP traffic is disabled (`usesCleartextTraffic="false"`). No location
 
 Every commit pushed to `main` (and every `v*` tag or manual run) triggers [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml), which automatically:
 
-1. Builds a signed APK using a consistent keystore (`RELEASE_KEYSTORE_BASE64` + `STORE_PASSWORD` + `KEY_PASSWORD` secrets for full releases, or the committed `debug.keystore.base64` for tester builds — it fails loudly instead of ever generating a random key or silently falling back), and publishes both the **APK file SHA-256** and **signing certificate SHA-256**.
+1. Builds a release-signed APK using your private keystore from GitHub Secrets (`RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD`, alias `upload` — failing loudly instead of ever falling back to debug or random signing), and publishes both the **APK file SHA-256** and **signing certificate SHA-256**.
 2. Runs unit & Robolectric tests and uploads the build artifacts.
 3. Publishes (or updates) the GitHub Release with direct download links, checksums, signing certificate fingerprint, aligned `nac_unchained` tag, and commit changelog.
 4. Updates the badges, version info, checksum commands, signing certificate fingerprint, and download links in **`README.md`** and **`Download_APK.md`** and commits them back to `main` (`[skip ci]`).
