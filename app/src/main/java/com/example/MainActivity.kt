@@ -383,7 +383,7 @@ private fun NacRootApp(
                                 onDeploySelected = {
                                     currentTab = NacTab.DEPLOY
                                     if (state.sshState == SshConnectionState.CONNECTED) {
-                                        viewModel.deploySelectedModules()
+                                        viewModel.requestDeployConfirmation()
                                     }
                                 },
                                 onOpenUrl = openExternalUrl,
@@ -408,6 +408,7 @@ private fun NacRootApp(
                                 onToggleAutoAnswerCluster = viewModel::updateAutoAnswerClusterPrompt,
                                 onUpdateConfigOverride = viewModel::updateConfigOverride,
                                 onResetConfigOverrides = viewModel::resetConfigOverrides,
+                                onConsumeDeployConfirmRequest = viewModel::consumeDeployConfirmationRequest,
                             )
 
                             NacTab.UPDATES -> UpdatesScreen(

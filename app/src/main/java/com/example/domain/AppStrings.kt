@@ -178,6 +178,37 @@ interface AppStrings {
     val pillOldVersion: String
     val pillLegacyModule: String
     val labelInstalledVersionFmt: String
+    // Two-step final confirmation & preflight checks
+    val finalConfirmTitle: String
+    val finalConfirmBodyFmt: String
+    val finalConfirmMetaFmt: String
+    val btnFinalConfirmInstall: String
+    val btnConfigureModules: String
+    val btnDoneConfiguring: String
+    val btnContinueToFinalConfirm: String
+    val preflightBlockersTitle: String
+    val preflightWarningsTitle: String
+    val preflightBlockedNote: String
+    val preflightBlockerNotConnected: String
+    val preflightBlockerWave2: String
+    val preflightBlockerPkgMissing: String
+    val preflightBlockerPkgIntegrity: String
+    val preflightBlockerPkgStructure: String
+    val preflightBlockerNoModules: String
+    val preflightBlockerDowngrade: String
+    val preflightBlockerLowSpace: String
+    val preflightWarnUnverifiedFw: String
+    val preflightWarnUnknownFw: String
+    val preflightWarnMixedModules: String
+    val preflightWarnOlderVersion: String
+    val preflightWarnMissingBackups: String
+    val preflightWarnLegacyModules: String
+    val preflightWarnModule06Overwrite: String
+    val preflightWarnRemoteUninstallMissing: String
+    val preflightWarnBackupSafety: String
+    val uninstallAllConfigLossWarning: String
+    val uninstallAllVersionMismatchWarning: String
+    val uninstallAllBackupStatusFmt: String
     val guideTitle: String
     val guideTabInstall: String
     val guideTabUpdate: String
@@ -400,6 +431,26 @@ interface AppStrings {
 
     fun creditName(rawName: String): String =
         creditDisplayNames[rawName] ?: rawName
+
+    fun preflightMessage(code: PreflightCode): String = when (code) {
+        PreflightCode.NOT_CONNECTED -> preflightBlockerNotConnected
+        PreflightCode.WAVE2_FORBIDDEN -> preflightBlockerWave2
+        PreflightCode.PACKAGE_MISSING -> preflightBlockerPkgMissing
+        PreflightCode.PACKAGE_INTEGRITY_FAILED -> preflightBlockerPkgIntegrity
+        PreflightCode.PACKAGE_STRUCTURE_MISSING -> preflightBlockerPkgStructure
+        PreflightCode.NO_MODULES_SELECTED -> preflightBlockerNoModules
+        PreflightCode.DOWNGRADE_BLOCKED -> preflightBlockerDowngrade
+        PreflightCode.LOW_TEMP_SPACE -> preflightBlockerLowSpace
+        PreflightCode.UNVERIFIED_FIRMWARE -> preflightWarnUnverifiedFw
+        PreflightCode.UNKNOWN_FIRMWARE -> preflightWarnUnknownFw
+        PreflightCode.MIXED_MODULES_RISK -> preflightWarnMixedModules
+        PreflightCode.OLDER_VERSION_UPGRADE -> preflightWarnOlderVersion
+        PreflightCode.MISSING_BACKUPS -> preflightWarnMissingBackups
+        PreflightCode.LEGACY_MODULES_PRESENT -> preflightWarnLegacyModules
+        PreflightCode.MODULE06_OVERWRITE_RISK -> preflightWarnModule06Overwrite
+        PreflightCode.REMOTE_UNINSTALL_ALL_MISSING -> preflightWarnRemoteUninstallMissing
+        PreflightCode.BACKUP_SAFETY_REMINDER -> preflightWarnBackupSafety
+    }
 }
 
 fun stringsFor(language: AppLanguage): AppStrings = when (language.resolve()) {

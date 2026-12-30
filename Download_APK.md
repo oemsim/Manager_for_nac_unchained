@@ -61,10 +61,11 @@ Only install if the hash matches character-for-character.
 
 ---
 
-## 4. Updating to a Newer Test Build
+## 4. Updating to a Newer Build
 
-- Tester APKs built via GitHub Actions reuse the same consistent project keystore (`debug.keystore.base64`), so newer builds install directly **over** older tester builds without losing your saved settings, history, or language preference.
-- **Note:** If a build switches from a debug-signed `-test.apk` to a release-signed `-release.apk` (or Google Play build), Android requires uninstalling the previous version first because the signing certificates differ.
+- **File SHA-256 vs. App Signature:** The **APK File SHA-256** changes on every new build because code and version numbers change. The **Signing Cert SHA-256** (published in every release table) is the actual app signature and stays identical across updates.
+- GitHub Actions reuses the same keystore (`RELEASE_KEYSTORE_BASE64` secrets for release builds, or `debug.keystore.base64` for tester builds) and **refuses to generate a random keystore**, so newer builds install directly **over** older builds of the same channel without losing saved settings, history, or language preference.
+- **Note:** If a build switches from a debug-signed `-test.apk` to a release-signed `-release.apk` (or Google Play build), or from an AI Studio direct export to a GitHub Release build, Android requires uninstalling the previous version first because the signing certificates differ.
 
 ---
 

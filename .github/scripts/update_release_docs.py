@@ -33,6 +33,7 @@ def main() -> int:
     apk_filename = os.environ["APK_FILENAME"].strip()
     apk_size = os.environ["APK_SIZE"].strip()
     apk_sha256 = os.environ["APK_SHA256"].strip()
+    cert_sha256 = os.environ.get("CERT_SHA256", "").strip()
     build_kind = os.environ["BUILD_KIND"].strip()
     test_outcome = os.environ["TEST_OUTCOME"].strip()
     commit_sha = os.environ["COMMIT_SHA"].strip()
@@ -86,7 +87,11 @@ def main() -> int:
         "| Field | Details |",
         "| :--- | :--- |",
         f"| **Direct Download** | [**`{apk_filename}`**]({apk_url}) ({apk_size}) |",
-        f"| **SHA-256 Checksum** | [`{sha_filename}`]({sha_url}) · `{apk_sha256}` |",
+        f"| **APK File SHA-256** | [`{sha_filename}`]({sha_url}) · `{apk_sha256}` |",
+        *(
+            [f"| **Signing Cert SHA-256** | `{cert_sha256}` *(stays identical across updates)* |"]
+            if cert_sha256 else []
+        ),
         f"| **App Version** | `v{version_name}` (`versionCode {version_code}`) · `{app_id}` |",
         f"| **Aligned Upstream** | [`{upstream_tag}`](https://github.com/Omelnyk55/nac_unchained/releases/tag/{quote(upstream_tag, safe='')}) |",
         f"| **Build / Tests** | {build_kind} · Unit tests: `{test_outcome}` |",
@@ -104,7 +109,11 @@ def main() -> int:
         f"| **Release Tag** | [**`{release_tag}`**]({release_url}) ({channel_label}) |",
         f"| **Direct APK Download** | [**`{apk_filename}`**]({apk_url}) ({apk_size}) |",
         f"| **SHA-256 File** | [**`{sha_filename}`**]({sha_url}) |",
-        f"| **SHA-256 Hash** | `{apk_sha256}` |",
+        f"| **APK File SHA-256** | `{apk_sha256}` *(changes every build)* |",
+        *(
+            [f"| **Signing Cert SHA-256** | `{cert_sha256}` *(stays identical across updates)* |"]
+            if cert_sha256 else []
+        ),
         f"| **Version / Build** | `v{version_name}` (`versionCode {version_code}`) |",
         f"| **Package ID** | `{app_id}` |",
         f"| **Aligned `nac_unchained`** | [`{upstream_tag}`](https://github.com/Omelnyk55/nac_unchained/releases/tag/{quote(upstream_tag, safe='')}) |",
@@ -114,19 +123,28 @@ def main() -> int:
     ])
     dl = replace_block(dl, "DOWNLOAD_INFO", download_info)
 
-    checksum_cmds = "\n".join([
-        "- **Linux / macOS:**",
+    checksum_lines = [
+        "- **Linux / macOS (file checksum):**",
         "  ```bash",
         f"  sha256sum {apk_filename}",
         "  ```",
-        "- **Windows (PowerShell):**",
+        "- **Windows PowerShell (file checksum):**",
         "  ```powershell",
         f"  Get-FileHash .\\{apk_filename} -Algorithm SHA256",
         "  ```",
         "",
-        f"Expected SHA-256: `{apk_sha256}`",
-    ])
-    dl = replace_block(dl, "CHECKSUM_CMDS", checksum_cmds)
+        f"Expected **APK File SHA-256** *(changes every build)*: `{apk_sha256}`",
+    ]
+    if cert_sha256:
+        checksum_lines.extend([
+            "",
+            "- **Verify Signing Certificate (optional, Android SDK `apksigner`):**",
+            "  ```bash",
+            f"  apksigner verify --print-certs {apk_filename}",
+            "  ```",
+            f"Expected **Signing Cert SHA-256** *(must match across updates)*: `{cert_sha256}`",
+        ])
+    dl = replace_block(dl, "CHECKSUM_CMDS", "\n".join(checksum_lines))
     download_path.write_text(dl, encoding="utf-8")
 
     print(f"Updated README.md and Download_APK.md for {release_tag} ({apk_filename})")

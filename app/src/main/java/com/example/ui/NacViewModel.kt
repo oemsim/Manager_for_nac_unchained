@@ -14,6 +14,7 @@ import com.example.domain.AppSettings
 import com.example.domain.AppStrings
 import com.example.domain.AppUpdateInfo
 import com.example.domain.ClusterTypeChoice
+import com.example.domain.DeployPreflightChecker
 import com.example.domain.EditableConfigFile
 import com.example.domain.InteractivePrompt
 import com.example.domain.LocalPackageInfo
@@ -84,6 +85,7 @@ data class NacUiState(
     val showSettingsSheet: Boolean = false,
     val isCheckingAppUpdate: Boolean = false,
     val availableAppUpdate: AppUpdateInfo? = null,
+    val requestOpenDeployConfirm: Boolean = false,
 ) {
     val filteredModules: List<NacModule>
         get() = modules.filter { mod ->
@@ -141,6 +143,7 @@ private data class EphemeralUiState(
     val editableConfigFiles: List<EditableConfigFile> = emptyList(),
     val isCheckingAppUpdate: Boolean = false,
     val availableAppUpdate: AppUpdateInfo? = null,
+    val requestOpenDeployConfirm: Boolean = false,
 )
 
 class NacViewModel(
@@ -222,6 +225,7 @@ class NacViewModel(
             showSettingsSheet = eph.showSettingsSheet,
             isCheckingAppUpdate = eph.isCheckingAppUpdate,
             availableAppUpdate = eph.availableAppUpdate,
+            requestOpenDeployConfirm = eph.requestOpenDeployConfirm,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -651,21 +655,34 @@ class NacViewModel(
         }
     }
 
+    fun requestDeployConfirmation() {
+        ephemeral.update { it.copy(requestOpenDeployConfirm = true) }
+    }
+
+    fun consumeDeployConfirmationRequest() {
+        ephemeral.update { it.copy(requestOpenDeployConfirm = false) }
+    }
+
     fun deploySelectedModules() {
         val state = uiState.value
         val targets = state.selectedModuleIds.ifEmpty {
             state.modules.filter { !it.isDeprecated }.map { it.id }.toSet()
         }
-        if (state.deviceInfo.waveWarning != null) {
-            showBanner(s().msgWave2Blocked, isError = true)
-            return
-        }
-        if (state.localPackage == null || !state.localPackage.integrityPassed) {
-            showBanner(s().msgLocalIntegrityBlocked, isError = true)
-            return
-        }
-        if (state.sshState != SshConnectionState.CONNECTED) {
-            showBanner(s().msgNeedSsh, isError = true)
+        val preflight = DeployPreflightChecker.evaluateDeployPreflight(
+            sshConnected = state.sshState == SshConnectionState.CONNECTED,
+            localPackage = state.localPackage,
+            deviceInfo = state.deviceInfo,
+            targetModuleIds = targets,
+            missingInstalledIds = state.missingInstalledFromSelection,
+            knownModuleIds = state.modules.map { it.id }.toSet(),
+            preInstallConfig = state.preInstallConfig,
+            editableConfigFiles = state.editableConfigFiles,
+        )
+        if (!preflight.canProceed) {
+            val firstBlocker = preflight.blockers.first()
+            val msg = s().preflightMessage(firstBlocker.code)
+            appendLog("✗ [PREFLIGHT] $msg")
+            showBanner(msg, isError = true)
             return
         }
         viewModelScope.launch {
@@ -905,6 +922,9 @@ class NacViewModel(
         }
         viewModelScope.launch {
             val remotePath = state.sshConfig.remotePath
+            if (DeployPreflightChecker.shouldWarnUninstallVersionMismatch(state.deviceInfo)) {
+                appendLog("⚠ ${s().uninstallAllVersionMismatchWarning}")
+            }
             if (!state.deviceInfo.hasRemoteUninstallAll && state.localPackage?.integrityPassed == true) {
                 ephemeral.update {
                     it.copy(deployProgress = TransferProgress(true, 0.1f, s().msgExtractingLocal))

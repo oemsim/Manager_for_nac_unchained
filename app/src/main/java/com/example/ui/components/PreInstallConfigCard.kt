@@ -77,10 +77,11 @@ fun PreInstallConfigCard(
     onToggleAutoAnswerCluster: (Boolean) -> Unit,
     onUpdateConfigOverride: (relativePath: String, key: String, value: String, defaultValue: String) -> Unit,
     onResetConfigOverrides: () -> Unit,
+    initiallyExpanded: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val s = LocalAppStrings.current
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable(initiallyExpanded) { mutableStateOf(initiallyExpanded) }
 
     val showModule06Section = "06" in selectedModulePrefixes
     val visibleFiles = editableConfigFiles.filter { it.matchesSelectedPrefixes(selectedModulePrefixes) }

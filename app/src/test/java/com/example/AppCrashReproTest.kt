@@ -78,6 +78,9 @@ class AppCrashReproTest {
             s.uninstallAllDialogBodyFmt.format(3, "01_AA_AutoStart, 02_Wireless_AA_CarPlay")
             s.msgUninstallAllFailedFmt.format("exit 1")
             s.labelInstalledVersionFmt.format("v2.0")
+            s.finalConfirmBodyFmt.format(3)
+            s.finalConfirmMetaFmt.format(3, 1, 2, "v2.1")
+            s.uninstallAllBackupStatusFmt.format(2)
         }
     }
 

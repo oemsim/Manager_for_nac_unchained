@@ -135,10 +135,10 @@ Cleartext HTTP traffic is disabled (`usesCleartextTraffic="false"`). No location
 
 Every commit pushed to `main` (and every `v*` tag or manual run) triggers [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml), which automatically:
 
-1. Builds a signed APK (using `debug.keystore.base64` for consistent tester upgrades, or `RELEASE_KEYSTORE_BASE64` / `STORE_PASSWORD` / `KEY_PASSWORD` secrets when configured for a full release) and generates its `.sha256` checksum.
+1. Builds a signed APK using a consistent keystore (`RELEASE_KEYSTORE_BASE64` + `STORE_PASSWORD` + `KEY_PASSWORD` secrets for full releases, or the committed `debug.keystore.base64` for tester builds — it fails loudly instead of ever generating a random key or silently falling back), and publishes both the **APK file SHA-256** and **signing certificate SHA-256**.
 2. Runs unit & Robolectric tests and uploads the build artifacts.
-3. Publishes (or updates) the GitHub Release with direct download links, checksums, aligned `nac_unchained` tag, and commit changelog.
-4. Updates the badges, version info, checksum commands, and download links in **`README.md`** and **`Download_APK.md`** and commits them back to `main` (`[skip ci]`).
+3. Publishes (or updates) the GitHub Release with direct download links, checksums, signing certificate fingerprint, aligned `nac_unchained` tag, and commit changelog.
+4. Updates the badges, version info, checksum commands, signing certificate fingerprint, and download links in **`README.md`** and **`Download_APK.md`** and commits them back to `main` (`[skip ci]`).
 
 <!-- LATEST_RELEASE:START -->
 **Latest Build:** [`v26.0-b26`](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v26.0-b26) (Pre-release (Testers)) — released `2026-12-29` · commit [`2fa9b13`](https://github.com/oemsim/Manager_for_nac_unchained/commit/2fa9b131781dcf13aa33716b08252ace7fb2732c)

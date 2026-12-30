@@ -961,12 +961,21 @@ class NacSshClient(context: Context) {
         runCatching {
             val active = session?.takeIf { it.isConnected } ?: error("Aktif SSH oturumu yok.")
             val base = validateSafeStagePath(remotePath)
+            val qBase = shellQuote(base)
+            val hasInstallAll = runExec(active, "test -f $qBase/install-all.sh && echo YES || echo NO")
+                .output.trim() == "YES"
+            if (!hasInstallAll) {
+                error("Resmi install-all.sh scripti NAC üzerinde ($base) bulunamadı. Kurulum durduruldu.")
+            }
+            val backupsBefore = listBackupFolders(active)
+            onLog("• Kurulum öncesi yedek durumu: ${backupsBefore.size} klasör (${VerifiedBaseline.BACKUP_ROOT_PATH}/).")
+
             val numArgs = moduleIds.map { id ->
                 val safeId = sanitizeModuleId(id)
                 safeId.takeWhile { it.isDigit() }.ifBlank { safeId }
             }.distinct()
             val quotedArgs = numArgs.joinToString(" ") { shellQuote(it) }
-            val cmd = "cd ${shellQuote(base)} && sh install-all.sh $quotedArgs"
+            val cmd = "cd $qBase && sh install-all.sh $quotedArgs"
             onLog("$ $cmd")
             var autoClusterSent = false
             val promptInterceptor: (InteractivePrompt?) -> Unit = { prompt ->
@@ -994,6 +1003,8 @@ class NacSshClient(context: Context) {
                 onRunningChanged = onRunningChanged,
             )
             if (res != 0) error("install-all.sh çıkış kodu $res ile sonlandı.")
+            val backupsAfter = listBackupFolders(active)
+            logBackupAudit(backupsBefore, backupsAfter, "Kurulum", onLog)
             onLog("✓ Seçili modüller resmi install-all.sh ile kuruldu (${numArgs.joinToString(", ")}).")
             onLog("TALİMAT: Tüm işlemler tamamlandığında değişikliklerin devreye girmesi için NAC ünitesini bir kez yeniden başlatın.")
         }
@@ -1029,6 +1040,8 @@ class NacSshClient(context: Context) {
             val active = session?.takeIf { it.isConnected } ?: error("Aktif SSH oturumu yok.")
             val base = validateSafeStagePath(remotePath)
             val qBase = shellQuote(base)
+            val backupsBefore = listBackupFolders(active)
+            onLog("• Kaldırma öncesi yedek durumu: ${backupsBefore.size} klasör (${VerifiedBaseline.BACKUP_ROOT_PATH}/).")
 
             // Pre-uninstall check: ensure official uninstall script actually exists on NAC
             for (id in moduleIds) {
@@ -1047,7 +1060,7 @@ class NacSshClient(context: Context) {
                 } else {
                     "cd $qBase && sh uninstall-all.sh ${shellQuote(numPrefix)}"
                 }
-                onLog("• Ön kontrol geçti: resmi kaldırma scripti bulundu.")
+                onLog("• Ön kontrol geçti: resmi kaldırma scripti bulundu (kullanıcı payload/config silinir, fabrika yedekleri korunur).")
                 onLog("$ $cmd")
                 val res = runExecStreaming(
                     activeSession = active,
@@ -1058,8 +1071,11 @@ class NacSshClient(context: Context) {
                     onRunningChanged = onRunningChanged,
                 )
                 if (res != 0) error("$safeId kaldırma işlemi çıkış kodu $res ile sonlandı.")
-                onLog("✓ $safeId kaldırıldı. Orijinal yedekler ${VerifiedBaseline.BACKUP_ROOT_PATH}/ altında korunur.")
+                onLog("✓ $safeId kaldırıldı.")
             }
+
+            val backupsAfter = listBackupFolders(active)
+            logBackupAudit(backupsBefore, backupsAfter, "Kaldırma", onLog)
 
             // Post-uninstall check: confirm framework service cleanup when the last module was removed
             val remainingCount = runExec(
@@ -1097,8 +1113,21 @@ class NacSshClient(context: Context) {
             val hasAllUninstall = runExec(active, "test -f $qBase/uninstall-all.sh && echo YES || echo NO")
                 .output.trim() == "YES"
             if (!hasAllUninstall) {
-                error("Resmi uninstall-all.sh scripti NAC üzerinde ($base) bulunamadı. Önce doğrulanmış paketi indirin veya araca aktarın.")
+                val perModCount = runExec(
+                    active,
+                    "for d in ${VerifiedBaseline.FEATURES_ROOT_PATH}/*; do [ -d \"\$d\" ] || continue; b=\$(basename \"\$d\"); [ -f $qBase/\"\$b\"/uninstall.sh ] && echo \"\$b\"; done 2>/dev/null | wc -l || echo 0"
+                ).output.trim().toIntOrNull() ?: 0
+                val hint = if (perModCount > 0) {
+                    " Tekil $perModCount modül için uninstall.sh mevcut; Modüller sekmesinden tek tek kaldırabilir veya doğru sürümün uninstall-all.sh paketini aktarabilirsiniz."
+                } else {
+                    " Önce araçtaki sürümle eşleşen resmi paketi ($base) aktarın."
+                }
+                error("Resmi uninstall-all.sh scripti NAC üzerinde ($base) bulunamadı.$hint")
             }
+
+            val backupsBefore = listBackupFolders(active)
+            onLog("• Toplu kaldırma öncesi yedek durumu: ${backupsBefore.size} klasör (${VerifiedBaseline.BACKUP_ROOT_PATH}/).")
+            onLog("• Not: Orijinal nac_unchained kuralı gereği kaldırma sırasında modüllerin kullanıcı payload/config dosyaları silinir; fabrika yedekleri korunur.")
 
             val cmd = "cd $qBase && sh uninstall-all.sh"
             onLog("• Toplu kaldırma başlatılıyor: resmi uninstall-all.sh bulundu.")
@@ -1112,6 +1141,9 @@ class NacSshClient(context: Context) {
                 onRunningChanged = onRunningChanged,
             )
             if (res != 0) error("uninstall-all.sh çıkış kodu $res ile sonlandı.")
+
+            val backupsAfter = listBackupFolders(active)
+            logBackupAudit(backupsBefore, backupsAfter, "Toplu kaldırma", onLog)
 
             val remainingCount = runExec(
                 active,
@@ -1132,6 +1164,37 @@ class NacSshClient(context: Context) {
                 }
             }
             onLog("TALİMAT: Kaldırma işleminin etkinleşmesi için NAC ünitesini yeniden başlatın.")
+        }
+    }
+
+    private fun listBackupFolders(activeSession: Session): List<String> {
+        return runExec(
+            activeSession,
+            "ls -1 ${shellQuote(VerifiedBaseline.BACKUP_ROOT_PATH)} 2>/dev/null || true"
+        ).output.lines().map { it.trim() }.filter { it.isNotBlank() }.sorted()
+    }
+
+    private fun logBackupAudit(
+        before: List<String>,
+        after: List<String>,
+        actionLabel: String,
+        onLog: (String) -> Unit,
+    ) {
+        val beforeSet = before.toSet()
+        val afterSet = after.toSet()
+        val removed = (beforeSet - afterSet).sorted()
+        val added = (afterSet - beforeSet).sorted()
+        when {
+            removed.isNotEmpty() -> {
+                onLog("⚠ UYARI ($actionLabel): ${VerifiedBaseline.BACKUP_ROOT_PATH}/ altından şu yedek klasörleri eksilmiş görünüyor: ${removed.joinToString(", ")}. Yedekleri kontrol edin!")
+            }
+            before.isEmpty() && after.isEmpty() -> {
+                onLog("• $actionLabel sonrası yedek durumu: ${VerifiedBaseline.BACKUP_ROOT_PATH}/ altında henüz klasör yok.")
+            }
+            else -> {
+                val addedNote = if (added.isNotEmpty()) " (+yeni: ${added.joinToString(", ")})" else ""
+                onLog("✓ Yedek doğrulaması ($actionLabel): Önceki ${before.size} yedek klasörünün tamamı korundu (toplam ${after.size})$addedNote.")
+            }
         }
     }
 

@@ -33,11 +33,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.FolderCopy
@@ -49,23 +52,29 @@ import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -94,9 +103,11 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.R
 import com.example.domain.ClusterTypeChoice
+import com.example.domain.DeployPreflightChecker
 import com.example.domain.FirmwareCompatibility
 import com.example.domain.LocalAppStrings
 import com.example.domain.ModuleInstallStatus
+import com.example.domain.PreflightCode
 import com.example.domain.matchesSelectedPrefixes
 import com.example.domain.modulePrefixOf
 import com.example.domain.overrideCountForFiles
@@ -116,6 +127,7 @@ import com.example.ui.components.Wave4WarningBanner
 import com.example.ui.components.displayLabel
 import com.example.ui.theme.JetBrainsMonoFamily
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeployScreen(
     state: NacUiState,
@@ -136,6 +148,7 @@ fun DeployScreen(
     onToggleAutoAnswerCluster: (Boolean) -> Unit,
     onUpdateConfigOverride: (relativePath: String, key: String, value: String, defaultValue: String) -> Unit,
     onResetConfigOverrides: () -> Unit,
+    onConsumeDeployConfirmRequest: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val s = LocalAppStrings.current
@@ -154,6 +167,8 @@ fun DeployScreen(
 
     var showRebootConfirm by remember { mutableStateOf(false) }
     var showDeployConfirm by remember { mutableStateOf(false) }
+    var showFinalDeployConfirm by remember { mutableStateOf(false) }
+    var showModuleConfigSheet by remember { mutableStateOf(false) }
     var showUninstallAllConfirm by remember { mutableStateOf(false) }
     var confirmWave4 by remember { mutableStateOf(false) }
     var confirmParked by remember { mutableStateOf(false) }
@@ -162,6 +177,16 @@ fun DeployScreen(
     var advancedSshExpanded by remember { mutableStateOf(state.sshConfig.password.isNotEmpty()) }
     var guideExpanded by remember { mutableStateOf(false) }
     var guideTab by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(state.requestOpenDeployConfirm) {
+        if (state.requestOpenDeployConfirm) {
+            confirmWave4 = false
+            confirmParked = false
+            confirmLicenseRisk = false
+            showDeployConfirm = true
+            onConsumeDeployConfirmRequest()
+        }
+    }
 
     LaunchedEffect(state.sshConfig.host, state.sshConfig.port, state.sshConfig.username, state.sshConfig.remotePath) {
         if (host.isBlank()) host = state.sshConfig.host
@@ -666,7 +691,7 @@ fun DeployScreen(
                         )
                         val detectedHint = state.deviceInfo.installedVersionHint
                         val isOlderInstalledVersion = remember(detectedHint) {
-                            isOlderThanVerifiedBaseline(detectedHint)
+                            DeployPreflightChecker.isOlderThanVerifiedBaseline(detectedHint)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -1113,6 +1138,29 @@ fun DeployScreen(
         item { Spacer(modifier = Modifier.height(8.dp)) }
     }
 
+    val targetModuleIdsForDialogs = remember(state.selectedModuleIds, state.modules) {
+        if (state.selectedModuleIds.isNotEmpty()) {
+            state.selectedModuleIds
+        } else {
+            state.modules.filter { !it.isDeprecated }.map { it.id }.toSet()
+        }
+    }
+    val targetPrefixesForDialogs = remember(targetModuleIdsForDialogs) {
+        targetModuleIdsForDialogs.mapNotNull { id ->
+            modulePrefixOf(id).takeIf { it.isNotBlank() }
+        }.toSet()
+    }
+    val isModule06InstalledForDialogs = remember(state.deviceInfo.installedComponents, state.modules) {
+        state.deviceInfo.installedComponents.any {
+            it.id.startsWith("06_") || it.id == "06"
+        } || state.modules.any {
+            it.numberPrefix == "06" && (
+                it.installStatus == ModuleInstallStatus.INSTALLED ||
+                    it.installStatus == ModuleInstallStatus.DISABLED
+                )
+        }
+    }
+
     if (showDeployConfirm) {
         val missingInstalled = state.missingInstalledFromSelection
         val allChecked = confirmWave4 && confirmParked && confirmLicenseRisk
@@ -1121,7 +1169,10 @@ fun DeployScreen(
             icon = { Icon(Icons.Rounded.Shield, contentDescription = null) },
             title = { Text(s.safetyDialogTitle) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     if (missingInstalled.isNotEmpty()) {
                         Wave4WarningBanner(
                             title = s.mixRiskTitle,
@@ -1146,26 +1197,18 @@ fun DeployScreen(
                         text = s.safetyIntroFmt.format(targetCount),
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    val confirmTargetIds = if (state.selectedModuleIds.isNotEmpty()) {
-                        state.selectedModuleIds
-                    } else {
-                        state.modules.filter { !it.isDeprecated }.map { it.id }.toSet()
-                    }
-                    val confirmTargetPrefixes = confirmTargetIds.mapNotNull { id ->
-                        modulePrefixOf(id).takeIf { it.isNotBlank() }
-                    }.toSet()
                     val confirmVisibleFiles = state.editableConfigFiles.filter {
-                        it.matchesSelectedPrefixes(confirmTargetPrefixes)
+                        it.matchesSelectedPrefixes(targetPrefixesForDialogs)
                     }
                     val confirmOverrideCount = state.preInstallConfig.overrideCountForFiles(confirmVisibleFiles)
-                    val confirmSummary = if ("06" in confirmTargetPrefixes) {
+                    val confirmSummary = if ("06" in targetPrefixesForDialogs) {
                         s.preInstallSummaryFmt.format(
                             state.preInstallConfig.clusterType.displayLabel(s),
                             confirmOverrideCount,
                         )
                     } else {
                         s.preInstallSelectedSummaryFmt.format(
-                            confirmTargetPrefixes.size,
+                            targetPrefixesForDialogs.size,
                             confirmOverrideCount,
                         )
                     }
@@ -1174,6 +1217,19 @@ fun DeployScreen(
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    OutlinedButton(
+                        onClick = {
+                            showDeployConfirm = false
+                            showModuleConfigSheet = true
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("deploy_confirm_configure_modules_button"),
+                    ) {
+                        Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(s.btnConfigureModules, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     SafetyCheckRow(
                         checked = confirmWave4,
                         onCheckedChange = { confirmWave4 = it },
@@ -1195,15 +1251,226 @@ fun DeployScreen(
                 Button(
                     onClick = {
                         showDeployConfirm = false
-                        onDeploySelected()
+                        showFinalDeployConfirm = true
                     },
                     enabled = allChecked,
-                ) { Text(s.btnStartInstall) }
+                    modifier = Modifier.testTag("deploy_step1_continue_button"),
+                ) { Text(s.btnContinueToFinalConfirm) }
             },
             dismissButton = {
                 TextButton(onClick = { showDeployConfirm = false }) { Text(s.actionCancel) }
             },
         )
+    }
+
+    if (showFinalDeployConfirm) {
+        val knownIds = remember(state.modules) { state.modules.map { it.id }.toSet() }
+        val preflight = remember(
+            state.sshState,
+            state.localPackage,
+            state.deviceInfo,
+            targetModuleIdsForDialogs,
+            state.missingInstalledFromSelection,
+            knownIds,
+            state.preInstallConfig,
+            state.editableConfigFiles,
+        ) {
+            DeployPreflightChecker.evaluateDeployPreflight(
+                sshConnected = isConnected,
+                localPackage = state.localPackage,
+                deviceInfo = state.deviceInfo,
+                targetModuleIds = targetModuleIdsForDialogs,
+                missingInstalledIds = state.missingInstalledFromSelection,
+                knownModuleIds = knownIds,
+                preInstallConfig = state.preInstallConfig,
+                editableConfigFiles = state.editableConfigFiles,
+            )
+        }
+        val detectedVerDisplay = state.deviceInfo.installedVersionHint.ifBlank { s.pillUnknownFw }
+        AlertDialog(
+            onDismissRequest = { showFinalDeployConfirm = false },
+            icon = {
+                Icon(
+                    imageVector = if (preflight.canProceed) Icons.Rounded.WarningAmber else Icons.Rounded.ErrorOutline,
+                    contentDescription = null,
+                    tint = if (preflight.canProceed) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
+                )
+            },
+            title = { Text(s.finalConfirmTitle) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = s.finalConfirmBodyFmt.format(preflight.targetCount),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = s.finalConfirmMetaFmt.format(
+                            preflight.targetCount,
+                            preflight.overrideCount,
+                            preflight.backupCount,
+                            detectedVerDisplay,
+                        ),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    if (preflight.blockers.isNotEmpty()) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("final_confirm_blockers_card"),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    text = s.preflightBlockersTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                                preflight.blockers.forEach { blocker ->
+                                    Text(
+                                        text = "• ${s.preflightMessage(blocker.code)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                    )
+                                }
+                                Text(
+                                    text = s.preflightBlockedNote,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                            }
+                        }
+                    }
+
+                    if (preflight.warnings.isNotEmpty()) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("final_confirm_warnings_card"),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    text = s.preflightWarningsTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                                preflight.warnings.forEach { warning ->
+                                    Text(
+                                        text = "• ${s.preflightMessage(warning.code)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    )
+                                }
+                                if (preflight.warnings.any { it.code == PreflightCode.MIXED_MODULES_RISK }) {
+                                    FilledTonalButton(
+                                        onClick = onIncludeInstalledModules,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(
+                                            s.btnIncludeInstalledFmt.format(
+                                                preflight.missingInstalledIds.size,
+                                                preflight.missingInstalledIds.joinToString(", ") { it.take(2) },
+                                            ),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            showFinalDeployConfirm = false
+                            showModuleConfigSheet = true
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("final_confirm_configure_modules_button"),
+                    ) {
+                        Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(s.btnConfigureModules, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showFinalDeployConfirm = false
+                        onDeploySelected()
+                    },
+                    enabled = preflight.canProceed,
+                    modifier = Modifier.testTag("final_confirm_install_button"),
+                ) {
+                    Text(s.btnFinalConfirmInstall)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showFinalDeployConfirm = false },
+                    modifier = Modifier.testTag("final_confirm_cancel_button"),
+                ) {
+                    Text(s.actionCancel)
+                }
+            },
+        )
+    }
+
+    if (showModuleConfigSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showModuleConfigSheet = false },
+            sheetState = sheetState,
+            modifier = Modifier.testTag("module_config_bottom_sheet"),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                PreInstallConfigCard(
+                    config = state.preInstallConfig,
+                    editableConfigFiles = state.editableConfigFiles,
+                    selectedModulePrefixes = targetPrefixesForDialogs,
+                    isModule06Installed = isModule06InstalledForDialogs,
+                    onSelectClusterType = onSelectClusterType,
+                    onToggleAutoAnswerCluster = onToggleAutoAnswerCluster,
+                    onUpdateConfigOverride = onUpdateConfigOverride,
+                    onResetConfigOverrides = onResetConfigOverrides,
+                    initiallyExpanded = true,
+                )
+                Button(
+                    onClick = { showModuleConfigSheet = false },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("module_config_sheet_done_button"),
+                ) {
+                    Text(s.btnDoneConfiguring)
+                }
+            }
+        }
     }
 
     if (showRebootConfirm) {
@@ -1231,6 +1498,8 @@ fun DeployScreen(
 
     if (showUninstallAllConfirm) {
         val installedList = state.deviceInfo.installedComponents
+        val versionMismatch = DeployPreflightChecker.shouldWarnUninstallVersionMismatch(state.deviceInfo)
+        val hasMissingBackups = installedList.any { !it.hasBackup }
         AlertDialog(
             onDismissRequest = { showUninstallAllConfirm = false },
             icon = {
@@ -1242,7 +1511,10 @@ fun DeployScreen(
             },
             title = { Text(s.uninstallAllDialogTitle) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     val bodyText = if (installedList.isNotEmpty()) {
                         s.uninstallAllDialogBodyFmt.format(
                             installedList.size,
@@ -1256,6 +1528,42 @@ fun DeployScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
+                    Text(
+                        text = s.uninstallAllBackupStatusFmt.format(state.deviceInfo.backupFolders.size),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = "• ${s.uninstallAllConfigLossWarning}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
+                            if (hasMissingBackups) {
+                                Text(
+                                    text = "• ${s.preflightWarnMissingBackups}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
+                            if (versionMismatch) {
+                                Text(
+                                    text = "• ${s.uninstallAllVersionMismatchWarning}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        }
+                    }
                     if (!state.deviceInfo.hasRemoteUninstallAll && state.localPackage?.integrityPassed == true) {
                         Text(
                             text = s.uninstallAllUploadNote,
@@ -1289,22 +1597,6 @@ fun DeployScreen(
                 }
             },
         )
-    }
-}
-
-private fun isOlderThanVerifiedBaseline(rawHint: String): Boolean {
-    val clean = rawHint.trim()
-    if (clean.isBlank()) return false
-    if (VerifiedBaseline.matchesVerifiedTag(clean)) return false
-    val match = Regex("""(?i)v?(\d+)(?:\.(\d+))?(?:\.(\d+))?""").find(clean) ?: return false
-    val major = match.groupValues[1].toIntOrNull() ?: return false
-    val minor = match.groupValues[2].toIntOrNull() ?: 0
-    val patch = match.groupValues[3].toIntOrNull() ?: 0
-    return when {
-        major < 2 -> true
-        major == 2 && minor < 1 -> true
-        major == 2 && minor == 1 && patch < 0 -> true
-        else -> false
     }
 }
 
