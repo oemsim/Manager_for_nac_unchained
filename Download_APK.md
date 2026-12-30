@@ -11,17 +11,18 @@ How to download, verify, install, and update **Manager for nac_unchained (Omelny
 <!-- DOWNLOAD_INFO:START -->
 | Field | Latest Release (`2026-12-30`) |
 | :--- | :--- |
-| **Release Tag** | [**`v29.0-b29`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v29.0-b29) (Release) |
-| **Direct APK Download** | [**`nac-unchained-manager-v29.0-b29-release.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v29.0-b29/nac-unchained-manager-v29.0-b29-release.apk) (20M) |
-| **SHA-256 File** | [**`nac-unchained-manager-v29.0-b29-release.apk.sha256`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v29.0-b29/nac-unchained-manager-v29.0-b29-release.apk.sha256) |
-| **APK File SHA-256** | `e1ca24304737ef58310b0d3514e089ba77c8c22cb18b4388a9464a785769aa33` *(changes every build)* |
+| **Release Tag** | [**`v2.1-beta.0-b30`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.1-beta.0-b30) (Beta (Active)) |
+| **Direct APK Download** | [**`nac-unchained-manager-v2.1-beta.0-b30-release.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.1-beta.0-b30/nac-unchained-manager-v2.1-beta.0-b30-release.apk) (20M) |
+| **SHA-256 File** | [**`nac-unchained-manager-v2.1-beta.0-b30-release.apk.sha256`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.1-beta.0-b30/nac-unchained-manager-v2.1-beta.0-b30-release.apk.sha256) |
+| **APK File SHA-256** | `06ab3b077c69a1f23e1c2feff9607a24982852b8c28bc875cb6012f4f238a66a` *(changes every build)* |
 | **Signing Cert SHA-256** | `0B:C1:15:5A:C5:25:8B:94:3B:9C:E2:B1:12:9C:50:F3:5D:EF:83:DB:CA:54:87:AB:42:75:12:A7:AD:7C:A3:A2` *(stays identical across updates)* |
-| **Version / Build** | `v29.0` (`versionCode 29`) |
+| **Version / Build** | `v2.1-beta.0-b30` (`versionCode 30`) |
+| **Version Scheme** | upstream `v2.1` · channel `beta` · major `0` · build `30` · [VERSIONING.md](https://github.com/oemsim/Manager_for_nac_unchained/blob/main/VERSIONING.md) |
 | **Package ID** | `com.aistudio.nacunchained.xkrpvm` |
 | **Aligned `nac_unchained`** | [`Nac_Unchained_v2.1`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.1) |
 | **Build / Tests** | release (signed) · Unit tests: `success` |
-| **Source Commit** | [`540cd3a`](https://github.com/oemsim/Manager_for_nac_unchained/commit/540cd3a966595a88e0f7f0c20c3c12283209eeea) |
-| **All Releases** | [Browse all releases](https://github.com/oemsim/Manager_for_nac_unchained/releases) |
+| **Source Commit** | [`110b900`](https://github.com/oemsim/Manager_for_nac_unchained/commit/110b900b08d6853d7b0e876f8e82b4e391f5196d) |
+| **All Releases** | [Browse all releases](https://github.com/oemsim/Manager_for_nac_unchained/releases) *(legacy `v1–v29` archived as Alpha / Pre-release)* |
 <!-- DOWNLOAD_INFO:END -->
 
 1. Click the **Direct APK Download** link above (or open the repository's **Releases** tab on GitHub).
@@ -38,18 +39,18 @@ Compare the downloaded APK against the `.sha256` hash listed in the Release note
 <!-- CHECKSUM_CMDS:START -->
 - **Linux / macOS (file checksum):**
   ```bash
-  sha256sum nac-unchained-manager-v29.0-b29-release.apk
+  sha256sum nac-unchained-manager-v2.1-beta.0-b30-release.apk
   ```
 - **Windows PowerShell (file checksum):**
   ```powershell
-  Get-FileHash .\nac-unchained-manager-v29.0-b29-release.apk -Algorithm SHA256
+  Get-FileHash .\nac-unchained-manager-v2.1-beta.0-b30-release.apk -Algorithm SHA256
   ```
 
-Expected **APK File SHA-256** *(changes every build)*: `e1ca24304737ef58310b0d3514e089ba77c8c22cb18b4388a9464a785769aa33`
+Expected **APK File SHA-256** *(changes every build)*: `06ab3b077c69a1f23e1c2feff9607a24982852b8c28bc875cb6012f4f238a66a`
 
 - **Verify Signing Certificate (optional, Android SDK `apksigner`):**
   ```bash
-  apksigner verify --print-certs nac-unchained-manager-v29.0-b29-release.apk
+  apksigner verify --print-certs nac-unchained-manager-v2.1-beta.0-b30-release.apk
   ```
 Expected **Signing Cert SHA-256** *(must match across updates)*: `0B:C1:15:5A:C5:25:8B:94:3B:9C:E2:B1:12:9C:50:F3:5D:EF:83:DB:CA:54:87:AB:42:75:12:A7:AD:7C:A3:A2`
 <!-- CHECKSUM_CMDS:END -->
