@@ -53,6 +53,38 @@ class AppUpdateCheckerTest {
     }
 
     @Test
+    fun isNewerVersion_supportsUnifiedSchemeAndIgnoresArchivedLegacyTags() {
+        // Same upstream/major/channel -> build number decides
+        assertTrue(AppUpdateChecker.isNewerVersion("v2.1-beta.0-b31", "2.1-beta.0-b30", 30))
+        assertFalse(AppUpdateChecker.isNewerVersion("v2.1-beta.0-b30", "2.1-beta.0-b30", 30))
+        assertFalse(AppUpdateChecker.isNewerVersion("v2.1-beta.0-b29", "2.1-beta.0-b30", 30))
+
+        // Channel promotion: alpha < beta < rc < stable
+        assertFalse(AppUpdateChecker.isNewerVersion("v2.1-alpha.0-b35", "2.1-beta.0-b30", 30))
+        assertTrue(AppUpdateChecker.isNewerVersion("v2.1-rc.0-b30", "2.1-beta.0-b30", 30))
+        assertTrue(AppUpdateChecker.isNewerVersion("v2.1-stable.0-b30", "2.1-rc.0-b30", 30))
+
+        // Manager major version & upstream version bumps
+        assertTrue(AppUpdateChecker.isNewerVersion("v2.1-beta.1-b1", "2.1-beta.0-b30", 30))
+        assertTrue(AppUpdateChecker.isNewerVersion("v2.2-alpha.0-b1", "2.1-stable.1-b99", 99))
+
+        // Archived legacy tags must NEVER look newer than the new scheme
+        assertFalse(AppUpdateChecker.isNewerVersion("v29.0-b29", "2.1-beta.0-b30", 30))
+        assertFalse(AppUpdateChecker.isNewerVersion("v26.0-b26", "2.1-beta.0-b30", 30))
+        assertFalse(AppUpdateChecker.isNewerVersion("v100.0", "2.1-beta.0-b30", 30))
+
+        // Users still on legacy builds see the unified scheme as an upgrade
+        assertTrue(AppUpdateChecker.isNewerVersion("v2.1-beta.0-b30", "29.0", 29))
+
+        // Legacy detection helper
+        assertTrue(AppUpdateChecker.isLegacyVersionTag("v26.0-b26"))
+        assertTrue(AppUpdateChecker.isLegacyVersionTag("v29.0-b29"))
+        assertFalse(AppUpdateChecker.isLegacyVersionTag("v2.1-beta.0-b30"))
+        assertFalse(AppUpdateChecker.isLegacyVersionTag("v2.1-alpha.0-b1"))
+        assertFalse(AppUpdateChecker.isLegacyVersionTag("v2.2-stable.1-b45"))
+    }
+
+    @Test
     fun isSafeGitHubUrl_allowsOnlyHttpsGitHubHosts() {
         assertTrue(AppUpdateChecker.isSafeGitHubUrl("https://github.com/u/r/releases/download/v24.0/app.apk"))
         assertTrue(AppUpdateChecker.isSafeGitHubUrl("https://objects.githubusercontent.com/assets/app.apk"))

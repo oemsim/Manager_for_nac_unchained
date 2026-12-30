@@ -337,8 +337,13 @@ fun SettingsSheet(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        val versionLabel = if (BuildConfig.VERSION_NAME.contains("-b${BuildConfig.VERSION_CODE}")) {
+                            "v${BuildConfig.VERSION_NAME} • ${VerifiedBaseline.VERIFIED_RELEASE_TAG}"
+                        } else {
+                            "v${BuildConfig.VERSION_NAME} (b${BuildConfig.VERSION_CODE}) • ${VerifiedBaseline.VERIFIED_RELEASE_TAG}"
+                        }
                         Text(
-                            text = "v${BuildConfig.VERSION_NAME} (b${BuildConfig.VERSION_CODE}) • ${VerifiedBaseline.VERIFIED_RELEASE_TAG}",
+                            text = versionLabel,
                             style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
                             color = MaterialTheme.colorScheme.onSurface,
                         )

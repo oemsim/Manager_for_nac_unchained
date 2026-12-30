@@ -12,12 +12,12 @@ on:
         type: boolean
         default: true
       mark_as_prerelease:
-        description: 'Mark release as a pre-release (auto-false for release-signed builds)'
+        description: 'Force pre-release (auto-true for alpha, auto-false for beta/rc/stable release builds)'
         required: false
         type: boolean
-        default: true
+        default: false
       release_tag:
-        description: 'Custom release tag (defaults to v<versionName>-b<versionCode>)'
+        description: 'Custom release tag (defaults to v<upstream>-<channel>.<major>-b<build>)'
         required: false
         type: string
         default: ''
@@ -115,8 +115,39 @@ jobs:
           MARK_PRERELEASE_INPUT: ${{ inputs.mark_as_prerelease }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
-          VERSION_NAME="$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')"
-          VERSION_CODE="$(grep -oE 'versionCode\s*=\s*[0-9]+' app/build.gradle.kts | head -n1 | sed -E 's/[^0-9]*([0-9]+).*/\1/')"
+          if [ ! -f version.properties ]; then
+            echo "::error::Missing version.properties at repository root!"
+            exit 1
+          fi
+          read_prop() {
+            grep -E "^[[:space:]]*$1=" version.properties | head -n1 | cut -d'=' -f2- | tr -d '\r' | xargs
+          }
+          UPSTREAM_VERSION="$(read_prop UPSTREAM_VERSION)"
+          RELEASE_CHANNEL="$(read_prop RELEASE_CHANNEL | tr '[:upper:]' '[:lower:]')"
+          MANAGER_MAJOR="$(read_prop MANAGER_MAJOR)"
+          BUILD_NUMBER="$(read_prop BUILD_NUMBER)"
+
+          if [[ ! "${UPSTREAM_VERSION}" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "::error::Invalid UPSTREAM_VERSION in version.properties: '${UPSTREAM_VERSION}'"
+            exit 1
+          fi
+          case "${RELEASE_CHANNEL}" in
+            alpha)  CHANNEL_LABEL="Alpha" ;;
+            beta)   CHANNEL_LABEL="Beta" ;;
+            rc)     CHANNEL_LABEL="RC" ;;
+            stable) CHANNEL_LABEL="Stable" ;;
+            *)
+              echo "::error::Invalid RELEASE_CHANNEL in version.properties: '${RELEASE_CHANNEL}' (expected alpha|beta|rc|stable)"
+              exit 1
+              ;;
+          esac
+          if [[ ! "${MANAGER_MAJOR}" =~ ^[0-9]+$ ]] || [[ ! "${BUILD_NUMBER}" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Invalid MANAGER_MAJOR ('${MANAGER_MAJOR}') or BUILD_NUMBER ('${BUILD_NUMBER}') in version.properties!"
+            exit 1
+          fi
+
+          VERSION_CODE="${BUILD_NUMBER}"
+          VERSION_NAME="${UPSTREAM_VERSION}-${RELEASE_CHANNEL}.${MANAGER_MAJOR}-b${BUILD_NUMBER}"
           APP_ID="$(grep -oE 'applicationId\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')"
           UPSTREAM_TAG="$(grep -oE 'VERIFIED_RELEASE_TAG\s*=\s*"[^"]+"' app/src/main/java/com/example/domain/VerifiedBaseline.kt | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')"
           RELEASE_DATE="$(date -u +%Y-%m-%d)"
@@ -127,13 +158,19 @@ jobs:
           if [ "${USE_RELEASE_SIGNING}" = "true" ]; then
             ./gradlew :app:assembleRelease --no-daemon --stacktrace
             SRC_APK="app/build/outputs/apk/release/app-release.apk"
-            APK_FILENAME="nac-unchained-manager-v${VERSION_NAME}-b${VERSION_CODE}-release.apk"
+            APK_FILENAME="nac-unchained-manager-v${VERSION_NAME}-release.apk"
             BUILD_KIND="release (signed)"
-            IS_PRERELEASE="false"
+            if [ "${RELEASE_CHANNEL}" = "alpha" ]; then
+              IS_PRERELEASE="true"
+            elif [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${MARK_PRERELEASE_INPUT}" = "true" ]; then
+              IS_PRERELEASE="true"
+            else
+              IS_PRERELEASE="false"
+            fi
           else
             ./gradlew :app:assembleDebug --no-daemon --stacktrace
             SRC_APK="app/build/outputs/apk/debug/app-debug.apk"
-            APK_FILENAME="nac-unchained-manager-v${VERSION_NAME}-b${VERSION_CODE}-test.apk"
+            APK_FILENAME="nac-unchained-manager-v${VERSION_NAME}-test.apk"
             BUILD_KIND="test (debug-signed)"
             if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${MARK_PRERELEASE_INPUT}" = "false" ]; then
               IS_PRERELEASE="false"
@@ -179,10 +216,16 @@ jobs:
           elif [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ -n "${RELEASE_TAG_INPUT:-}" ]; then
             RELEASE_TAG="$(printf '%s' "${RELEASE_TAG_INPUT}" | tr -d '[:space:]')"
           else
-            RELEASE_TAG="v${VERSION_NAME}-b${VERSION_CODE}"
+            RELEASE_TAG="v${VERSION_NAME}"
           fi
+          RELEASE_TITLE="v${VERSION_NAME} (${CHANNEL_LABEL} • nac_unchained v${UPSTREAM_VERSION})"
 
           {
+            echo "UPSTREAM_VERSION=${UPSTREAM_VERSION}"
+            echo "RELEASE_CHANNEL=${RELEASE_CHANNEL}"
+            echo "MANAGER_MAJOR=${MANAGER_MAJOR}"
+            echo "CHANNEL_LABEL=${CHANNEL_LABEL}"
+            echo "RELEASE_TITLE=${RELEASE_TITLE}"
             echo "VERSION_NAME=${VERSION_NAME}"
             echo "VERSION_CODE=${VERSION_CODE}"
             echo "APP_ID=${APP_ID}"
@@ -211,7 +254,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: nac-unchained-manager-v${{ env.VERSION_NAME }}-b${{ env.VERSION_CODE }}
+          name: nac-unchained-manager-v${{ env.VERSION_NAME }}
           path: |
             ${{ env.DEST_APK }}
             ${{ env.DEST_APK }}.sha256
@@ -249,7 +292,8 @@ jobs:
           - **Install Guide:** [Download_APK.md](${BASE_URL}/blob/main/Download_APK.md)
 
           ### Build Details
-          - **Version:** \`${VERSION_NAME}\` (\`versionCode ${VERSION_CODE}\`)
+          - **Version:** \`v${VERSION_NAME}\` (\`versionCode ${VERSION_CODE}\`)
+          - **Version Scheme:** upstream \`v${UPSTREAM_VERSION}\` · channel \`${CHANNEL_LABEL}\` · major \`${MANAGER_MAJOR}\` · build \`${VERSION_CODE}\` ([VERSIONING.md](${BASE_URL}/blob/main/VERSIONING.md))
           - **Package:** \`${APP_ID}\`
           - **Build Type:** \`${BUILD_KIND}\`
           - **Unit Tests:** \`${TEST_OUTCOME}\`
@@ -261,14 +305,14 @@ jobs:
           ### Changes
           ${CHANGELOG}
 
-          > **Warning:** Experimental **NAC Wave 4 (HW19/HW21)** utility only — never run on NAC Wave 2. See [DISCLAIMER.md](${BASE_URL}/blob/main/DISCLAIMER.md).
+          > **Warning:** Experimental **NAC Wave 4 (HW19/HW21)** utility only — never run on NAC Wave 2. Legacy releases (\`v1–v29\`) are archived as Alpha / Pre-release. See [DISCLAIMER.md](${BASE_URL}/blob/main/DISCLAIMER.md).
           EOF
 
           {
             echo "### Built & Released APK"
             echo "- **Tag:** [\`${RELEASE_TAG}\`](${RELEASE_URL})"
             echo "- **File:** [\`${APK_FILENAME}\`](${APK_URL}) (${APK_SIZE})"
-            echo "- **Version:** \`${VERSION_NAME}\` (build \`${VERSION_CODE}\`)"
+            echo "- **Version:** \`v${VERSION_NAME}\` (${CHANNEL_LABEL}, build \`${VERSION_CODE}\`)"
             echo "- **Type:** ${BUILD_KIND}"
             echo "- **Unit tests:** \`${TEST_OUTCOME}\`"
             echo "- **APK File SHA-256:** \`${APK_SHA256}\`"
@@ -280,13 +324,22 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          name: "v${{ env.VERSION_NAME }} (build ${{ env.VERSION_CODE }})"
+          name: ${{ env.RELEASE_TITLE }}
           prerelease: ${{ env.IS_PRERELEASE == 'true' }}
           make_latest: ${{ env.IS_PRERELEASE != 'true' && 'true' || 'false' }}
           body_path: dist/release-notes.md
           files: |
             ${{ env.DEST_APK }}
             ${{ env.DEST_APK }}.sha256
+
+      - name: Archive legacy pre-migration releases (mark as pre-release / alpha)
+        if: github.event_name != 'workflow_dispatch' || inputs.create_release
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CURRENT_RELEASE_TAG: ${{ env.RELEASE_TAG }}
+        run: python3 .github/scripts/archive_legacy_releases.py
 
       - name: Update README.md & Download_APK.md links and commit to main
         if: (github.event_name != 'workflow_dispatch' || inputs.create_release) && github.ref == 'refs/heads/main'

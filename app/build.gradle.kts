@@ -1,4 +1,5 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.util.Properties
 
 plugins {
   alias(libs.plugins.android.application)
@@ -8,6 +9,27 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+val versionPropsFile = rootProject.file("version.properties")
+val versionProps = Properties().apply {
+  if (!versionPropsFile.isFile) {
+    error("Missing version.properties at ${versionPropsFile.absolutePath}")
+  }
+  versionPropsFile.inputStream().use { load(it) }
+}
+val upstreamVersion = versionProps.getProperty("UPSTREAM_VERSION")?.trim()
+  ?.takeIf { it.matches(Regex("""\d+(?:\.\d+)+""")) }
+  ?: error("Invalid or missing UPSTREAM_VERSION in version.properties")
+val releaseChannel = versionProps.getProperty("RELEASE_CHANNEL")?.trim()?.lowercase()
+  ?.takeIf { it in setOf("alpha", "beta", "rc", "stable") }
+  ?: error("Invalid RELEASE_CHANNEL in version.properties (expected alpha|beta|rc|stable)")
+val managerMajor = versionProps.getProperty("MANAGER_MAJOR")?.trim()?.toIntOrNull()
+  ?.takeIf { it >= 0 }
+  ?: error("Invalid or missing MANAGER_MAJOR in version.properties")
+val buildNumber = versionProps.getProperty("BUILD_NUMBER")?.trim()?.toIntOrNull()
+  ?.takeIf { it >= 1 }
+  ?: error("Invalid or missing BUILD_NUMBER in version.properties")
+val computedVersionName = "$upstreamVersion-$releaseChannel.$managerMajor-b$buildNumber"
+
 android {
   namespace = "com.example"
   compileSdk { version = release(37) { minorApiLevel = 0 } }
@@ -16,13 +38,16 @@ android {
     applicationId = "com.aistudio.nacunchained.xkrpvm"
     minSdk = 24
     targetSdk = 37
-    versionCode = 29
-    versionName = "29.0"
+    versionCode = buildNumber
+    versionName = computedVersionName
 
     val appGithubRepo = (System.getenv("GITHUB_REPOSITORY") ?: "").trim()
       .replace("\\", "\\\\")
       .replace("\"", "\\\"")
     buildConfigField("String", "APP_GITHUB_REPO", "\"$appGithubRepo\"")
+    buildConfigField("String", "UPSTREAM_VERSION", "\"$upstreamVersion\"")
+    buildConfigField("String", "RELEASE_CHANNEL", "\"$releaseChannel\"")
+    buildConfigField("int", "MANAGER_MAJOR", "$managerMajor")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

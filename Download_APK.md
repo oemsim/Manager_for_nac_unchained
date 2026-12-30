@@ -86,6 +86,7 @@ Only install if the hash matches character-for-character.
 ## Related Docs
 
 - [README.md](README.md) — Overview, features & module table
+- [VERSIONING.md](VERSIONING.md) — Unified `<upstream>-<channel>.<major>-b<build>` versioning (`v2.1-beta.0-b30`+) & archived legacy releases (`v1–v29`)
 - [GUIDE.md](GUIDE.md) — Vehicle install, update, pre-install config & uninstall guide
 - [HELP.md](HELP.md) — SSH troubleshooting & FAQ
 - [DISCLAIMER.md](DISCLAIMER.md) — Warnings & zero-liability notice

@@ -2,7 +2,7 @@
 
 <!-- RELEASE_BADGES:START -->
 [![Aligned Release](https://img.shields.io/badge/nac__unchained-v2.1-blue)](https://github.com/Omelnyk55/nac_unchained/releases)
-[![Latest APK](https://img.shields.io/badge/APK-v29.0--b29-brightgreen)](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v29.0-b29)
+[![Latest APK](https://img.shields.io/badge/APK-v26.0--b26-brightgreen)](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v26.0-b26)
 <!-- RELEASE_BADGES:END -->
 [![Target Hardware](https://img.shields.io/badge/Hardware-NAC%20Wave%204%20(HW19%20%2F%20HW21)-success)](#compatibility)
 [![Languages](https://img.shields.io/badge/UI-EN%20%7C%20TR%20%7C%20FR%20%7C%20RU-informational)](#features)
@@ -19,6 +19,7 @@ An experimental Android utility for deploying, configuring, updating, pausing, a
 | Document | Contents |
 | :--- | :--- |
 | **[Download_APK.md](Download_APK.md)** | Download, SHA-256 verify, install, and update tester APKs from GitHub Releases |
+| **[VERSIONING.md](VERSIONING.md)** | Unified `<upstream>-<channel>.<major>-b<build>` version scheme (`version.properties`) & legacy archive policy |
 | **[GUIDE.md](GUIDE.md)** | Step-by-step install, update, pre-install config, pause/uninstall, and USB/ZIP manual export |
 | **[HELP.md](HELP.md)** | SSH/network troubleshooting, Android 17+ Local Network permission, interactive prompts, and FAQ |
 | **[CREDITS.md](CREDITS.md)** | Upstream authors, community contributors, license summary, and Android open-source libraries |
@@ -48,7 +49,7 @@ An experimental Android utility for deploying, configuring, updating, pausing, a
 - **Root / SSH Access:** Requires root SSH access on the head unit (e.g., via [`ludwig-v/open-my-nac`](https://github.com/ludwig-v/open-my-nac) on ESP32-S3).
 - **Android Minimum:** Android 7.0 (`minSdk 24`), tested through Android 17 (`targetSdk 37`).
 <!-- APP_PACKAGE:START -->
-- **App Package:** `com.aistudio.nacunchained.xkrpvm` (version `29.0`, build `29`, aligned with `Nac_Unchained_v2.1`, updated `2026-12-30`).
+- **App Package:** `com.aistudio.nacunchained.xkrpvm` (version `v2.1-beta.0-b30`, build `30`, aligned with `Nac_Unchained_v2.1`). See [VERSIONING.md](VERSIONING.md).
 <!-- APP_PACKAGE:END -->
 
 ---
@@ -137,20 +138,20 @@ Every commit pushed to `main` (and every `v*` tag or manual run) triggers [`.git
 
 1. Builds a release-signed APK using your private keystore from GitHub Secrets (`RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD`, alias `upload` — failing loudly instead of ever falling back to debug or random signing), and publishes both the **APK file SHA-256** and **signing certificate SHA-256**.
 2. Runs unit & Robolectric tests and uploads the build artifacts.
-3. Publishes (or updates) the GitHub Release with direct download links, checksums, signing certificate fingerprint, aligned `nac_unchained` tag, and commit changelog.
-4. Updates the badges, version info, checksum commands, signing certificate fingerprint, and download links in **`README.md`** and **`Download_APK.md`** and commits them back to `main` (`[skip ci]`).
+3. Reads the unified version (`<upstream>-<channel>.<major>-b<build>`) from [`version.properties`](version.properties), publishes (or updates) the GitHub Release with direct download links, checksums, signing certificate fingerprint, aligned `nac_unchained` tag, and commit changelog.
+4. Automatically archives legacy pre-migration releases (`v1–v29`) as **`[Archived / Alpha]` (Pre-release)** without deleting any historical APKs via [`.github/scripts/archive_legacy_releases.py`](.github/scripts/archive_legacy_releases.py).
+5. Updates the badges, version info, checksum commands, signing certificate fingerprint, and download links in **`README.md`** and **`Download_APK.md`** and commits them back to `main` (`[skip ci]`).
 
 <!-- LATEST_RELEASE:START -->
-**Latest Build:** [`v29.0-b29`](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v29.0-b29) (Release) — released `2026-12-30` · commit [`540cd3a`](https://github.com/oemsim/Manager_for_nac_unchained/commit/540cd3a966595a88e0f7f0c20c3c12283209eeea)
+**Latest Build:** [`v26.0-b26`](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v26.0-b26) (Pre-release (Testers)) — released `2026-12-29` · commit [`2fa9b13`](https://github.com/oemsim/Manager_for_nac_unchained/commit/2fa9b131781dcf13aa33716b08252ace7fb2732c)
 
 | Field | Details |
 | :--- | :--- |
-| **Direct Download** | [**`nac-unchained-manager-v29.0-b29-release.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v29.0-b29/nac-unchained-manager-v29.0-b29-release.apk) (20M) |
-| **APK File SHA-256** | [`nac-unchained-manager-v29.0-b29-release.apk.sha256`](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v29.0-b29/nac-unchained-manager-v29.0-b29-release.apk.sha256) · `e1ca24304737ef58310b0d3514e089ba77c8c22cb18b4388a9464a785769aa33` |
-| **Signing Cert SHA-256** | `0B:C1:15:5A:C5:25:8B:94:3B:9C:E2:B1:12:9C:50:F3:5D:EF:83:DB:CA:54:87:AB:42:75:12:A7:AD:7C:A3:A2` *(stays identical across updates)* |
-| **App Version** | `v29.0` (`versionCode 29`) · `com.aistudio.nacunchained.xkrpvm` |
+| **Direct Download** | [**`nac-unchained-manager-v26.0-b26-test.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v26.0-b26/nac-unchained-manager-v26.0-b26-test.apk) (27M) |
+| **SHA-256 Checksum** | [`nac-unchained-manager-v26.0-b26-test.apk.sha256`](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v26.0-b26/nac-unchained-manager-v26.0-b26-test.apk.sha256) · `abc6dae728fa6b0063a6ff8c4861c02fce125d092e9bcbcb77428bf7748e03f0` |
+| **App Version** | `v26.0` (`versionCode 26`) · `com.aistudio.nacunchained.xkrpvm` |
 | **Aligned Upstream** | [`Nac_Unchained_v2.1`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.1) |
-| **Build / Tests** | release (signed) · Unit tests: `success` |
+| **Build / Tests** | test (debug-signed) · Unit tests: `failure` |
 | **All Releases** | [https://github.com/oemsim/Manager_for_nac_unchained/releases](https://github.com/oemsim/Manager_for_nac_unchained/releases) |
 <!-- LATEST_RELEASE:END -->
 
