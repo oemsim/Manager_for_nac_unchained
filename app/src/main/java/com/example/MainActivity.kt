@@ -497,6 +497,11 @@ private fun NacRootApp(
                     updatesTab = 1
                     currentTab = NacTab.INFO
                 },
+                onOpenChangelog = {
+                    viewModel.openSettings(false)
+                    updatesTab = 4
+                    currentTab = NacTab.INFO
+                },
                 onDismiss = { viewModel.openSettings(false) },
             )
         }

@@ -20,6 +20,7 @@ An experimental Android utility for deploying, configuring, updating, pausing, a
 | :--- | :--- |
 | **[Download_APK.md](Download_APK.md)** | Download, SHA-256 verify, install, and update tester APKs from GitHub Releases |
 | **[VERSIONING.md](VERSIONING.md)** | Unified `<upstream>-<channel>.<major>-b<build>` version scheme (`version.properties`) & legacy archive policy |
+| **[CHANGELOG.md](CHANGELOG.md)** | Release history, new features, UI changes, and archived legacy milestones |
 | **[GUIDE.md](GUIDE.md)** | Step-by-step install, update, pre-install config, pause/uninstall, and USB/ZIP manual export |
 | **[HELP.md](HELP.md)** | SSH/network troubleshooting, Android 17+ Local Network permission, interactive prompts, and FAQ |
 | **[CREDITS.md](CREDITS.md)** | Upstream authors, community contributors, license summary, and Android open-source libraries |

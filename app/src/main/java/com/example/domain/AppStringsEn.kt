@@ -508,4 +508,12 @@ object AppStringsEn : AppStrings {
     override val quickUninstallSub = "Pause, remove, check-clean.sh & uninstall-all"
     override val btnSingleUninstallNotOnUnit = "Uses uninstall-all.sh <no>"
     override val btnCheckCleanNotAvailable = "No check-clean.sh"
+
+    override val updatesTabChangelog = "Changelog"
+    override val changelogTitle = "App Changelog"
+    override val changelogSubtitle = "Release notes aligned with CHANGELOG.md on GitHub."
+    override val changelogCurrentBadge = "Current"
+    override val changelogArchivedBadge = "Archived / Alpha"
+    override val btnOpenChangelogGithub = "Open CHANGELOG.md on GitHub"
+    override val btnOpenChangelog = "Changelog"
 }

@@ -508,4 +508,12 @@ object AppStringsRu : AppStrings {
     override val quickUninstallSub = "Пауза, удаление, check-clean.sh и uninstall-all"
     override val btnSingleUninstallNotOnUnit = "Через uninstall-all.sh <no>"
     override val btnCheckCleanNotAvailable = "Нет check-clean.sh"
+
+    override val updatesTabChangelog = "Изменения"
+    override val changelogTitle = "История изменений"
+    override val changelogSubtitle = "Список изменений, синхронизированный с CHANGELOG.md на GitHub."
+    override val changelogCurrentBadge = "Текущая"
+    override val changelogArchivedBadge = "Архив / Альфа"
+    override val btnOpenChangelogGithub = "Открыть CHANGELOG.md на GitHub"
+    override val btnOpenChangelog = "История изменений"
 }

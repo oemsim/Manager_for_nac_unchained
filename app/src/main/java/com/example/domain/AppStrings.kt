@@ -489,6 +489,15 @@ interface AppStrings {
     val btnSingleUninstallNotOnUnit: String
     val btnCheckCleanNotAvailable: String
 
+    // Changelog
+    val updatesTabChangelog: String
+    val changelogTitle: String
+    val changelogSubtitle: String
+    val changelogCurrentBadge: String
+    val changelogArchivedBadge: String
+    val btnOpenChangelogGithub: String
+    val btnOpenChangelog: String
+
     fun categoryLabel(cat: ModuleCategory): String = when (cat) {
         ModuleCategory.PROJECTION -> catProjection
         ModuleCategory.CLUSTER -> catCluster

@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Commit
 import androidx.compose.material.icons.rounded.DeleteSweep
@@ -53,6 +54,7 @@ import com.example.domain.UpdateAdvisory
 import com.example.domain.UpstreamCompatReporter
 import com.example.domain.VerifiedBaseline
 import com.example.ui.NacUiState
+import com.example.ui.components.ChangelogSection
 import com.example.ui.components.CockpitCard
 import com.example.ui.components.HelpGuideContent
 import com.example.ui.components.SectionHeader
@@ -83,6 +85,7 @@ fun UpdatesScreen(
         Triple(s.updatesTabAbout, Icons.Rounded.Info, "updates_tab_about"),
         Triple(s.updatesTabHelp, Icons.AutoMirrored.Rounded.HelpOutline, "updates_tab_help"),
         Triple(s.updatesTabHistory, Icons.Rounded.History, "updates_tab_history"),
+        Triple(s.updatesTabChangelog, Icons.Rounded.AutoAwesome, "updates_tab_changelog"),
     )
 
     LazyColumn(
@@ -486,6 +489,13 @@ fun UpdatesScreen(
                 // Full Help, Troubleshooting & FAQ Guide
                 item {
                     HelpGuideContent(compact = false)
+                }
+            }
+
+            4 -> {
+                // In-app Changelog aligned with CHANGELOG.md
+                item {
+                    ChangelogSection(onOpenUrl = onOpenUrl)
                 }
             }
 

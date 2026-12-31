@@ -305,6 +305,8 @@ jobs:
           ### Changes
           ${CHANGELOG}
 
+          Full history: [CHANGELOG.md](${BASE_URL}/blob/main/CHANGELOG.md)
+
           > **Warning:** Experimental **NAC Wave 4 (HW19/HW21)** utility only — never run on NAC Wave 2. Legacy releases (\`v1–v29\`) are archived as Alpha / Pre-release. See [DISCLAIMER.md](${BASE_URL}/blob/main/DISCLAIMER.md).
           EOF
 

@@ -118,6 +118,8 @@ class AppCrashReproTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("updates_tab_history").performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("updates_tab_changelog").performClick()
+        composeRule.waitForIdle()
 
         // Open SettingsSheet and tap shortcuts
         composeRule.onNodeWithTag("topbar_settings_button").performClick()

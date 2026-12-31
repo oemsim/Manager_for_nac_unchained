@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Info
@@ -75,6 +76,7 @@ fun SettingsSheet(
     onSave: (AppSettings, SshConfig) -> Unit,
     onOpenHelp: () -> Unit,
     onOpenLegal: () -> Unit,
+    onOpenChangelog: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val s = LocalAppStrings.current
@@ -323,6 +325,13 @@ fun SettingsSheet(
                         title = s.btnOpenLegal,
                         onClick = onOpenLegal,
                         testTag = "settings_open_legal_button",
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    SettingsNavRow(
+                        icon = Icons.Rounded.AutoAwesome,
+                        title = s.btnOpenChangelog,
+                        onClick = onOpenChangelog,
+                        testTag = "settings_open_changelog_button",
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                     Row(

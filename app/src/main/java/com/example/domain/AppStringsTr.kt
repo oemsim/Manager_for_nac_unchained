@@ -492,4 +492,12 @@ object AppStringsTr : AppStrings {
     override val quickUninstallSub = "Duraklat, kaldır, check-clean.sh & uninstall-all"
     override val btnSingleUninstallNotOnUnit = "uninstall-all.sh <no> ile kaldırır"
     override val btnCheckCleanNotAvailable = "check-clean.sh yok"
+
+    override val updatesTabChangelog = "Değişiklikler"
+    override val changelogTitle = "Sürüm Geçmişi"
+    override val changelogSubtitle = "GitHub'daki CHANGELOG.md ile uyumlu sürüm notları."
+    override val changelogCurrentBadge = "Güncel"
+    override val changelogArchivedBadge = "Arşiv / Alfa"
+    override val btnOpenChangelogGithub = "GitHub'da CHANGELOG.md Aç"
+    override val btnOpenChangelog = "Değişiklikler (Changelog)"
 }
