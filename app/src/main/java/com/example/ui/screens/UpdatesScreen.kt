@@ -157,7 +157,7 @@ fun UpdatesScreen(
                                     )
                                     Text(
                                         text = "Manager v${BuildConfig.VERSION_NAME} • ${s.verifiedCompiledNote}",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                                        style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
@@ -199,7 +199,7 @@ fun UpdatesScreen(
 
                             Text(
                                 text = "${VerifiedBaseline.SUPPORTED_HARDWARE}\nFW: ${VerifiedBaseline.TESTED_FIRMWARES.joinToString(", ")}",
-                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
 
@@ -557,7 +557,7 @@ fun UpdatesScreen(
                                     )
                                     Text(
                                         text = "${item.detail} • ${formatTimestamp(item.timestampMillis, s.langCode, s.labelNotYet)}",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,

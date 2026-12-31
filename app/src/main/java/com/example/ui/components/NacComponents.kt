@@ -1,8 +1,9 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,8 +20,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +34,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -85,10 +97,11 @@ fun StatusPill(
 fun CockpitCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+    borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f),
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val border = BorderStroke(0.5.dp, borderColor)
     if (onClick != null) {
         Surface(
             onClick = onClick,
@@ -96,7 +109,8 @@ fun CockpitCard(
             shape = MaterialTheme.shapes.large,
             color = containerColor,
             tonalElevation = 1.dp,
-            border = BorderStroke(0.75.dp, borderColor),
+            shadowElevation = 0.dp,
+            border = border,
         ) {
             content()
         }
@@ -106,7 +120,8 @@ fun CockpitCard(
             shape = MaterialTheme.shapes.large,
             color = containerColor,
             tonalElevation = 1.dp,
-            border = BorderStroke(0.75.dp, borderColor),
+            shadowElevation = 0.dp,
+            border = border,
         ) {
             content()
         }
@@ -140,40 +155,43 @@ fun MetricTile(
     icon: ImageVector,
     accent: Color,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
-    CockpitCard(modifier = modifier) {
+    CockpitCard(modifier = modifier, onClick = onClick) {
         Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(
                 modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(accent.copy(alpha = 0.14f)),
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(accent.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accent,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                 )
             }
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -187,9 +205,9 @@ fun Wave4WarningBanner(
     onDismiss: (() -> Unit)? = null,
 ) {
     val bg = if (isCritical) {
-        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
+        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.9f)
     } else {
-        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)
+        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.9f)
     }
     val fg = if (isCritical) {
         MaterialTheme.colorScheme.onErrorContainer
@@ -198,12 +216,11 @@ fun Wave4WarningBanner(
     }
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         color = bg,
-        border = BorderStroke(1.dp, fg.copy(alpha = 0.25f)),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Icon(
@@ -214,7 +231,7 @@ fun Wave4WarningBanner(
                     .padding(top = 2.dp)
                     .size(20.dp),
             )
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
@@ -225,7 +242,7 @@ fun Wave4WarningBanner(
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodySmall,
-                    color = fg.copy(alpha = 0.9f),
+                    color = fg.copy(alpha = 0.92f),
                 )
             }
             if (onDismiss != null) {
@@ -255,7 +272,6 @@ fun InlineStatusBanner(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         color = bg,
-        border = BorderStroke(1.dp, fg.copy(alpha = 0.28f)),
     ) {
         Row(
             modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
@@ -287,6 +303,94 @@ fun InlineStatusBanner(
 }
 
 @Composable
+fun CollapsibleConsoleCard(
+    lines: List<String>,
+    emptyText: String,
+    isActive: Boolean,
+    onCopyLogs: () -> Unit,
+    onClearLogs: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+) {
+    val s = LocalAppStrings.current
+    var expanded by remember { mutableStateOf(isActive) }
+    LaunchedEffect(isActive) {
+        if (isActive) expanded = true
+    }
+
+    CockpitCard(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .clickable { expanded = !expanded }
+                    .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ReceiptLong,
+                        contentDescription = null,
+                        tint = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title ?: s.terminalTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = if (lines.isEmpty()) s.activityLogEmptyShort else s.activityLogCountFmt.format(lines.size),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+                if (lines.isNotEmpty() && expanded) {
+                    IconButton(onClick = onCopyLogs) {
+                        Icon(
+                            imageVector = Icons.Rounded.ContentCopy,
+                            contentDescription = s.cdCopyLogs,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    IconButton(onClick = onClearLogs) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteSweep,
+                            contentDescription = s.cdClearLogs,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 8.dp),
+                )
+            }
+            AnimatedVisibility(visible = expanded) {
+                Box(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+                    TerminalConsoleBox(lines = lines, emptyText = emptyText)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun TerminalConsoleBox(
     lines: List<String>,
     emptyText: String,
@@ -296,8 +400,7 @@ fun TerminalConsoleBox(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(14.dp),
     ) {
         if (lines.isEmpty()) {
@@ -318,7 +421,7 @@ fun TerminalConsoleBox(
                 )
             }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 lines.takeLast(120).forEach { line ->
                     val upper = line.uppercase()
                     val lineColor = when {
@@ -331,11 +434,15 @@ fun TerminalConsoleBox(
                             upper.startsWith("ДЕЙСТВИЕ") || upper.contains("REBOOT") || upper.contains("NOTE:") ->
                             MaterialTheme.colorScheme.primary
                         line.startsWith("$") -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f)
+                        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
                     }
                     Text(
                         text = line,
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontFamily = JetBrainsMonoFamily,
+                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                            lineHeight = MaterialTheme.typography.labelSmall.lineHeight,
+                        ),
                         color = lineColor,
                     )
                 }
@@ -354,11 +461,11 @@ fun NacNoticesCard(
     val s = LocalAppStrings.current
     CockpitCard(
         modifier = modifier.fillMaxWidth(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f),
+        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f),
+        borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f),
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(

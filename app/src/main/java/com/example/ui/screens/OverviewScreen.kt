@@ -20,10 +20,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Gavel
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lan
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SaveAlt
@@ -80,9 +81,10 @@ fun OverviewScreen(
     onVerifyPackage: () -> Unit,
     onExportUsb: () -> Unit,
     onOpenGitHub: (String) -> Unit,
-    onNavigateModules: () -> Unit,
-    onNavigateDeploy: () -> Unit,
-    onNavigateUpdates: () -> Unit,
+    onNavigateUnit: () -> Unit,
+    onNavigateInstall: () -> Unit,
+    onNavigateUninstall: () -> Unit,
+    onNavigateInfo: () -> Unit,
     onDismissWaveWarning: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -126,9 +128,9 @@ fun OverviewScreen(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color.Black.copy(alpha = 0.15f),
-                                    Color.Black.copy(alpha = 0.55f),
-                                    Color(0xFF0B0E14).copy(alpha = 0.94f),
+                                    Color(0xFF101828).copy(alpha = 0.08f),
+                                    Color(0xFF101828).copy(alpha = 0.50f),
+                                    Color(0xFF101828).copy(alpha = 0.90f),
                                 )
                             )
                         )
@@ -236,6 +238,7 @@ fun OverviewScreen(
                     value = "${state.modules.size}",
                     icon = Icons.Rounded.Extension,
                     accent = MaterialTheme.colorScheme.primary,
+                    onClick = onNavigateInstall,
                     modifier = Modifier.weight(1f),
                 )
                 MetricTile(
@@ -251,6 +254,7 @@ fun OverviewScreen(
                     } else {
                         MaterialTheme.colorScheme.secondary
                     },
+                    onClick = onNavigateUnit,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -320,7 +324,7 @@ fun OverviewScreen(
                                 append("\n${s.lastCheckedLabel}: ${formatTimestamp(snap.lastCheckedMillis, s.langCode, s.labelNotYet)}")
                             }
                         },
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
@@ -427,41 +431,53 @@ fun OverviewScreen(
             }
         }
 
-        // 4. Single Grouped Quick Navigation Card
+        // 4. Single Grouped Quick Navigation Card (5-tab destinations)
         item {
             CockpitCard {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     QuickNavRow(
-                        title = s.quickModulesTitle,
-                        subtitle = s.quickModulesSub.format(state.modules.size, state.selectedModuleIds.size),
-                        icon = Icons.Rounded.Extension,
-                        accent = MaterialTheme.colorScheme.primary,
-                        onClick = onNavigateModules,
-                        testTag = "quick_nav_modules",
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                    )
-                    QuickNavRow(
-                        title = s.quickDeployTitle,
-                        subtitle = s.quickDeploySub,
+                        title = s.quickUnitTitle,
+                        subtitle = s.quickUnitSub,
                         icon = Icons.Rounded.Lan,
                         accent = MaterialTheme.colorScheme.tertiary,
-                        onClick = onNavigateDeploy,
-                        testTag = "quick_nav_deploy",
+                        onClick = onNavigateUnit,
+                        testTag = "quick_nav_unit",
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                    )
+                    QuickNavRow(
+                        title = s.quickInstallTitle,
+                        subtitle = s.quickInstallSub.format(state.modules.size, state.selectedModuleIds.size),
+                        icon = Icons.Rounded.Download,
+                        accent = MaterialTheme.colorScheme.primary,
+                        onClick = onNavigateInstall,
+                        testTag = "quick_nav_install",
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                    )
+                    QuickNavRow(
+                        title = s.quickUninstallTitle,
+                        subtitle = s.quickUninstallSub,
+                        icon = Icons.Rounded.CleaningServices,
+                        accent = MaterialTheme.colorScheme.error,
+                        onClick = onNavigateUninstall,
+                        testTag = "quick_nav_uninstall",
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                     )
                     QuickNavRow(
                         title = s.quickUpdatesTitle,
                         subtitle = "${VerifiedBaseline.LICENSE_TITLE} • Omelnyk55 & ludwig-v",
-                        icon = Icons.Rounded.Gavel,
+                        icon = Icons.Rounded.Info,
                         accent = MaterialTheme.colorScheme.secondary,
-                        onClick = onNavigateUpdates,
-                        testTag = "quick_nav_updates",
+                        onClick = onNavigateInfo,
+                        testTag = "quick_nav_info",
                     )
                 }
             }

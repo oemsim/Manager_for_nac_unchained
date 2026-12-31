@@ -12,7 +12,7 @@ Both Android Gradle (`app/build.gradle.kts`) and GitHub Actions (`.github/workfl
 <UPSTREAM_VERSION>-<RELEASE_CHANNEL>.<MANAGER_MAJOR>-b<BUILD_NUMBER>
 ```
 
-Current active version: **`2.1-beta.0-b30`** (GitHub Release tag: **`v2.1-beta.0-b30`**)
+Current active version: **`2.1-beta.1-b32`** (GitHub Release tag: **`v2.1-beta.1-b32`**)
 
 | Segment | Property | Example | Meaning |
 | :--- | :--- | :---: | :--- |
@@ -66,6 +66,6 @@ Before adopting this unified scheme, releases were numbered sequentially (`v1.0-
 
 ## Kısa Özet (Türkçe)
 
-- **Biçim:** `v<unchained_sürümü>-<kanal>.<ana_sürüm>-b<build>` (şu an: **`v2.1-beta.0-b30`**).
+- **Biçim:** `v<unchained_sürümü>-<kanal>.<ana_sürüm>-b<build>` (şu an: **`v2.1-beta.1-b32`**).
 - **Tek kaynak:** Tüm sürüm ayarları yalnızca kök dizindeki **`version.properties`** dosyasından değiştirilir; Gradle ve GitHub Actions otomatik okur.
 - **Eski sürümler:** `v1–v29` arası tüm eski sürümler silinmeden otomatik olarak GitHub üzerinde **`[Archived / Alpha]` (Pre-release)** olarak işaretlenir ve uygulama içi güncelleyici eski sürümleri hiçbir zaman yeni sürüm gibi göstermez.

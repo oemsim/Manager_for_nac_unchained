@@ -104,7 +104,7 @@ fun UpstreamCompatCard(
                     report.findings.forEach { item ->
                         Text(
                             text = "• $item",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

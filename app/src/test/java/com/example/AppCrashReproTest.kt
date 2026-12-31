@@ -81,6 +81,8 @@ class AppCrashReproTest {
             s.finalConfirmBodyFmt.format(3)
             s.finalConfirmMetaFmt.format(3, 1, 2, "v2.1")
             s.uninstallAllBackupStatusFmt.format(2)
+            s.activityLogCountFmt.format(12)
+            s.quickInstallSub.format(10, 3)
         }
     }
 
@@ -93,16 +95,20 @@ class AppCrashReproTest {
             composeRule.waitForIdle()
         }
 
-        // Visit Modules
-        composeRule.onNodeWithTag("nav_modules").performClick()
+        // Visit Unit
+        composeRule.onNodeWithTag("nav_unit").performClick()
         composeRule.waitForIdle()
 
-        // Visit Deploy
-        composeRule.onNodeWithTag("nav_deploy").performClick()
+        // Visit Install
+        composeRule.onNodeWithTag("nav_install").performClick()
         composeRule.waitForIdle()
 
-        // Visit Updates and all 4 tabs
-        composeRule.onNodeWithTag("nav_updates").performClick()
+        // Visit Uninstall (always-visible tools even offline)
+        composeRule.onNodeWithTag("nav_uninstall").performClick()
+        composeRule.waitForIdle()
+
+        // Visit Info and all 4 sub-tabs
+        composeRule.onNodeWithTag("nav_info").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("updates_tab_about").performClick()
         composeRule.waitForIdle()

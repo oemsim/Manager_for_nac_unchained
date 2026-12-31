@@ -264,7 +264,7 @@ data class AppSettings(
     val repoName: String = "nac_unchained",
     val repoBranch: String = "main",
     val autoCheckOnLaunch: Boolean = true,
-    val themeMode: ThemeMode = ThemeMode.DARK,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val acknowledgedWave4Warning: Boolean = false,
     val disclaimerAccepted: Boolean = false,

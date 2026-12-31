@@ -459,6 +459,36 @@ interface AppStrings {
     val compatReportWait: String
     val compatReportAutoInstallOff: String
 
+    // 5-tab reorganization & modernized UX
+    val tabUnit: String
+    val tabInstall: String
+    val tabUninstall: String
+    val tabInfo: String
+    val offlineToolsTitle: String
+    val offlineToolsBody: String
+    val btnGoToUnitConnect: String
+    val btnOpenBackupVault: String
+    val backupSafeReminderTitle: String
+    val backupSafeReminderBody: String
+    val uninstallModulesTitle: String
+    val uninstallModulesOfflineHint: String
+    val uninstallBatchDiagTitle: String
+    val uninstallBatchDiagBody: String
+    val uninstallAllCardTitle: String
+    val uninstallAllCardBody: String
+    val activityLogEmptyShort: String
+    val activityLogCountFmt: String
+    val installPackageSectionTitle: String
+    val installModulesSectionTitle: String
+    val quickUnitTitle: String
+    val quickUnitSub: String
+    val quickInstallTitle: String
+    val quickInstallSub: String
+    val quickUninstallTitle: String
+    val quickUninstallSub: String
+    val btnSingleUninstallNotOnUnit: String
+    val btnCheckCleanNotAvailable: String
+
     fun categoryLabel(cat: ModuleCategory): String = when (cat) {
         ModuleCategory.PROJECTION -> catProjection
         ModuleCategory.CLUSTER -> catCluster

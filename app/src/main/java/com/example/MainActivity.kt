@@ -25,19 +25,21 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.DirectionsCar
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Update
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
@@ -88,10 +90,11 @@ import com.example.domain.stringsFor
 import com.example.ui.NacViewModel
 import com.example.ui.components.InlineStatusBanner
 import com.example.ui.components.InteractivePromptCard
-import com.example.ui.screens.DeployScreen
-import com.example.ui.screens.ModulesScreen
+import com.example.ui.screens.InstallScreen
 import com.example.ui.screens.OverviewScreen
 import com.example.ui.screens.SettingsSheet
+import com.example.ui.screens.UninstallScreen
+import com.example.ui.screens.UnitScreen
 import com.example.ui.screens.UpdatesScreen
 import com.example.ui.theme.NacUnchainedTheme
 
@@ -100,16 +103,18 @@ private enum class NacTab(
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
 ) {
-    OVERVIEW("overview", Icons.Rounded.Dashboard, Icons.Outlined.Dashboard),
-    MODULES("modules", Icons.Rounded.Extension, Icons.Outlined.Extension),
-    DEPLOY("deploy", Icons.Rounded.DirectionsCar, Icons.Outlined.DirectionsCar),
-    UPDATES("updates", Icons.Rounded.Update, Icons.Outlined.Update);
+    HOME("home", Icons.Rounded.Home, Icons.Outlined.Home),
+    UNIT("unit", Icons.Rounded.DirectionsCar, Icons.Outlined.DirectionsCar),
+    INSTALL("install", Icons.Rounded.Download, Icons.Outlined.Download),
+    UNINSTALL("uninstall", Icons.Rounded.CleaningServices, Icons.Outlined.CleaningServices),
+    INFO("info", Icons.Rounded.Info, Icons.Outlined.Info);
 
     fun label(s: AppStrings): String = when (this) {
-        OVERVIEW -> s.tabOverview
-        MODULES -> s.tabModules
-        DEPLOY -> s.tabDeploy
-        UPDATES -> s.tabUpdates
+        HOME -> s.tabOverview
+        UNIT -> s.tabUnit
+        INSTALL -> s.tabInstall
+        UNINSTALL -> s.tabUninstall
+        INFO -> s.tabInfo
     }
 }
 
@@ -146,12 +151,12 @@ private fun NacRootApp(
 ) {
     val s = LocalAppStrings.current
     val context = LocalContext.current
-    var currentTab by rememberSaveable { mutableStateOf(NacTab.OVERVIEW) }
+    var currentTab by rememberSaveable { mutableStateOf(NacTab.HOME) }
     var updatesTab by rememberSaveable { mutableIntStateOf(0) }
     var showLangMenu by remember { mutableStateOf(false) }
 
-    BackHandler(enabled = currentTab != NacTab.OVERVIEW) {
-        currentTab = NacTab.OVERVIEW
+    BackHandler(enabled = currentTab != NacTab.HOME) {
+        currentTab = NacTab.HOME
     }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -287,11 +292,14 @@ private fun NacRootApp(
             },
             bottomBar = {
                 if (!useRail) {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 2.dp,
+                    ) {
                         NacTab.entries.forEach { tab ->
                             val selected = tab == currentTab
                             val badgeCount = when (tab) {
-                                NacTab.UPDATES -> if (state.snapshot?.advisory == UpdateAdvisory.UPSTREAM_HAS_CHANGES) 1 else 0
+                                NacTab.INFO -> if (state.snapshot?.advisory == UpdateAdvisory.UPSTREAM_HAS_CHANGES) 1 else 0
                                 else -> 0
                             }
                             NavigationBarItem(
@@ -377,7 +385,7 @@ private fun NacRootApp(
                         }
 
                         when (currentTab) {
-                            NacTab.OVERVIEW -> OverviewScreen(
+                            NacTab.HOME -> OverviewScreen(
                                 state = state,
                                 onSyncRepo = { viewModel.syncRepository() },
                                 onCheckAppUpdate = { viewModel.checkForAppUpdate(silent = false) },
@@ -386,52 +394,24 @@ private fun NacRootApp(
                                 onVerifyPackage = viewModel::verifyLocalPackage,
                                 onExportUsb = triggerExport,
                                 onOpenGitHub = openExternalUrl,
-                                onNavigateModules = { currentTab = NacTab.MODULES },
-                                onNavigateDeploy = { currentTab = NacTab.DEPLOY },
-                                onNavigateUpdates = { currentTab = NacTab.UPDATES },
+                                onNavigateUnit = { currentTab = NacTab.UNIT },
+                                onNavigateInstall = { currentTab = NacTab.INSTALL },
+                                onNavigateUninstall = { currentTab = NacTab.UNINSTALL },
+                                onNavigateInfo = { currentTab = NacTab.INFO },
                                 onDismissWaveWarning = viewModel::acknowledgeWave4Warning,
                             )
 
-                            NacTab.MODULES -> ModulesScreen(
-                                state = state,
-                                onSearchChange = viewModel::updateSearchQuery,
-                                onSelectCategory = viewModel::selectCategory,
-                                onToggleSelect = viewModel::toggleModuleSelection,
-                                onSelectRecommended = viewModel::selectRecommendedModules,
-                                onClearSelection = viewModel::clearModuleSelection,
-                                onInspectModule = viewModel::inspectModule,
-                                onToggleDisabled = viewModel::toggleModuleDisabled,
-                                onUninstallModule = viewModel::uninstallModule,
-                                onRunCheckClean = viewModel::runCheckClean,
-                                onDeploySelected = {
-                                    currentTab = NacTab.DEPLOY
-                                    if (state.sshState == SshConnectionState.CONNECTED) {
-                                        viewModel.requestDeployConfirmation()
-                                    }
-                                },
-                                onOpenUrl = openExternalUrl,
-                            )
-
-                            NacTab.DEPLOY -> DeployScreen(
+                            NacTab.UNIT -> UnitScreen(
                                 state = state,
                                 onConnectSsh = { viewModel.connectAndScan(it) },
                                 onDisconnectSsh = viewModel::disconnectSsh,
                                 onScanNetwork = viewModel::scanNetworkForNac,
-                                onDeploySelected = viewModel::deploySelectedModules,
-                                onUninstallAll = viewModel::uninstallAllModules,
                                 onVerifyBackups = viewModel::verifyBackups,
                                 onRebootNac = viewModel::rebootNacUnit,
-                                onExportUsb = triggerExport,
                                 onClearLogs = viewModel::clearTerminalLogs,
                                 onClearNotices = viewModel::clearNacNotices,
-                                onIncludeInstalledModules = viewModel::addInstalledModulesToSelection,
                                 onSendInteractiveReply = viewModel::sendInteractiveReply,
                                 onAbortScript = viewModel::interruptRunningScript,
-                                onSelectClusterType = viewModel::updateClusterTypeChoice,
-                                onToggleAutoAnswerCluster = viewModel::updateAutoAnswerClusterPrompt,
-                                onUpdateConfigOverride = viewModel::updateConfigOverride,
-                                onResetConfigOverrides = viewModel::resetConfigOverrides,
-                                onConsumeDeployConfirmRequest = viewModel::consumeDeployConfirmationRequest,
                                 onPullAndSaveBackup = viewModel::pullAndArchiveBackups,
                                 onExportBackupExternal = { rec ->
                                     activeBackupToExport = rec
@@ -443,7 +423,48 @@ private fun NacRootApp(
                                 onRunAllCheckClean = viewModel::runAllCheckClean,
                             )
 
-                            NacTab.UPDATES -> UpdatesScreen(
+                            NacTab.INSTALL -> InstallScreen(
+                                state = state,
+                                onSearchChange = viewModel::updateSearchQuery,
+                                onSelectCategory = viewModel::selectCategory,
+                                onToggleSelect = viewModel::toggleModuleSelection,
+                                onSelectRecommended = viewModel::selectRecommendedModules,
+                                onClearSelection = viewModel::clearModuleSelection,
+                                onInspectModule = viewModel::inspectModule,
+                                onDownloadPackage = viewModel::downloadLatestPackage,
+                                onVerifyPackage = viewModel::verifyLocalPackage,
+                                onExportUsb = triggerExport,
+                                onDeploySelected = viewModel::deploySelectedModules,
+                                onIncludeInstalledModules = viewModel::addInstalledModulesToSelection,
+                                onSelectClusterType = viewModel::updateClusterTypeChoice,
+                                onToggleAutoAnswerCluster = viewModel::updateAutoAnswerClusterPrompt,
+                                onUpdateConfigOverride = viewModel::updateConfigOverride,
+                                onResetConfigOverrides = viewModel::resetConfigOverrides,
+                                onConsumeDeployConfirmRequest = viewModel::consumeDeployConfirmationRequest,
+                                onClearLogs = viewModel::clearTerminalLogs,
+                                onClearNotices = viewModel::clearNacNotices,
+                                onSendInteractiveReply = viewModel::sendInteractiveReply,
+                                onAbortScript = viewModel::interruptRunningScript,
+                                onNavigateUnit = { currentTab = NacTab.UNIT },
+                                onOpenUrl = openExternalUrl,
+                            )
+
+                            NacTab.UNINSTALL -> UninstallScreen(
+                                state = state,
+                                onToggleDisabled = viewModel::toggleModuleDisabled,
+                                onUninstallModule = viewModel::uninstallModule,
+                                onRunCheckClean = viewModel::runCheckClean,
+                                onRunAllCheckClean = viewModel::runAllCheckClean,
+                                onRunFeatureStatus = viewModel::runFeatureApplyStatus,
+                                onUninstallAll = viewModel::uninstallAllModules,
+                                onNavigateUnit = { currentTab = NacTab.UNIT },
+                                onClearLogs = viewModel::clearTerminalLogs,
+                                onClearNotices = viewModel::clearNacNotices,
+                                onSendInteractiveReply = viewModel::sendInteractiveReply,
+                                onAbortScript = viewModel::interruptRunningScript,
+                            )
+
+                            NacTab.INFO -> UpdatesScreen(
                                 state = state,
                                 selectedTab = updatesTab,
                                 onTabSelected = { updatesTab = it },
@@ -469,12 +490,12 @@ private fun NacRootApp(
                 onOpenHelp = {
                     viewModel.openSettings(false)
                     updatesTab = 2
-                    currentTab = NacTab.UPDATES
+                    currentTab = NacTab.INFO
                 },
                 onOpenLegal = {
                     viewModel.openSettings(false)
                     updatesTab = 1
-                    currentTab = NacTab.UPDATES
+                    currentTab = NacTab.INFO
                 },
                 onDismiss = { viewModel.openSettings(false) },
             )

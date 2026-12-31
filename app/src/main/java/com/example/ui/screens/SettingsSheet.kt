@@ -344,7 +344,7 @@ fun SettingsSheet(
                         }
                         Text(
                             text = versionLabel,
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
