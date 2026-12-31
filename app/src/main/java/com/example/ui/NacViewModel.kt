@@ -1,10 +1,13 @@
 package com.example.ui
 
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.BuildConfig
+import com.example.data.local.BackupVaultManager
+import com.example.data.local.LocalBackupRecord
 import com.example.data.repository.NacRepository
 import com.example.data.ssh.DiscoveredSshHost
 import com.example.data.ssh.NacSshClient
@@ -46,6 +49,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+enum class AppUpdateCheckStatus {
+    IDLE,
+    CHECKING,
+    UP_TO_DATE,
+    UPDATE_AVAILABLE,
+    REPO_MISSING,
+    ERROR,
+}
+
 data class TransferProgress(
     val isActive: Boolean = false,
     val progress: Float = 0f,
@@ -85,6 +97,13 @@ data class NacUiState(
     val showSettingsSheet: Boolean = false,
     val isCheckingAppUpdate: Boolean = false,
     val availableAppUpdate: AppUpdateInfo? = null,
+    val lastCheckedAppUpdate: AppUpdateInfo? = null,
+    val appUpdateStatus: AppUpdateCheckStatus = AppUpdateCheckStatus.IDLE,
+    val appUpdateReportDetail: String = "",
+    val appUpdateLastCheckedMillis: Long = 0L,
+    val localBackups: List<LocalBackupRecord> = emptyList(),
+    val isPullingBackup: Boolean = false,
+    val pendingExternalExportBackup: LocalBackupRecord? = null,
     val requestOpenDeployConfirm: Boolean = false,
 ) {
     val filteredModules: List<NacModule>
@@ -143,12 +162,20 @@ private data class EphemeralUiState(
     val editableConfigFiles: List<EditableConfigFile> = emptyList(),
     val isCheckingAppUpdate: Boolean = false,
     val availableAppUpdate: AppUpdateInfo? = null,
+    val lastCheckedAppUpdate: AppUpdateInfo? = null,
+    val appUpdateStatus: AppUpdateCheckStatus = AppUpdateCheckStatus.IDLE,
+    val appUpdateReportDetail: String = "",
+    val appUpdateLastCheckedMillis: Long = 0L,
+    val localBackups: List<LocalBackupRecord> = emptyList(),
+    val isPullingBackup: Boolean = false,
+    val pendingExternalExportBackup: LocalBackupRecord? = null,
     val requestOpenDeployConfirm: Boolean = false,
 )
 
 class NacViewModel(
     private val repository: NacRepository,
     private val sshClient: NacSshClient,
+    private val backupVaultManager: BackupVaultManager? = null,
 ) : ViewModel() {
 
     private val ephemeral = MutableStateFlow(EphemeralUiState())
@@ -225,6 +252,13 @@ class NacViewModel(
             showSettingsSheet = eph.showSettingsSheet,
             isCheckingAppUpdate = eph.isCheckingAppUpdate,
             availableAppUpdate = eph.availableAppUpdate,
+            lastCheckedAppUpdate = eph.lastCheckedAppUpdate,
+            appUpdateStatus = eph.appUpdateStatus,
+            appUpdateReportDetail = eph.appUpdateReportDetail,
+            appUpdateLastCheckedMillis = eph.appUpdateLastCheckedMillis,
+            localBackups = eph.localBackups,
+            isPullingBackup = eph.isPullingBackup,
+            pendingExternalExportBackup = eph.pendingExternalExportBackup,
             requestOpenDeployConfirm = eph.requestOpenDeployConfirm,
         )
     }.stateIn(
@@ -234,6 +268,13 @@ class NacViewModel(
     )
 
     init {
+        if (backupVaultManager != null) {
+            viewModelScope.launch {
+                backupVaultManager.backups.collect { records ->
+                    ephemeral.update { it.copy(localBackups = records) }
+                }
+            }
+        }
         viewModelScope.launch {
             repository.settingsFlow.collect { settings ->
                 applyLanguage(settings.language)
@@ -355,9 +396,12 @@ class NacViewModel(
             ephemeral.update {
                 it.copy(
                     isCheckingAppUpdate = true,
+                    appUpdateStatus = AppUpdateCheckStatus.CHECKING,
+                    appUpdateReportDetail = "",
                     bannerMessage = if (silent) it.bannerMessage else null,
                 )
             }
+            val now = System.currentTimeMillis()
             repository.checkSelfUpdate(overrideRepo)
                 .onSuccess { update ->
                     ephemeral.update { state ->
@@ -365,29 +409,47 @@ class NacViewModel(
                             update != null -> state.copy(
                                 isCheckingAppUpdate = false,
                                 availableAppUpdate = update,
+                                lastCheckedAppUpdate = update,
+                                appUpdateStatus = AppUpdateCheckStatus.UPDATE_AVAILABLE,
+                                appUpdateReportDetail = update.tagName,
+                                appUpdateLastCheckedMillis = now,
                             )
                             !silent -> state.copy(
                                 isCheckingAppUpdate = false,
+                                lastCheckedAppUpdate = null,
+                                appUpdateStatus = AppUpdateCheckStatus.UP_TO_DATE,
+                                appUpdateReportDetail = "v${BuildConfig.VERSION_NAME}",
+                                appUpdateLastCheckedMillis = now,
                                 bannerMessage = s().msgAppUpToDateFmt.format(
                                     BuildConfig.VERSION_NAME,
                                     BuildConfig.VERSION_CODE,
                                 ),
                                 bannerIsError = false,
                             )
-                            else -> state.copy(isCheckingAppUpdate = false)
+                            else -> state.copy(
+                                isCheckingAppUpdate = false,
+                                lastCheckedAppUpdate = null,
+                                appUpdateStatus = AppUpdateCheckStatus.UP_TO_DATE,
+                                appUpdateReportDetail = "v${BuildConfig.VERSION_NAME}",
+                                appUpdateLastCheckedMillis = now,
+                            )
                         }
                     }
                 }
                 .onFailure { err ->
                     val rawMsg = err.message.orEmpty()
+                    val isMissing = rawMsg == NacRepository.ERR_APP_UPDATE_REPO_MISSING
                     val msg = when {
-                        rawMsg == NacRepository.ERR_APP_UPDATE_REPO_MISSING -> s().msgAppUpdateRepoMissing
+                        isMissing -> s().msgAppUpdateRepoMissing
                         rawMsg.contains("403") -> s().msgGitHubRateLimit
                         else -> s().msgAppUpdateCheckFailedFmt.format(rawMsg.ifBlank { "HTTP" })
                     }
                     ephemeral.update { state ->
                         state.copy(
                             isCheckingAppUpdate = false,
+                            appUpdateStatus = if (isMissing) AppUpdateCheckStatus.REPO_MISSING else AppUpdateCheckStatus.ERROR,
+                            appUpdateReportDetail = if (isMissing) "" else rawMsg.ifBlank { "HTTP" },
+                            appUpdateLastCheckedMillis = now,
                             bannerMessage = if (silent) state.bannerMessage else msg,
                             bannerIsError = if (silent) state.bannerIsError else true,
                         )
@@ -396,8 +458,139 @@ class NacViewModel(
         }
     }
 
+    fun reopenAvailableAppUpdate() {
+        val pending = ephemeral.value.lastCheckedAppUpdate ?: return
+        ephemeral.update { it.copy(availableAppUpdate = pending) }
+    }
+
     fun dismissAppUpdate() {
         ephemeral.update { it.copy(availableAppUpdate = null) }
+    }
+
+    fun pullAndArchiveBackups() {
+        val vault = backupVaultManager ?: return
+        if (ephemeral.value.isPullingBackup) return
+        if (ephemeral.value.sshState != SshConnectionState.CONNECTED) {
+            showBanner(s().msgNeedSsh, isError = true)
+            return
+        }
+        viewModelScope.launch {
+            ephemeral.update { it.copy(isPullingBackup = true, bannerMessage = null) }
+            val tempFile = vault.tempTargetFile()
+            val dev = ephemeral.value.deviceInfo
+            val cfg = repository.sshConfigFlow.first()
+            sshClient.pullFactoryBackupsToFile(tempFile) { appendLog(it) }
+                .onSuccess { folders ->
+                    vault.commitPulledBackup(
+                        tempFile = tempFile,
+                        host = cfg.host,
+                        firmwareHint = dev.firmwareHint,
+                        architecture = dev.architecture,
+                        moduleFolders = folders,
+                    ).onSuccess { record ->
+                        repository.recordAction(
+                            type = "BACKUP",
+                            title = s().backupVaultTitle,
+                            detail = "${record.fileName} (${folders.size})",
+                            isSuccess = true,
+                        )
+                        ephemeral.update {
+                            it.copy(
+                                isPullingBackup = false,
+                                pendingExternalExportBackup = record,
+                                bannerMessage = s().backupPulledMsgFmt.format(folders.size),
+                                bannerIsError = false,
+                            )
+                        }
+                    }.onFailure { err ->
+                        tempFile.delete()
+                        ephemeral.update { it.copy(isPullingBackup = false) }
+                        showBanner(s().backupPullFailedFmt.format(err.localizedMessage ?: "IO"), isError = true)
+                    }
+                }
+                .onFailure { err ->
+                    tempFile.delete()
+                    ephemeral.update { it.copy(isPullingBackup = false) }
+                    showBanner(s().backupPullFailedFmt.format(err.localizedMessage ?: "SSH"), isError = true)
+                }
+        }
+    }
+
+    fun consumePendingExternalExportBackup() {
+        ephemeral.update { it.copy(pendingExternalExportBackup = null) }
+    }
+
+    fun exportBackupToUri(context: Context, record: LocalBackupRecord, uri: Uri) {
+        val vault = backupVaultManager ?: return
+        viewModelScope.launch {
+            vault.exportToUri(context, record, uri, record.fileName)
+                .onSuccess { updated ->
+                    showBanner(s().backupExternalSavedFmt.format(updated.externalDisplayName), isError = false)
+                }
+                .onFailure { err ->
+                    showBanner(s().backupPullFailedFmt.format(err.localizedMessage ?: "SAF"), isError = true)
+                }
+        }
+    }
+
+    fun verifyLocalBackup(record: LocalBackupRecord) {
+        val vault = backupVaultManager ?: return
+        viewModelScope.launch {
+            vault.verifyBackup(record.id)
+                .onSuccess { ok ->
+                    showBanner(
+                        if (ok) "${record.fileName}: ${s().backupVerifyOk}" else "${record.fileName}: ${s().backupVerifyFailed}",
+                        isError = !ok,
+                    )
+                }
+                .onFailure { err ->
+                    showBanner(s().backupPullFailedFmt.format(err.localizedMessage ?: "SHA-256"), isError = true)
+                }
+        }
+    }
+
+    fun deleteLocalBackup(record: LocalBackupRecord) {
+        val vault = backupVaultManager ?: return
+        viewModelScope.launch {
+            vault.deleteBackup(record.id)
+            ephemeral.update { it.copy() }
+        }
+    }
+
+    fun runFeatureApplyStatus() {
+        if (ephemeral.value.sshState != SshConnectionState.CONNECTED) {
+            showBanner(s().msgNeedSsh, isError = true)
+            return
+        }
+        viewModelScope.launch {
+            val cfg = repository.sshConfigFlow.first()
+            sshClient.runFeatureApplyStatus(cfg.remotePath) { appendLog(it) }
+                .onSuccess { showBanner(s().msgFeatureStatusDone, isError = false) }
+                .onFailure { err ->
+                    showBanner(s().msgFeatureStatusFailedFmt.format(err.localizedMessage ?: "Error"), isError = true)
+                }
+        }
+    }
+
+    fun runAllCheckClean() {
+        if (ephemeral.value.sshState != SshConnectionState.CONNECTED) {
+            showBanner(s().msgNeedSsh, isError = true)
+            return
+        }
+        viewModelScope.launch {
+            val cfg = repository.sshConfigFlow.first()
+            sshClient.runAllCheckClean(cfg.remotePath) { appendLog(it) }
+                .onSuccess { results ->
+                    val passed = results.values.count { it }
+                    showBanner(
+                        s().msgCheckCleanAllDoneFmt.format(passed, results.size),
+                        isError = passed < results.size,
+                    )
+                }
+                .onFailure { err ->
+                    showBanner(s().msgCheckCleanAllFailedFmt.format(err.localizedMessage ?: "Error"), isError = true)
+                }
+        }
     }
 
     fun downloadLatestPackage() {
@@ -1213,11 +1406,15 @@ class NacViewModel(
     )
 
     companion object {
-        fun factory(repository: NacRepository, sshClient: NacSshClient): ViewModelProvider.Factory =
+        fun factory(
+            repository: NacRepository,
+            sshClient: NacSshClient,
+            backupVaultManager: BackupVaultManager? = null,
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return NacViewModel(repository, sshClient) as T
+                    return NacViewModel(repository, sshClient, backupVaultManager) as T
                 }
             }
     }

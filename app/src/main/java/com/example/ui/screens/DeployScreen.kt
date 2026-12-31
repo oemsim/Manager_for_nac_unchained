@@ -114,7 +114,9 @@ import com.example.domain.overrideCountForFiles
 import com.example.domain.SshConfig
 import com.example.domain.SshConnectionState
 import com.example.domain.VerifiedBaseline
+import com.example.data.local.LocalBackupRecord
 import com.example.ui.NacUiState
+import com.example.ui.components.BackupVaultCard
 import com.example.ui.components.CockpitCard
 import com.example.ui.components.HelpGuideContent
 import com.example.ui.components.InteractiveTerminalInputBar
@@ -149,6 +151,12 @@ fun DeployScreen(
     onUpdateConfigOverride: (relativePath: String, key: String, value: String, defaultValue: String) -> Unit,
     onResetConfigOverrides: () -> Unit,
     onConsumeDeployConfirmRequest: () -> Unit = {},
+    onPullAndSaveBackup: () -> Unit = {},
+    onExportBackupExternal: (LocalBackupRecord) -> Unit = {},
+    onVerifyLocalBackup: (LocalBackupRecord) -> Unit = {},
+    onDeleteLocalBackup: (LocalBackupRecord) -> Unit = {},
+    onRunFeatureStatus: () -> Unit = {},
+    onRunAllCheckClean: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val s = LocalAppStrings.current
@@ -837,6 +845,23 @@ fun DeployScreen(
                     }
                 }
             }
+        }
+
+        // Durable Factory Backup Vault & v2.1 Read-Only Diagnostics
+        item {
+            BackupVaultCard(
+                isConnected = isConnected,
+                isPullingBackup = state.isPullingBackup,
+                isBusy = state.deployProgress.isActive || state.isScriptRunning,
+                remoteBackupCount = state.deviceInfo.backupFolders.size,
+                backups = state.localBackups,
+                onPullAndSaveBackup = onPullAndSaveBackup,
+                onExportBackupExternal = onExportBackupExternal,
+                onVerifyBackup = onVerifyLocalBackup,
+                onDeleteBackup = onDeleteLocalBackup,
+                onRunFeatureStatus = onRunFeatureStatus,
+                onRunAllCheckClean = onRunAllCheckClean,
+            )
         }
 
         // Collapsible Pre-Install Configuration Card (scoped to selected modules)

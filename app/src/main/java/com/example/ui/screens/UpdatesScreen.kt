@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Commit
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Group
-import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NewReleases
@@ -50,12 +50,14 @@ import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.domain.LocalAppStrings
 import com.example.domain.UpdateAdvisory
+import com.example.domain.UpstreamCompatReporter
 import com.example.domain.VerifiedBaseline
 import com.example.ui.NacUiState
 import com.example.ui.components.CockpitCard
 import com.example.ui.components.HelpGuideContent
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
+import com.example.ui.components.UpstreamCompatCard
 import com.example.ui.components.Wave4WarningBanner
 import com.example.ui.components.formatIsoShort
 import com.example.ui.components.formatTimestamp
@@ -79,7 +81,7 @@ fun UpdatesScreen(
     val tabs = listOf(
         Triple(s.updatesTabStatus, Icons.Rounded.Update, "updates_tab_status"),
         Triple(s.updatesTabAbout, Icons.Rounded.Info, "updates_tab_about"),
-        Triple(s.updatesTabHelp, Icons.Rounded.HelpOutline, "updates_tab_help"),
+        Triple(s.updatesTabHelp, Icons.AutoMirrored.Rounded.HelpOutline, "updates_tab_help"),
         Triple(s.updatesTabHistory, Icons.Rounded.History, "updates_tab_history"),
     )
 
@@ -229,6 +231,15 @@ fun UpdatesScreen(
                             }
                         }
                     }
+                }
+
+                // Read-only Upstream Compatibility Report
+                item {
+                    UpstreamCompatCard(
+                        report = UpstreamCompatReporter.evaluate(snap),
+                        releaseUrl = releasesUrl,
+                        onOpenUrl = onOpenUrl,
+                    )
                 }
 
                 // Latest Release (informational)

@@ -20,9 +20,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Gavel
-import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
@@ -312,7 +312,7 @@ fun SettingsSheet(
                     icon = Icons.Rounded.Info,
                 ) {
                     SettingsNavRow(
-                        icon = Icons.Rounded.HelpOutline,
+                        icon = Icons.AutoMirrored.Rounded.HelpOutline,
                         title = s.btnOpenHelp,
                         onClick = onOpenHelp,
                         testTag = "settings_open_help_button",

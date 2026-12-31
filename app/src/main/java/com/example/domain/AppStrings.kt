@@ -412,6 +412,53 @@ interface AppStrings {
     val troubleshootSteps: List<LocalizedGuideStep>
     val helpFaqs: List<LocalizedGuideStep>
 
+    // Dual version status & report (Overview)
+    val versionCardTitle: String
+    val managerVersionLabel: String
+    val upstreamVersionLabel: String
+    val appStatusIdle: String
+    val appStatusChecking: String
+    val appStatusUpToDateFmt: String
+    val appStatusUpdateAvailableFmt: String
+    val appStatusRepoMissing: String
+    val appStatusErrorFmt: String
+    val btnCheckShort: String
+    val btnOpenUpdate: String
+    val cdAppLogo: String
+
+    // Durable backup vault & v2.1 diagnostics
+    val backupVaultTitle: String
+    val backupVaultSubtitle: String
+    val backupVaultEmpty: String
+    val btnPullAndSaveBackup: String
+    val btnPullingBackup: String
+    val btnSaveExternalCopy: String
+    val btnVerifyBackupCopy: String
+    val btnDeleteInAppCopy: String
+    val backupSavedBothBadge: String
+    val backupInAppOnlyBadge: String
+    val backupVerifyOk: String
+    val backupVerifyFailed: String
+    val backupDeleteConfirmTitle: String
+    val backupDeleteConfirmBody: String
+    val backupExternalSavedFmt: String
+    val backupPulledMsgFmt: String
+    val backupPullFailedFmt: String
+    val diagToolsTitle: String
+    val btnFeatureStatus: String
+    val btnCheckCleanAll: String
+    val msgFeatureStatusDone: String
+    val msgFeatureStatusFailedFmt: String
+    val msgCheckCleanAllDoneFmt: String
+    val msgCheckCleanAllFailedFmt: String
+
+    // Read-only upstream compatibility report
+    val compatReportTitle: String
+    val compatReportSafe: String
+    val compatReportReview: String
+    val compatReportWait: String
+    val compatReportAutoInstallOff: String
+
     fun categoryLabel(cat: ModuleCategory): String = when (cat) {
         ModuleCategory.PROJECTION -> catProjection
         ModuleCategory.CLUSTER -> catCluster

@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.BuildConfig
 import com.example.R
 import com.example.domain.LocalAppStrings
 import com.example.domain.SshConnectionState
@@ -63,6 +64,7 @@ import com.example.ui.NacUiState
 import com.example.ui.components.CockpitCard
 import com.example.ui.components.MetricTile
 import com.example.ui.components.StatusPill
+import com.example.ui.components.VersionStatusCard
 import com.example.ui.components.Wave4WarningBanner
 import com.example.ui.components.formatFileSize
 import com.example.ui.components.formatTimestamp
@@ -72,6 +74,8 @@ import com.example.ui.theme.JetBrainsMonoFamily
 fun OverviewScreen(
     state: NacUiState,
     onSyncRepo: () -> Unit,
+    onCheckAppUpdate: () -> Unit,
+    onOpenAppUpdate: () -> Unit,
     onDownloadPackage: () -> Unit,
     onVerifyPackage: () -> Unit,
     onExportUsb: () -> Unit,
@@ -129,90 +133,85 @@ fun OverviewScreen(
                             )
                         )
                 )
-                Column(
+                Row(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
                         .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Text(
-                        text = VerifiedBaseline.APP_TITLE,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                    AsyncImage(
+                        model = R.drawable.ic_launcher_art_1798263371905,
+                        contentDescription = s.cdAppLogo,
+                        placeholder = if (LocalInspectionMode.current) {
+                            painterResource(R.drawable.ic_launcher_art_1798263371905)
+                        } else null,
+                        error = if (LocalInspectionMode.current) {
+                            painterResource(R.drawable.ic_launcher_art_1798263371905)
+                        } else null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(MaterialTheme.shapes.large),
                     )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        StatusPill(
-                            text = if (hasUpstreamNotice) s.pillNewVersion else s.pillCompatibleV16,
-                            containerColor = if (hasUpstreamNotice) {
-                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.28f)
-                            } else {
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f)
-                            },
-                            contentColor = if (hasUpstreamNotice) {
-                                Color(0xFFFFD8A8)
-                            } else {
-                                Color(0xFFA5F3C7)
-                            },
-                            leadingDot = true,
-                        )
                         Text(
-                            text = "Wave 4 • HW19/HW21",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.8f),
+                            text = VerifiedBaseline.APP_TITLE,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            StatusPill(
+                                text = "v${BuildConfig.VERSION_NAME}",
+                                containerColor = if (hasUpstreamNotice) {
+                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)
+                                } else {
+                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f)
+                                },
+                                contentColor = if (hasUpstreamNotice) {
+                                    Color(0xFFFFD8A8)
+                                } else {
+                                    Color(0xFFA5F3C7)
+                                },
+                                leadingDot = true,
+                            )
+                            Text(
+                                text = "Wave 4 • HW19/HW21",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.85f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }
         }
 
-        // Upstream Advisory Banner (only when GitHub actually has changes)
-        if (hasUpstreamNotice && snap != null) {
-            item {
-                CockpitCard(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
-                    borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = "${s.newUpstreamTitle} • ${snap.latestRelease?.tagName ?: snap.latestCommitSha.take(7)}",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        )
-                        Text(
-                            text = s.newUpstreamBody,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilledTonalButton(
-                                onClick = onNavigateUpdates,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(s.openDetailsLicense, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            OutlinedButton(
-                                onClick = { onOpenGitHub(snap.latestRelease?.htmlUrl ?: repoUrl) },
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(s.openGitHub, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
-                }
-            }
+        // 2. Grouped Dual Version Check & Report Card (Manager + Upstream)
+        item {
+            VersionStatusCard(
+                appUpdateStatus = state.appUpdateStatus,
+                appUpdateReport = state.appUpdateReportDetail,
+                appUpdateLastCheckedMillis = state.appUpdateLastCheckedMillis,
+                isCheckingAppUpdate = state.isCheckingAppUpdate,
+                availableUpdateTag = state.lastCheckedAppUpdate?.tagName,
+                snapshot = snap,
+                isSyncingRepo = state.isSyncingRepo,
+                onCheckAppUpdate = onCheckAppUpdate,
+                onOpenAppUpdate = onOpenAppUpdate,
+                onCheckUpstream = onSyncRepo,
+            )
         }
 
         // Dismissible Wave 4 Warning (only until acknowledged)

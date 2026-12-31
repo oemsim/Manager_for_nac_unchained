@@ -3,6 +3,7 @@ package com.example
 import android.app.Application
 import androidx.room.Room
 import com.example.data.local.AppDatabase
+import com.example.data.local.BackupVaultManager
 import com.example.data.local.PreferencesRepository
 import com.example.data.remote.GitHubApi
 import com.example.data.remote.GitHubFeedClient
@@ -59,6 +60,7 @@ class AppContainer(application: Application) {
         .create(GitHubApi::class.java)
 
     val preferencesRepository = PreferencesRepository(application)
+    val backupVaultManager = BackupVaultManager(application, moshi)
     val packageDownloader = PackageDownloader(application, okHttpClient)
     val feedClient = GitHubFeedClient(okHttpClient)
     val sshClient = NacSshClient(application)

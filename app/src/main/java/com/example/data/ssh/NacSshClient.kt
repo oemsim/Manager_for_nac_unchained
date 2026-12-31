@@ -1241,6 +1241,21 @@ class NacSshClient(context: Context) {
         }
     }
 
+    suspend fun pullFactoryBackupsToFile(
+        targetFile: File,
+        onLog: (String) -> Unit,
+    ): Result<List<String>> = SshBackupAndDiagHelper.pullFactoryBackupsToFile(session, targetFile, onLog)
+
+    suspend fun runFeatureApplyStatus(
+        remotePath: String,
+        onLog: (String) -> Unit,
+    ): Result<String> = SshBackupAndDiagHelper.runFeatureApplyStatus(session, remotePath, onLog)
+
+    suspend fun runAllCheckClean(
+        remotePath: String,
+        onLog: (String) -> Unit,
+    ): Result<Map<String, Boolean>> = SshBackupAndDiagHelper.runAllCheckClean(session, remotePath, onLog)
+
     suspend fun rebootUnit(onLog: (String) -> Unit): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val active = session?.takeIf { it.isConnected } ?: error("Aktif SSH oturumu yok.")

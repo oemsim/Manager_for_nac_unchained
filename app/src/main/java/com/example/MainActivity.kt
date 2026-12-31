@@ -120,7 +120,11 @@ class MainActivity : ComponentActivity() {
         val container = (application as NacUnchainedApp).container
         setContent {
             val viewModel: NacViewModel = viewModel(
-                factory = NacViewModel.factory(container.nacRepository, container.sshClient)
+                factory = NacViewModel.factory(
+                    container.nacRepository,
+                    container.sshClient,
+                    container.backupVaultManager,
+                )
             )
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val appStrings = remember(state.settings.language) { stringsFor(state.settings.language) }
@@ -156,6 +160,23 @@ private fun NacRootApp(
         if (uri != null) {
             viewModel.exportPackageToUri(uri)
         }
+    }
+
+    var activeBackupToExport by remember { mutableStateOf<com.example.data.local.LocalBackupRecord?>(null) }
+    val backupExportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/gzip")
+    ) { uri: Uri? ->
+        val record = activeBackupToExport
+        activeBackupToExport = null
+        if (uri != null && record != null) {
+            viewModel.exportBackupToUri(context, record, uri)
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(state.pendingExternalExportBackup?.id) {
+        val pending = state.pendingExternalExportBackup ?: return@LaunchedEffect
+        viewModel.consumePendingExternalExportBackup()
+        activeBackupToExport = pending
+        backupExportLauncher.launch(pending.fileName)
     }
 
     val openExternalUrl: (String) -> Unit = { url ->
@@ -359,6 +380,8 @@ private fun NacRootApp(
                             NacTab.OVERVIEW -> OverviewScreen(
                                 state = state,
                                 onSyncRepo = { viewModel.syncRepository() },
+                                onCheckAppUpdate = { viewModel.checkForAppUpdate(silent = false) },
+                                onOpenAppUpdate = viewModel::reopenAvailableAppUpdate,
                                 onDownloadPackage = viewModel::downloadLatestPackage,
                                 onVerifyPackage = viewModel::verifyLocalPackage,
                                 onExportUsb = triggerExport,
@@ -409,6 +432,15 @@ private fun NacRootApp(
                                 onUpdateConfigOverride = viewModel::updateConfigOverride,
                                 onResetConfigOverrides = viewModel::resetConfigOverrides,
                                 onConsumeDeployConfirmRequest = viewModel::consumeDeployConfirmationRequest,
+                                onPullAndSaveBackup = viewModel::pullAndArchiveBackups,
+                                onExportBackupExternal = { rec ->
+                                    activeBackupToExport = rec
+                                    backupExportLauncher.launch(rec.fileName)
+                                },
+                                onVerifyLocalBackup = viewModel::verifyLocalBackup,
+                                onDeleteLocalBackup = viewModel::deleteLocalBackup,
+                                onRunFeatureStatus = viewModel::runFeatureApplyStatus,
+                                onRunAllCheckClean = viewModel::runAllCheckClean,
                             )
 
                             NacTab.UPDATES -> UpdatesScreen(
