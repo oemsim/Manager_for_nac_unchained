@@ -27,10 +27,21 @@ object AppChangelog {
 
     private val englishEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-rc.1-b35",
+            date = "2027-01-01",
+            title = "Release Candidate (2024 C5 Aircross)",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "Live-tested on a 2024 Citroën C5 Aircross (NAC Wave 4) and promoted to Release Candidate (rc, BUILD_NUMBER 35).",
+                "Includes pinned Nac_Unchained_v2.2 baseline lock, info-only newer upstream notices, and inline per-module pre-install configs.",
+                "Refreshed GitHub documentation (README, GUIDE, HELP, VERSIONING, CREDITS, DISCLAIMER) and UI preview screenshots.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.2-beta.1-b34",
             date = "2027-01-01",
             title = "Pinned Baseline Enforcement & Inline Configs",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Detected outdated cached packages (e.g., v2.1) and blocked deploy/USB export until Nac_Unchained_v2.2 is downloaded.",
                 "Restricted downloads strictly to the verified Nac_Unchained_v2.2 release; newer upstream releases stay info/warning only.",
@@ -102,10 +113,21 @@ object AppChangelog {
 
     private val turkishEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-rc.1-b35",
+            date = "2027-01-01",
+            title = "Sürüm Adayı (2024 C5 Aircross)",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "2024 Citroën C5 Aircross (NAC Wave 4) üzerinde canlı olarak test edildi ve Sürüm Adayı (rc, BUILD_NUMBER 35) kanalına yükseltildi.",
+                "Doğrulanmış Nac_Unchained_v2.2 temel kilidi, bilgi amaçlı yeni upstream uyarıları ve modül altı ince ayarları içerir.",
+                "GitHub belgeleri (README, GUIDE, HELP, VERSIONING, CREDITS, DISCLAIMER) ve ekran görüntüleri yenilendi.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.2-beta.1-b34",
             date = "2027-01-01",
             title = "Doğrulanmış Paket Kontrolü ve Modül Altı Ayarlar",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Cihazda eski yerel paket (ör. v2.1) varsa uyumlu gösterilmesi düzeltildi; Nac_Unchained_v2.2 indirilene kadar kurulum ve USB dışa aktarım kilitleniyor.",
                 "İndirme yalnızca doğrulanmış Nac_Unchained_v2.2 sürümüyle sınırlandı; daha yeni upstream sürümler sadece bilgi/uyarı olarak gösteriliyor.",
@@ -177,10 +199,21 @@ object AppChangelog {
 
     private val frenchEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-rc.1-b35",
+            date = "2027-01-01",
+            title = "Release Candidate (C5 Aircross 2024)",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "Testée en conditions réelles sur Citroën C5 Aircross 2024 (NAC Wave 4) et promue en Release Candidate (rc, BUILD_NUMBER 35).",
+                "Inclut le verrouillage strict Nac_Unchained_v2.2, les avis informatifs amont et les réglages intégrés par module.",
+                "Documentation GitHub (README, GUIDE, HELP, VERSIONING, CREDITS, DISCLAIMER) et captures d'écran actualisées.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.2-beta.1-b34",
             date = "2027-01-01",
             title = "Contrôle de version locale & réglages intégrés",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Détection des paquets locaux obsolètes (ex. v2.1) avec blocage du déploiement/USB jusqu'au téléchargement de Nac_Unchained_v2.2.",
                 "Téléchargement strictement limité à Nac_Unchained_v2.2 ; les versions amont plus récentes restent informatives uniquement.",
@@ -251,10 +284,21 @@ object AppChangelog {
 
     private val russianEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-rc.1-b35",
+            date = "2027-01-01",
+            title = "Релиз-кандидат (C5 Aircross 2024)",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "Проверено на реальном Citroën C5 Aircross 2024 (NAC Wave 4) и переведено в канал Release Candidate (rc, BUILD_NUMBER 35).",
+                "Включает строгую блокировку базовой версии Nac_Unchained_v2.2, информационные уведомления upstream и встроенные настройки под модулями.",
+                "Обновлена документация GitHub (README, GUIDE, HELP, VERSIONING, CREDITS, DISCLAIMER) и скриншоты интерфейса.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.2-beta.1-b34",
             date = "2027-01-01",
             title = "Проверка локального пакета и настройки под модулями",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Обнаружение устаревшего локального пакета (напр. v2.1) и блокировка установки/USB до загрузки Nac_Unchained_v2.2.",
                 "Загрузка ограничена проверенным релизом Nac_Unchained_v2.2; более новые релизы upstream показываются только для информации.",

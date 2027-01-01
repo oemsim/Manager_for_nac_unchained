@@ -8,6 +8,8 @@ How to download, verify, install, and update **Manager for nac_unchained (Omelny
 
 ## 1. Download the Latest APK
 
+> **Release Candidate (`v2.2-rc.1-b35`):** Live-tested on a **2024 Citroën C5 Aircross (NAC Wave 4)**. Pushing this update to `main` automatically builds the signed RC APK and refreshes the table below via GitHub Actions.
+
 <!-- DOWNLOAD_INFO:START -->
 | Field | Latest Release (`2027-01-01`) |
 | :--- | :--- |
@@ -87,7 +89,8 @@ Only install if the hash matches character-for-character.
 ## Related Docs
 
 - [README.md](README.md) — Overview, features & module table
-- [VERSIONING.md](VERSIONING.md) — Unified `<upstream>-<channel>.<major>-b<build>` versioning (`v2.1-beta.0-b30`+) & archived legacy releases (`v1–v29`)
+- [VERSIONING.md](VERSIONING.md) — Unified `<upstream>-<channel>.<major>-b<build>` versioning (current: `v2.2-rc.1-b35`) & archived legacy releases (`v1–v29`)
+- [CHANGELOG.md](CHANGELOG.md) — Release history & live-test notes
 - [GUIDE.md](GUIDE.md) — Vehicle install, update, pre-install config & uninstall guide
 - [HELP.md](HELP.md) — SSH troubleshooting & FAQ
 - [DISCLAIMER.md](DISCLAIMER.md) — Warnings & zero-liability notice

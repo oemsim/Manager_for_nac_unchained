@@ -10,6 +10,8 @@
 
 An experimental Android utility for deploying, configuring, updating, pausing, and uninstalling [**Omelnyk55/nac_unchained**](https://github.com/Omelnyk55/nac_unchained) (`Nac_Unchained_v2.2`) on rooted **PSA / Stellantis NAC Wave 4 (HW19 & HW21)** head units directly from an Android phone over SSH.
 
+> **Release Candidate (`v2.2-rc.1-b35`):** Live-tested on a **2024 Citroën C5 Aircross (NAC Wave 4)** with `Nac_Unchained_v2.2`. See [CHANGELOG.md](CHANGELOG.md) for details.
+>
 > **Important:** This app is an independent, experimental runner that executes the official `nac_unchained` scripts **verbatim** (`install-all.sh`, `uninstall-all.sh`, `check-clean.sh`). Read the [Disclaimer](DISCLAIMER.md) before connecting to a vehicle. **Never run on NAC Wave 2.**
 
 ---
@@ -30,11 +32,11 @@ An experimental Android utility for deploying, configuring, updating, pausing, a
 
 ## Screenshots
 
-| Home & Compatibility | Modules Catalog | Pre-Install Settings | Help & Troubleshooting |
+| Home & Version Check | Install & Inline Configs | Unit & Backup Vault | Info & Changelog |
 | :---: | :---: | :---: | :---: |
-| ![Home overview](docs/screenshots/home_overview.jpg) | ![Modules catalog](docs/screenshots/modules_catalog.jpg) | ![Pre-install config](docs/screenshots/unit_preinstall_config.jpg) | ![Help and guide](docs/screenshots/help_guide.jpg) |
+| ![Home overview](docs/screenshots/home_overview.jpg) | ![Install and inline module configs](docs/screenshots/modules_catalog.jpg) | ![Unit status and factory backup vault](docs/screenshots/unit_preinstall_config.jpg) | ![Info and changelog](docs/screenshots/help_guide.jpg) |
 
-*Illustrative UI previews — exact appearance may vary slightly by screen size, theme, and selected language (EN / TR / FR / RU).*
+*Refreshed previews of the 5-tab Material 3 UI (`Home`, `Unit`, `Install`, `Uninstall`, `Info` + top-bar `Settings`). Exact appearance may vary slightly by screen size, theme (Dark/Light/System), and selected language (EN / TR / FR / RU).*
 
 ---
 
@@ -47,6 +49,7 @@ An experimental Android utility for deploying, configuring, updating, pausing, a
   - `44.06.44.22`
   - `44.07.05.22`
   - `44.02.16.52`
+- **Live-Tested Vehicle (RC `v2.2-rc.1-b35`):** **2024 Citroën C5 Aircross** (NAC Wave 4)
 - **Root / SSH Access:** Requires root SSH access on the head unit (e.g., via [`ludwig-v/open-my-nac`](https://github.com/ludwig-v/open-my-nac) on ESP32-S3).
 - **Android Minimum:** Android 7.0 (`minSdk 24`), tested through Android 17 (`targetSdk 37`).
 <!-- APP_PACKAGE:START -->
@@ -74,22 +77,24 @@ An experimental Android utility for deploying, configuring, updating, pausing, a
 
 ## Features
 
-- **Pinned Verified Baseline (`Nac_Unchained_v2.2`):** Never auto-updates installer scripts or module definitions. Checks GitHub for newer releases/commits and notifies you only.
+- **Modern 5-Tab Material 3 Navigation:** Clean **Home**, **Unit**, **Install**, **Uninstall**, and **Info** bottom navigation (`NavigationRail` on wide screens), with **Settings** in the top bar. Refined **Sapphire/Graphite (Dark)** and **Cobalt/Pearl (Light)** palettes using **Plus Jakarta Sans + Inter** typography and a collapsible activity log.
+- **Strict Pinned Verified Baseline (`Nac_Unchained_v2.2`):** Downloads are strictly restricted to the verified `Nac_Unchained_v2.2` release. Cached older packages (e.g., `v2.1`) show their actual version, trigger a clear warning prompting you to download `v2.2`, and lock deploy, USB export, and config scanning until updated. Newer unverified upstream releases stay **info/warning only**.
+- **Dual Version Status & Compatibility Report:** Home displays and checks both the Manager app version and the pinned `nac_unchained` upstream release, plus a read-only compatibility report card.
 - **Double Integrity Verification:**
   1. **Local:** Verifies archive structure (`_framework`, `install-all.sh`, `uninstall-all.sh`, `README.md`, `LICENSE`, `01`–`10`), file sizes, MD5, and SHA-256.
   2. **Remote (on NAC):** Transfers a single verified `.tar` archive (with automatic per-file SFTP fallback), verifies file sizes and MD5 inside `/var/temp/NAC_UNCHAINED`, and only then applies config overrides and executes `install-all.sh`.
-- **Selected-Module Pre-Install Settings:**
-  - Automatically hides configurations for modules you have not selected (including the **Module 06 Vehicle / Cluster Preset** section when Module 06 is excluded).
+- **Inline Per-Module Pre-Install Settings (`Install` Tab):**
+  - Expands fine-grained config options directly **underneath each selected module** (including **Module 06 Vehicle / Cluster Presets** directly under `06`), with per-module reset controls.
+  - Module-independent (global) config files appear in a separate **Global Pre-Install Settings** card only when present.
   - Displays each option's **default value**, a **hint** (parsed from single- or multi-line `#` / `;` comments and inline comments, with verified fallback descriptions for Module `06`, `08`, and `10` keys), and a **Modified** badge whenever a value differs from default.
   - Supports `v2.2` switches including Module `02` (`CP_TRACK`, `CP_TRACK_COVER`, `WIFI_BUS`, `BT_OFF`), Module `06` (`CARPLAY_TURNS`, `CARPLAY_PICTURE`, `CROP_...`, `SIZE_...`), Module `08` (`MENU`, `VIEW`, `CONTRAST`, `TWO_CAMERAS`), and Module `10` (`NAVI_KEY`, `CAR_KEY`, `COVER_NO_LEAK`, `CARPLAY_TEXT`, `CARPLAY_COVER`, `COVER_FRESH`).
-  - Preserves comments, quoting, and strict Unix **LF** line endings when applying overrides after remote integrity verification.
-  - Scopes deployed overrides and Module 06 auto-reply strictly to the target module selection.
+  - Preserves comments, quoting, and strict Unix **LF** line endings when applying overrides after remote integrity verification, scoped strictly to the target module selection.
+- **Durable Factory Backup Vault (`Unit` Tab):** Saves a read-only copy of `/opt/nac-unchained/backup/` both inside the app and to a user-selected device folder via Android SAF (survives app uninstall/update), with SHA-256 verification.
+- **Dedicated `Uninstall` Tab & Safe Lifecycle Controls:** Always-visible pause/resume (`/opt/nac-unchained/features/<module>/DISABLED`), single uninstall, single & batch `check-clean.sh`, `feature-apply.sh --status`, full removal (`uninstall-all.sh`), and NAC D-Bus reboot (`DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket reboot || systemctl --force reboot`, issues 82/96).
 - **Live Interactive PTY Prompts:** Surfaces a top prompt card during `install-all.sh` / uninstall execution with quick buttons (`Yes (y)`, `No (n)`, numbered car presets up to 8 choices, `all`), free text input, Enter, and Ctrl+C.
-- **Safe Lifecycle Controls:** Temporary pause/resume via `/opt/nac-unchained/features/<module>/DISABLED`, official uninstall via `uninstall-all.sh`, factory backup verification under `/opt/nac-unchained/backup/`, read-only `check-clean.sh` execution across **all 10 modules**, and NAC D-Bus reboot (`DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket reboot || systemctl --force reboot`, issues 82/96).
-- **Modern SSH Compatibility:** Powered by `mwiede/jsch` with lightweight **Bouncy Castle** adapters (`curve25519-sha256`, `ssh-ed25519`, `chacha20-poly1305@openssh.com`) for NAC OpenSSH 8.5, including passwordless root login.
-- **LAN Discovery:** Built-in SSH host scanner tuned for ESP32-S3 SoftAP (`192.168.4.x`) networks so you do not confuse `192.168.4.1` with the NAC IP.
-- **Manual USB / ZIP Fallback:** Export the verified package locally if SSH is unavailable.
-- **4 Languages & Adaptive M3 UI:** Full localization in **English**, **Turkish**, **French**, and **Russian**, with dynamic theming, dark/light/system mode, and accessible Material 3 layouts.
+- **Modern SSH Compatibility & LAN Discovery:** Powered by `mwiede/jsch` with lightweight **Bouncy Castle** adapters (`curve25519-sha256`, `ssh-ed25519`, `chacha20-poly1305@openssh.com`) for NAC OpenSSH 8.5, passwordless root login, and an ESP32-S3 SoftAP (`192.168.4.x`) host scanner.
+- **Manual USB / ZIP Fallback & In-App Changelog:** Export the verified package locally if SSH is unavailable, and browse release history inside **Info → Changelog** (or [`CHANGELOG.md`](CHANGELOG.md)).
+- **4 Languages & Adaptive M3 UI:** Full localization in **English**, **Turkish**, **French**, and **Russian**, defaulting to **System** theme.
 
 ---
 

@@ -6,6 +6,16 @@ Versioning follows [`VERSIONING.md`](VERSIONING.md): `<UPSTREAM_VERSION>-<RELEAS
 
 ---
 
+## [v2.2-rc.1-b35] — 2027-01-01
+
+**Release Candidate (Live-Tested on 2024 Citroën C5 Aircross)** · Aligned with [`Nac_Unchained_v2.2`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.2)
+
+### Changed
+- **Promoted to Release Candidate (`rc`):** Verified on live hardware — **2024 Citroën C5 Aircross (NAC Wave 4)** — and promoted `version.properties` from `v2.2-beta.1-b34` to **`v2.2-rc.1-b35`** (`versionCode 35`).
+- **Refreshed Documentation & Screenshots:** Updated `README.md`, `GUIDE.md`, `HELP.md`, `VERSIONING.md`, `CREDITS.md`, `DISCLAIMER.md`, `Download_APK.md`, and all 4 preview screenshots (`docs/screenshots/`) to match the 5-tab Material 3 UI, inline per-module configs, Factory Backup Vault, pinned `Nac_Unchained_v2.2` lock, and in-app Changelog.
+
+---
+
 ## [v2.2-beta.1-b34] — 2027-01-01
 
 **Strict Baseline Package Enforcement & Inline Module Configs** · Aligned with [`Nac_Unchained_v2.2`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.2)
@@ -94,6 +104,7 @@ Legacy sequential releases published before adopting the unified versioning sche
 
 ---
 
+[v2.2-rc.1-b35]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.2-rc.1-b35
 [v2.2-beta.1-b34]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.2-beta.1-b34
 [v2.2-beta.1-b33]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.2-beta.1-b33
 [v2.1-beta.1-b32]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.1-beta.1-b32
