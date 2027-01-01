@@ -27,10 +27,23 @@ object AppChangelog {
 
     private val englishEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-beta.1-b34",
+            date = "2027-01-01",
+            title = "Pinned Baseline Enforcement & Inline Configs",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "Detected outdated cached packages (e.g., v2.1) and blocked deploy/USB export until Nac_Unchained_v2.2 is downloaded.",
+                "Restricted downloads strictly to the verified Nac_Unchained_v2.2 release; newer upstream releases stay info/warning only.",
+                "Moved fine-grained pre-install configs directly underneath each selected module in Install (with Module 06 presets under 06).",
+                "Separated module-independent (global) config files into their own card when present.",
+                "Updated EN/TR/FR/RU strings and tests, and bumped BUILD_NUMBER to 34.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.2-beta.1-b33",
             date = "2026-12-31",
             title = "Aligned with nac_unchained v2.2",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Updated pinned verified baseline to Nac_Unchained_v2.2 and bumped BUILD_NUMBER to 33.",
                 "Added Module 08 Rear Camera v2.2 support: IVI-style camera layout (left view buttons, full-height feed, larger car/sensor panel) and VP2 dual-camera (front & rear) auto-detection.",
@@ -89,10 +102,23 @@ object AppChangelog {
 
     private val turkishEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-beta.1-b34",
+            date = "2027-01-01",
+            title = "Doğrulanmış Paket Kontrolü ve Modül Altı Ayarlar",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "Cihazda eski yerel paket (ör. v2.1) varsa uyumlu gösterilmesi düzeltildi; Nac_Unchained_v2.2 indirilene kadar kurulum ve USB dışa aktarım kilitleniyor.",
+                "İndirme yalnızca doğrulanmış Nac_Unchained_v2.2 sürümüyle sınırlandı; daha yeni upstream sürümler sadece bilgi/uyarı olarak gösteriliyor.",
+                "Kurulum (Install) sekmesinde ince ayarlar her seçili modülün hemen altına taşındı (Modül 06 ön ayarları 06 altında).",
+                "Modülden bağımsız (genel) config dosyaları varsa ayrı bir kartta gösteriliyor.",
+                "EN/TR/FR/RU metinleri ve testler güncellendi, BUILD_NUMBER 34'e yükseltildi.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.2-beta.1-b33",
             date = "2026-12-31",
             title = "nac_unchained v2.2 Uyumu",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Doğrulanmış temel sürüm Nac_Unchained_v2.2 olarak güncellendi ve BUILD_NUMBER 33'e yükseltildi.",
                 "Modül 08 Arka Kamera v2.2 desteği: IVI tarzı yeni kamera düzeni (sol görünüm düğmeleri, tam boy görüntü, daha büyük araç/sensör paneli) ve VP2 çift kamera (ön & arka) otomatik algılama.",
@@ -151,10 +177,23 @@ object AppChangelog {
 
     private val frenchEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-beta.1-b34",
+            date = "2027-01-01",
+            title = "Contrôle de version locale & réglages intégrés",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "Détection des paquets locaux obsolètes (ex. v2.1) avec blocage du déploiement/USB jusqu'au téléchargement de Nac_Unchained_v2.2.",
+                "Téléchargement strictement limité à Nac_Unchained_v2.2 ; les versions amont plus récentes restent informatives uniquement.",
+                "Réglages fins affichés directement sous chaque module sélectionné dans Installer (préréglages sous le Module 06).",
+                "Carte séparée pour les fichiers de configuration globaux indépendants des modules.",
+                "Chaînes EN/TR/FR/RU et tests mis à jour, BUILD_NUMBER incrémenté à 34.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.2-beta.1-b33",
             date = "2026-12-31",
             title = "Aligné sur nac_unchained v2.2",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Référence vérifiée mise à jour vers Nac_Unchained_v2.2 et BUILD_NUMBER incrémenté à 33.",
                 "Prise en charge du Module 08 caméra v2.2 : interface style IVI (boutons à gauche, plein écran vertical, panneau voiture/capteurs agrandi) et double caméra VP2 (avant & arrière).",
@@ -212,10 +251,23 @@ object AppChangelog {
 
     private val russianEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-beta.1-b34",
+            date = "2027-01-01",
+            title = "Проверка локального пакета и настройки под модулями",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "Обнаружение устаревшего локального пакета (напр. v2.1) и блокировка установки/USB до загрузки Nac_Unchained_v2.2.",
+                "Загрузка ограничена проверенным релизом Nac_Unchained_v2.2; более новые релизы upstream показываются только для информации.",
+                "Тонкие настройки перенесены прямо под каждый выбранный модуль во вкладке «Установка» (пресеты Модуля 06 — под 06).",
+                "Общие (независимые от модулей) конфиги вынесены в отдельную карточку.",
+                "Обновлены строки EN/TR/FR/RU и тесты, BUILD_NUMBER увеличен до 34.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.2-beta.1-b33",
             date = "2026-12-31",
             title = "Совместимость с nac_unchained v2.2",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Закреплённая базовая версия обновлена до Nac_Unchained_v2.2, BUILD_NUMBER увеличен до 33.",
                 "Поддержка Модуля 08 (камера v2.2): новый экран в стиле IVI (кнопки видов слева, полный экран по высоте, увеличенная панель авто/парктроников) и две камеры VP2 (передняя и задняя).",

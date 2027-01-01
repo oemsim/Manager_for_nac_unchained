@@ -6,6 +6,21 @@ Versioning follows [`VERSIONING.md`](VERSIONING.md): `<UPSTREAM_VERSION>-<RELEAS
 
 ---
 
+## [v2.2-beta.1-b34] — 2027-01-01
+
+**Strict Baseline Package Enforcement & Inline Module Configs** · Aligned with [`Nac_Unchained_v2.2`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.2)
+
+### Fixed
+- **Outdated Local Package Detection:** Added `LocalPackageInfo.matchesVerifiedBaseline` / `isReadyForVerifiedDeploy` and `PreflightCode.PACKAGE_OUTDATED` blocker so cached older packages (e.g., `Nac_Unchained_v2.1`) are never displayed as compatible or labeled as `Nac_Unchained_v2.2`.
+- **Real Downloaded Version & Warning Prompt:** Home, Install, Version Status Card, sync, and verify flows now display the actual cached tag, warn clearly when outdated, prompt downloading `Nac_Unchained_v2.2`, and lock deploy / USB export / config scanning until updated.
+
+### Changed
+- **Pinned Download Policy:** Enforced in `PackageDownloader` and `NacRepository` that downloads are strictly restricted to `Nac_Unchained_v2.2`; newer unverified upstream releases remain **info/warning only**.
+- **Inline Per-Module Configs on `Install`:** Replaced the single bottom pre-install config card with expandable `InlineModuleConfigPanel` sections rendered directly underneath each selected module (including Module `06` presets under `06`), with per-module reset and a separate `GlobalPreInstallConfigCard` shown only when module-independent config files exist.
+- **Localization & Tests:** Added EN/TR/FR/RU strings for outdated package warnings, info-only upstream notices, and inline config headers; added `evaluateDeployPreflight_blocksOutdatedLocalPackage` and format-string tests.
+
+---
+
 ## [v2.2-beta.1-b33] — 2026-12-31
 
 **Upstream Alignment Release** · Aligned with [`Nac_Unchained_v2.2`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.2)
@@ -79,6 +94,7 @@ Legacy sequential releases published before adopting the unified versioning sche
 
 ---
 
+[v2.2-beta.1-b34]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.2-beta.1-b34
 [v2.2-beta.1-b33]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.2-beta.1-b33
 [v2.1-beta.1-b32]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.1-beta.1-b32
 [v2.1-beta.0-b31]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.1-beta.0-b31
