@@ -83,6 +83,11 @@ class AppCrashReproTest {
             s.uninstallAllBackupStatusFmt.format(2)
             s.activityLogCountFmt.format(12)
             s.quickInstallSub.format(10, 3)
+            s.pkgOutdatedPromptFmt.format("Nac_Unchained_v2.1", "Nac_Unchained_v2.2")
+            s.btnDownloadVerifiedFmt.format("Nac_Unchained_v2.2")
+            s.upstreamInfoOnlyNoteFmt.format("Nac_Unchained_v2.2")
+            s.localPkgOutdatedShortFmt.format("Nac_Unchained_v2.1", "Nac_Unchained_v2.2")
+            s.preInstallModuleConfigsTitleFmt.format(4)
         }
     }
 

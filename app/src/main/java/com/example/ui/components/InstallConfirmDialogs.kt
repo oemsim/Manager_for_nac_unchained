@@ -493,7 +493,7 @@ fun UninstallAllConfirmDialog(
                         }
                     }
                 }
-                if (!state.deviceInfo.hasRemoteUninstallAll && state.localPackage?.integrityPassed == true) {
+                if (!state.deviceInfo.hasRemoteUninstallAll && state.localPackage?.isReadyForVerifiedDeploy == true) {
                     Text(
                         text = s.uninstallAllUploadNote,
                         style = MaterialTheme.typography.labelSmall,

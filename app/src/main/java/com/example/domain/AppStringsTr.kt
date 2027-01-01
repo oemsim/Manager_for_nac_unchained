@@ -506,4 +506,14 @@ object AppStringsTr : AppStrings {
     override val changelogArchivedBadge = "Arşiv / Alfa"
     override val btnOpenChangelogGithub = "GitHub'da CHANGELOG.md Aç"
     override val btnOpenChangelog = "Değişiklikler (Changelog)"
+
+    override val pkgOutdatedLocked = "Eski Paket Yüklü — Yeni Sürüm Gerekli"
+    override val pkgOutdatedPromptFmt = "Cihazda %1\$s paketi var, ancak bu uygulama %2\$s ile uyumludur. Kurulum öncesi lütfen %2\$s paketini indirin."
+    override val btnDownloadVerifiedFmt = "%1\$s İndir"
+    override val preflightBlockerPkgOutdated = "Yerel paket sürümü doğrulanmış sürümle eşleşmiyor; önce uyumlu paketi indirin."
+    override val upstreamInfoOnlyNoteFmt = "Yeni upstream sürümleri yalnızca bilgi ve uyarı amaçlıdır. İndirme %1\$s sürümüyle sınırlıdır."
+    override val localPkgOutdatedShortFmt = "Eski yerel paket: %1\$s → %2\$s indirin"
+    override val preInstallGlobalConfigsTitle = "Modülden Bağımsız (Genel) Ayarlar"
+    override val preInstallModuleConfigsTitleFmt = "İnce Ayarlar (%1\$d)"
+    override val preInstallModulePresetAndConfigsTitle = "Gösterge Ön Ayarı ve İnce Ayarlar"
 }

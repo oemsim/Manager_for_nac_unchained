@@ -19,6 +19,7 @@ enum class PreflightCode {
     PACKAGE_MISSING,
     PACKAGE_INTEGRITY_FAILED,
     PACKAGE_STRUCTURE_MISSING,
+    PACKAGE_OUTDATED,
     NO_MODULES_SELECTED,
     DOWNGRADE_BLOCKED,
     LOW_TEMP_SPACE,
@@ -149,6 +150,9 @@ object DeployPreflightChecker {
             }
             if (!localPackage.hasFrameworkFolder || !localPackage.hasUninstallAll) {
                 items.add(PreflightItem(PreflightCode.PACKAGE_STRUCTURE_MISSING, PreflightSeverity.BLOCKER))
+            }
+            if (!localPackage.matchesVerifiedBaseline) {
+                items.add(PreflightItem(PreflightCode.PACKAGE_OUTDATED, PreflightSeverity.BLOCKER))
             }
         }
         if (targetModuleIds.isEmpty()) {

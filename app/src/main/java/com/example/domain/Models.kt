@@ -193,7 +193,13 @@ data class LocalPackageInfo(
     val hasUninstallAll: Boolean = false,
     val hasReadme: Boolean = false,
     val hasLicense: Boolean = false,
-)
+) {
+    val matchesVerifiedBaseline: Boolean
+        get() = branch.isNotBlank() && VerifiedBaseline.matchesVerifiedTag(branch)
+
+    val isReadyForVerifiedDeploy: Boolean
+        get() = hasFrameworkFolder && integrityPassed && matchesVerifiedBaseline
+}
 
 data class SshConfig(
     val host: String = "192.168.4.2",

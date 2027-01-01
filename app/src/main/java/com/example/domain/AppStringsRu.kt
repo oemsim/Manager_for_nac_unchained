@@ -522,4 +522,14 @@ object AppStringsRu : AppStrings {
     override val changelogArchivedBadge = "Архив / Альфа"
     override val btnOpenChangelogGithub = "Открыть CHANGELOG.md на GitHub"
     override val btnOpenChangelog = "История изменений"
+
+    override val pkgOutdatedLocked = "Устаревший пакет — требуется загрузка"
+    override val pkgOutdatedPromptFmt = "На устройстве сохранён пакет %1\$s, но приложение совместимо с %2\$s. Пожалуйста, скачайте %2\$s перед установкой."
+    override val btnDownloadVerifiedFmt = "Скачать %1\$s"
+    override val preflightBlockerPkgOutdated = "Локальный пакет не соответствует проверенной версии; сначала скачайте совместимый релиз."
+    override val upstreamInfoOnlyNoteFmt = "Новые релизы upstream показываются только для информации. Загрузка ограничена %1\$s."
+    override val localPkgOutdatedShortFmt = "Устаревший локальный пакет: %1\$s → скачайте %2\$s"
+    override val preInstallGlobalConfigsTitle = "Общие настройки (вне модулей)"
+    override val preInstallModuleConfigsTitleFmt = "Тонкие настройки (%1\$d)"
+    override val preInstallModulePresetAndConfigsTitle = "Пресет приборки и тонкие настройки"
 }

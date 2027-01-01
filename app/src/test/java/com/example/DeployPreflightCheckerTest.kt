@@ -148,4 +148,24 @@ class DeployPreflightCheckerTest {
             )
         )
     }
+
+    @Test
+    fun evaluateDeployPreflight_blocksOutdatedLocalPackage() {
+        val outdatedPackage = validPackage.copy(branch = "Nac_Unchained_v2.1")
+        assertFalse(outdatedPackage.matchesVerifiedBaseline)
+        assertFalse(outdatedPackage.isReadyForVerifiedDeploy)
+
+        val result = DeployPreflightChecker.evaluateDeployPreflight(
+            sshConnected = true,
+            localPackage = outdatedPackage,
+            deviceInfo = healthyDevice,
+            targetModuleIds = setOf("01_AA_AutoStart"),
+            missingInstalledIds = emptyList(),
+            knownModuleIds = setOf("01_AA_AutoStart"),
+            preInstallConfig = PreInstallConfig(),
+            editableConfigFiles = emptyList(),
+        )
+        assertFalse(result.canProceed)
+        assertTrue(PreflightCode.PACKAGE_OUTDATED in result.blockers.map { it.code })
+    }
 }

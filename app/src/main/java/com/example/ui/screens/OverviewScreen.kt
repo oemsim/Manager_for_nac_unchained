@@ -97,7 +97,8 @@ fun OverviewScreen(
     val pkg = state.localPackage
     val repoUrl = snap?.htmlUrl ?: VerifiedBaseline.REPO_URL
     val hasUpstreamNotice = snap?.advisory == UpdateAdvisory.UPSTREAM_HAS_CHANGES
-    val isVerified = pkg != null && pkg.hasFrameworkFolder && pkg.integrityPassed
+    val isOutdated = pkg != null && !pkg.matchesVerifiedBaseline
+    val isVerified = pkg != null && pkg.isReadyForVerifiedDeploy
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -213,6 +214,7 @@ fun OverviewScreen(
                 onCheckAppUpdate = onCheckAppUpdate,
                 onOpenAppUpdate = onOpenAppUpdate,
                 onCheckUpstream = onSyncRepo,
+                localPackage = pkg,
             )
         }
 
@@ -263,78 +265,101 @@ fun OverviewScreen(
         // 3. Unified Package & Update Card
         item {
             CockpitCard(
-                borderColor = when {
-                    pkg != null && !isVerified -> MaterialTheme.colorScheme.error.copy(alpha = 0.55f)
-                    isVerified -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)
-                    else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                },
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    borderColor = when {
+                        isOutdated -> MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
+                        pkg != null && !isVerified -> MaterialTheme.colorScheme.error.copy(alpha = 0.55f)
+                        isVerified -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)
+                        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                    },
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.weight(1f),
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Verified,
-                                contentDescription = null,
-                                tint = when {
-                                    isVerified -> MaterialTheme.colorScheme.tertiary
-                                    pkg != null -> MaterialTheme.colorScheme.error
-                                    else -> MaterialTheme.colorScheme.primary
-                                },
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Text(
-                                text = when {
-                                    pkg == null -> s.compatCardTitle
-                                    isVerified -> s.pkgVerified
-                                    else -> s.pkgFailedLocked
-                                },
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (pkg != null && !isVerified) {
-                                    MaterialTheme.colorScheme.error
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Verified,
+                                    contentDescription = null,
+                                    tint = when {
+                                        isVerified -> MaterialTheme.colorScheme.tertiary
+                                        isOutdated || pkg != null -> MaterialTheme.colorScheme.error
+                                        else -> MaterialTheme.colorScheme.primary
+                                    },
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Text(
+                                    text = when {
+                                        pkg == null -> s.compatCardTitle
+                                        isOutdated -> s.pkgOutdatedLocked
+                                        isVerified -> s.pkgVerified
+                                        else -> s.pkgFailedLocked
+                                    },
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (pkg != null && !isVerified) {
+                                        MaterialTheme.colorScheme.error
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+
+                        Text(
+                            text = buildString {
+                                if (pkg != null) {
+                                    append(pkg.branch.ifBlank { "?" })
+                                    append(" • ${pkg.fileCount} • ${formatFileSize(pkg.sizeBytes)}")
                                 } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
+                                    append(VerifiedBaseline.VERIFIED_RELEASE_TAG)
+                                    append(" • ${s.pkgNotDownloaded}")
+                                }
+                                if (snap != null) {
+                                    append("\n${s.lastCheckedLabel}: ${formatTimestamp(snap.lastCheckedMillis, s.langCode, s.labelNotYet)}")
+                                }
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+
+                        if (isOutdated && pkg != null) {
+                            Text(
+                                text = s.pkgOutdatedPromptFmt.format(
+                                    pkg.branch.ifBlank { "?" },
+                                    VerifiedBaseline.VERIFIED_RELEASE_TAG,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.error,
                             )
                         }
-                    }
 
-                    Text(
-                        text = buildString {
-                            append(VerifiedBaseline.VERIFIED_RELEASE_TAG)
-                            if (pkg != null) {
-                                append(" • ${pkg.fileCount} • ${formatFileSize(pkg.sizeBytes)}")
-                            } else {
-                                append(" • ${s.pkgNotDownloaded}")
-                            }
-                            if (snap != null) {
-                                append("\n${s.lastCheckedLabel}: ${formatTimestamp(snap.lastCheckedMillis, s.langCode, s.labelNotYet)}")
-                            }
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                        if (hasUpstreamNotice) {
+                            Text(
+                                text = s.upstreamInfoOnlyNoteFmt.format(VerifiedBaseline.VERIFIED_RELEASE_TAG),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                        }
 
-                    if (pkg != null && pkg.integrityIssues.isNotEmpty()) {
-                        Text(
-                            text = pkg.integrityIssues.joinToString("\n• ", prefix = "• "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
+                        if (pkg != null && pkg.integrityIssues.isNotEmpty()) {
+                            Text(
+                                text = pkg.integrityIssues.joinToString("\n• ", prefix = "• "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
 
                     if (state.downloadProgress.isActive) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -366,7 +391,15 @@ fun OverviewScreen(
                         ) {
                             Icon(Icons.Rounded.Download, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(s.btnDownloadBase, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                text = if (isOutdated) {
+                                    s.btnDownloadVerifiedFmt.format(VerifiedBaseline.VERIFIED_RELEASE_TAG)
+                                } else {
+                                    s.btnDownloadBase
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                         FilledTonalButton(
                             onClick = onSyncRepo,

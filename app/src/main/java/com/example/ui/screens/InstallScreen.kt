@@ -3,6 +3,7 @@ package com.example.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,16 +70,18 @@ import com.example.domain.ModuleCategory
 import com.example.domain.ModuleInstallStatus
 import com.example.domain.NacModule
 import com.example.domain.SshConnectionState
+import com.example.domain.UpdateAdvisory
 import com.example.domain.VerifiedBaseline
 import com.example.ui.NacUiState
 import com.example.ui.components.CockpitCard
 import com.example.ui.components.CollapsibleConsoleCard
+import com.example.ui.components.GlobalPreInstallConfigCard
+import com.example.ui.components.InlineModuleConfigPanel
 import com.example.ui.components.InstallFinalConfirmDialog
 import com.example.ui.components.InstallStep1ConfirmDialog
 import com.example.ui.components.InteractiveTerminalInputBar
 import com.example.ui.components.ModuleConfigBottomSheet
 import com.example.ui.components.NacNoticesCard
-import com.example.ui.components.PreInstallConfigCard
 import com.example.ui.components.StatusPill
 import com.example.ui.components.Wave4WarningBanner
 import com.example.ui.components.formatFileSize
@@ -105,6 +108,7 @@ fun InstallScreen(
     onToggleAutoAnswerCluster: (Boolean) -> Unit,
     onUpdateConfigOverride: (relativePath: String, key: String, value: String, defaultValue: String) -> Unit,
     onResetConfigOverrides: () -> Unit,
+    onResetConfigOverridesForFiles: (Set<String>) -> Unit = {},
     onConsumeDeployConfirmRequest: () -> Unit,
     onClearLogs: () -> Unit,
     onClearNotices: () -> Unit,
@@ -117,10 +121,18 @@ fun InstallScreen(
     val s = LocalAppStrings.current
     val context = LocalContext.current
     val pkg = state.localPackage
-    val isVerified = pkg != null && pkg.hasFrameworkFolder && pkg.integrityPassed
+    val isOutdated = pkg != null && !pkg.matchesVerifiedBaseline
+    val isVerified = pkg != null && pkg.isReadyForVerifiedDeploy
+    val hasUpstreamNotice = state.snapshot?.advisory == UpdateAdvisory.UPSTREAM_HAS_CHANGES
     val isConnected = state.sshState == SshConnectionState.CONNECTED
     val filtered = state.filteredModules
     val inspected = state.inspectedModule
+    val configsByPrefix = remember(state.editableConfigFiles) {
+        state.editableConfigFiles.groupBy { it.modulePrefix }
+    }
+    val globalConfigFiles = remember(configsByPrefix) {
+        configsByPrefix[""].orEmpty()
+    }
 
     var showDeployConfirm by remember { mutableStateOf(false) }
     var showFinalDeployConfirm by remember { mutableStateOf(false) }
@@ -202,18 +214,19 @@ fun InstallScreen(
                             }
                             StatusPill(
                                 text = when {
-                                    isVerified -> VerifiedBaseline.VERIFIED_RELEASE_TAG
+                                    isVerified -> pkg.branch.ifBlank { VerifiedBaseline.VERIFIED_RELEASE_TAG }
+                                    isOutdated -> pkg.branch.ifBlank { s.statusError }
                                     pkg != null -> s.statusError
                                     else -> s.labelMissing
                                 },
                                 containerColor = when {
                                     isVerified -> MaterialTheme.colorScheme.tertiaryContainer
-                                    pkg != null -> MaterialTheme.colorScheme.errorContainer
+                                    isOutdated || pkg != null -> MaterialTheme.colorScheme.errorContainer
                                     else -> MaterialTheme.colorScheme.surfaceContainer
                                 },
                                 contentColor = when {
                                     isVerified -> MaterialTheme.colorScheme.onTertiaryContainer
-                                    pkg != null -> MaterialTheme.colorScheme.onErrorContainer
+                                    isOutdated || pkg != null -> MaterialTheme.colorScheme.onErrorContainer
                                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                                 },
                             )
@@ -222,6 +235,10 @@ fun InstallScreen(
                         Text(
                             text = when {
                                 pkg == null -> "${s.pkgNotDownloaded} (${VerifiedBaseline.VERIFIED_RELEASE_TAG})"
+                                isOutdated -> s.pkgOutdatedPromptFmt.format(
+                                    pkg.branch.ifBlank { "?" },
+                                    VerifiedBaseline.VERIFIED_RELEASE_TAG,
+                                )
                                 !isVerified -> s.pkgFailedLocked
                                 else -> "${pkg.fileCount} files • ${formatFileSize(pkg.sizeBytes)} • MD5 ${pkg.archiveMd5.take(8)}…"
                             },
@@ -232,6 +249,14 @@ fun InstallScreen(
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         )
+
+                        if (hasUpstreamNotice) {
+                            Text(
+                                text = s.upstreamInfoOnlyNoteFmt.format(VerifiedBaseline.VERIFIED_RELEASE_TAG),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                        }
 
                         if (state.downloadProgress.isActive) {
                             LinearProgressIndicator(
@@ -261,7 +286,15 @@ fun InstallScreen(
                             ) {
                                 Icon(Icons.Rounded.Download, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(s.btnDownloadBase, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    text = if (isOutdated) {
+                                        s.btnDownloadVerifiedFmt.format(VerifiedBaseline.VERIFIED_RELEASE_TAG)
+                                    } else {
+                                        s.btnDownloadBase
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
                             FilledTonalButton(
                                 onClick = onVerifyPackage,
@@ -441,10 +474,29 @@ fun InstallScreen(
                 }
             }
 
-            // 4. Module Catalog (01-10)
+            // 4. Module Catalog (01-10) with inline per-module fine-grained config directly underneath
             items(filtered, key = { it.id }) { mod ->
+                val modFiles = configsByPrefix[mod.numberPrefix].orEmpty()
                 InstallModuleCard(
                     module = mod,
+                    inlineConfigContent = {
+                        AnimatedVisibility(
+                            visible = mod.selectedForAction && (modFiles.isNotEmpty() || mod.numberPrefix == "06"),
+                        ) {
+                            InlineModuleConfigPanel(
+                                modulePrefix = mod.numberPrefix,
+                                moduleFiles = modFiles,
+                                config = state.preInstallConfig,
+                                isModule06Installed = isModule06Installed,
+                                onSelectClusterType = onSelectClusterType,
+                                onToggleAutoAnswerCluster = onToggleAutoAnswerCluster,
+                                onUpdateConfigOverride = onUpdateConfigOverride,
+                                onResetModuleOverrides = {
+                                    onResetConfigOverridesForFiles(modFiles.map { it.relativePath }.toSet())
+                                },
+                            )
+                        }
+                    },
                     onToggleSelect = { onToggleSelect(mod.id) },
                     onClick = { onInspectModule(mod.id) },
                 )
@@ -468,18 +520,18 @@ fun InstallScreen(
                 }
             }
 
-            // 5. Scoped Pre-Install Config Card
-            item {
-                PreInstallConfigCard(
-                    config = state.preInstallConfig,
-                    editableConfigFiles = state.editableConfigFiles,
-                    selectedModulePrefixes = targetPrefixes,
-                    isModule06Installed = isModule06Installed,
-                    onSelectClusterType = onSelectClusterType,
-                    onToggleAutoAnswerCluster = onToggleAutoAnswerCluster,
-                    onUpdateConfigOverride = onUpdateConfigOverride,
-                    onResetConfigOverrides = onResetConfigOverrides,
-                )
+            // 5. Module-independent (global/root) config card — shown separately only when present
+            if (globalConfigFiles.isNotEmpty()) {
+                item {
+                    GlobalPreInstallConfigCard(
+                        globalFiles = globalConfigFiles,
+                        config = state.preInstallConfig,
+                        onUpdateConfigOverride = onUpdateConfigOverride,
+                        onResetGlobalOverrides = {
+                            onResetConfigOverridesForFiles(globalConfigFiles.map { it.relativePath }.toSet())
+                        },
+                    )
+                }
             }
 
             // Remote verification summary if present
@@ -701,6 +753,7 @@ private fun InstallModuleCard(
     module: NacModule,
     onToggleSelect: () -> Unit,
     onClick: () -> Unit,
+    inlineConfigContent: (@Composable () -> Unit)? = null,
 ) {
     val s = LocalAppStrings.current
     val borderColor = when {
@@ -720,94 +773,97 @@ private fun InstallModuleCard(
             .fillMaxWidth()
             .testTag("module_card_${module.numberPrefix}"),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 4.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            IconButton(
-                onClick = onToggleSelect,
-                modifier = Modifier.testTag("module_select_${module.numberPrefix}"),
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 4.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.Top,
             ) {
-                Icon(
-                    imageVector = if (module.selectedForAction) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
-                    contentDescription = module.displayName,
-                    tint = if (module.selectedForAction) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                IconButton(
+                    onClick = onToggleSelect,
+                    modifier = Modifier.testTag("module_select_${module.numberPrefix}"),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                    Icon(
+                        imageVector = if (module.selectedForAction) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
+                        contentDescription = module.displayName,
+                        tint = if (module.selectedForAction) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer)
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = module.numberPrefix,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
                         Text(
-                            text = module.numberPrefix,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            text = module.displayName,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Text(
-                        text = module.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 1,
+                        text = s.moduleDescription(module.id, module.description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                }
-                Text(
-                    text = s.moduleDescription(module.id, module.description),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                val hasStatusPill = module.installStatus != ModuleInstallStatus.UNKNOWN ||
-                    module.isDeprecated ||
-                    module.isNewInRepo
-                if (hasStatusPill) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        when (module.installStatus) {
-                            ModuleInstallStatus.INSTALLED -> StatusPill(
-                                text = s.pillInstalled,
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                                leadingDot = true,
-                            )
-                            ModuleInstallStatus.DISABLED -> StatusPill(
-                                text = s.pillDisabled,
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                leadingDot = true,
-                            )
-                            ModuleInstallStatus.NOT_INSTALLED -> StatusPill(
-                                text = s.pillNotInstalled,
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            ModuleInstallStatus.UNKNOWN -> Unit
-                        }
-                        if (module.isDeprecated) {
-                            StatusPill(s.pillDeprecated, MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
-                        }
-                        if (module.isNewInRepo) {
-                            StatusPill(s.pillNew, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+                    val hasStatusPill = module.installStatus != ModuleInstallStatus.UNKNOWN ||
+                        module.isDeprecated ||
+                        module.isNewInRepo
+                    if (hasStatusPill) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            when (module.installStatus) {
+                                ModuleInstallStatus.INSTALLED -> StatusPill(
+                                    text = s.pillInstalled,
+                                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    leadingDot = true,
+                                )
+                                ModuleInstallStatus.DISABLED -> StatusPill(
+                                    text = s.pillDisabled,
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    leadingDot = true,
+                                )
+                                ModuleInstallStatus.NOT_INSTALLED -> StatusPill(
+                                    text = s.pillNotInstalled,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                ModuleInstallStatus.UNKNOWN -> Unit
+                            }
+                            if (module.isDeprecated) {
+                                StatusPill(s.pillDeprecated, MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
+                            }
+                            if (module.isNewInRepo) {
+                                StatusPill(s.pillNew, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+                            }
                         }
                     }
                 }
             }
+            inlineConfigContent?.invoke()
         }
     }
 }

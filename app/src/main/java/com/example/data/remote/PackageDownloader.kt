@@ -50,14 +50,22 @@ class PackageDownloader(
             val safeRepo = repo.trim().replace(Regex("[^A-Za-z0-9._-]"), "")
             val safeBranch = branch.trim().replace(Regex("[^A-Za-z0-9._/-]"), "")
             require(safeOwner.isNotBlank() && safeRepo.isNotBlank()) { "Geçersiz GitHub depo bilgisi" }
+            require(VerifiedBaseline.matchesVerifiedTag(safeBranch)) {
+                "Yalnızca uyumlu doğrulanmış sürüm indirilebilir: ${VerifiedBaseline.VERIFIED_RELEASE_TAG} (istenen: $safeBranch)"
+            }
 
             val candidateRefs = buildList {
-                if (safeBranch.isNotBlank()) add(safeBranch)
+                add(safeBranch)
                 if (!fallbackTag.isNullOrBlank()) {
                     val cleanFb = fallbackTag.trim().replace(Regex("[^A-Za-z0-9._/-]"), "")
-                    if (cleanFb.isNotBlank() && cleanFb != safeBranch) add(cleanFb)
+                    if (cleanFb.isNotBlank() &&
+                        cleanFb != safeBranch &&
+                        VerifiedBaseline.matchesVerifiedTag(cleanFb)
+                    ) {
+                        add(cleanFb)
+                    }
                 }
-                if ("v2.2" !in this && safeBranch.equals(VerifiedBaseline.VERIFIED_RELEASE_TAG, ignoreCase = true)) {
+                if ("v2.2" !in this) {
                     add("v2.2")
                 }
             }

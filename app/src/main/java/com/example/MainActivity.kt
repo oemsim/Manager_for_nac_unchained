@@ -440,6 +440,7 @@ private fun NacRootApp(
                                 onToggleAutoAnswerCluster = viewModel::updateAutoAnswerClusterPrompt,
                                 onUpdateConfigOverride = viewModel::updateConfigOverride,
                                 onResetConfigOverrides = viewModel::resetConfigOverrides,
+                                onResetConfigOverridesForFiles = viewModel::resetConfigOverridesForFiles,
                                 onConsumeDeployConfirmRequest = viewModel::consumeDeployConfirmationRequest,
                                 onClearLogs = viewModel::clearTerminalLogs,
                                 onClearNotices = viewModel::clearNacNotices,

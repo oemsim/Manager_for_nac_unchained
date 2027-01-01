@@ -504,6 +504,17 @@ interface AppStrings {
     val btnOpenChangelogGithub: String
     val btnOpenChangelog: String
 
+    // Pinned baseline package enforcement & inline per-module config
+    val pkgOutdatedLocked: String
+    val pkgOutdatedPromptFmt: String
+    val btnDownloadVerifiedFmt: String
+    val preflightBlockerPkgOutdated: String
+    val upstreamInfoOnlyNoteFmt: String
+    val localPkgOutdatedShortFmt: String
+    val preInstallGlobalConfigsTitle: String
+    val preInstallModuleConfigsTitleFmt: String
+    val preInstallModulePresetAndConfigsTitle: String
+
     fun categoryLabel(cat: ModuleCategory): String = when (cat) {
         ModuleCategory.PROJECTION -> catProjection
         ModuleCategory.CLUSTER -> catCluster
@@ -530,6 +541,7 @@ interface AppStrings {
         PreflightCode.PACKAGE_MISSING -> preflightBlockerPkgMissing
         PreflightCode.PACKAGE_INTEGRITY_FAILED -> preflightBlockerPkgIntegrity
         PreflightCode.PACKAGE_STRUCTURE_MISSING -> preflightBlockerPkgStructure
+        PreflightCode.PACKAGE_OUTDATED -> preflightBlockerPkgOutdated
         PreflightCode.NO_MODULES_SELECTED -> preflightBlockerNoModules
         PreflightCode.DOWNGRADE_BLOCKED -> preflightBlockerDowngrade
         PreflightCode.LOW_TEMP_SPACE -> preflightBlockerLowSpace

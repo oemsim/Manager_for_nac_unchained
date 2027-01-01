@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.domain.LocalAppStrings
+import com.example.domain.LocalPackageInfo
 import com.example.domain.RepoSnapshot
 import com.example.domain.UpdateAdvisory
 import com.example.domain.VerifiedBaseline
@@ -50,10 +51,12 @@ fun VersionStatusCard(
     onCheckAppUpdate: () -> Unit,
     onOpenAppUpdate: () -> Unit,
     onCheckUpstream: () -> Unit,
+    localPackage: LocalPackageInfo? = null,
     modifier: Modifier = Modifier,
 ) {
     val s = LocalAppStrings.current
     val hasUpstreamChanges = snapshot?.advisory == UpdateAdvisory.UPSTREAM_HAS_CHANGES
+    val isLocalOutdated = localPackage != null && !localPackage.matchesVerifiedBaseline
 
     CockpitCard(modifier = modifier) {
         Column(
@@ -118,18 +121,26 @@ fun VersionStatusCard(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
 
             // Row 2: Upstream nac_unchained baseline & check status
-            val upstreamAccent = if (hasUpstreamChanges) {
-                MaterialTheme.colorScheme.secondary
-            } else {
-                MaterialTheme.colorScheme.tertiary
+            val upstreamAccent = when {
+                isLocalOutdated -> MaterialTheme.colorScheme.error
+                hasUpstreamChanges -> MaterialTheme.colorScheme.secondary
+                localPackage?.isReadyForVerifiedDeploy == true -> MaterialTheme.colorScheme.tertiary
+                else -> MaterialTheme.colorScheme.primary
             }
             val upstreamStatusText = when {
                 isSyncingRepo -> s.btnChecking
-                snapshot == null || snapshot.lastCheckedMillis <= 0L -> s.appStatusIdle
-                hasUpstreamChanges -> s.appStatusUpdateAvailableFmt.format(
-                    snapshot.latestRelease?.tagName ?: snapshot.latestCommitSha.take(7)
+                hasUpstreamChanges -> {
+                    val tag = snapshot?.latestRelease?.tagName ?: snapshot?.latestCommitSha?.take(7).orEmpty()
+                    s.appStatusUpdateAvailableFmt.format(tag) + " • " +
+                        s.upstreamInfoOnlyNoteFmt.format(VerifiedBaseline.VERIFIED_RELEASE_TAG)
+                }
+                isLocalOutdated -> s.localPkgOutdatedShortFmt.format(
+                    localPackage?.branch.orEmpty().ifBlank { "?" },
+                    VerifiedBaseline.VERIFIED_RELEASE_TAG,
                 )
-                else -> s.msgRepoCompatibleFmt.format(VerifiedBaseline.VERIFIED_RELEASE_TAG)
+                snapshot == null || snapshot.lastCheckedMillis <= 0L -> s.appStatusIdle
+                localPackage?.isReadyForVerifiedDeploy == true -> s.msgRepoCompatibleFmt.format(VerifiedBaseline.VERIFIED_RELEASE_TAG)
+                else -> "${VerifiedBaseline.VERIFIED_RELEASE_TAG} • ${s.pkgNotDownloaded}"
             }
             val upstreamMeta = buildString {
                 append(VerifiedBaseline.VERIFIED_RELEASE_TAG)

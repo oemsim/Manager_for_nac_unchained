@@ -282,7 +282,7 @@ class NacViewModel(
         }
         viewModelScope.launch {
             repository.localPackageFlow.collect { pkg ->
-                if (pkg != null && pkg.integrityPassed && pkg.filePath.isNotBlank()) {
+                if (pkg != null && pkg.isReadyForVerifiedDeploy && pkg.filePath.isNotBlank()) {
                     val configs = repository.scanPackageConfigFiles(pkg.filePath)
                     ephemeral.update { it.copy(editableConfigFiles = configs) }
                 } else {
@@ -353,22 +353,41 @@ class NacViewModel(
         }
     }
 
+    fun resetConfigOverridesForFiles(relativePaths: Set<String>) {
+        if (relativePaths.isEmpty()) return
+        viewModelScope.launch {
+            val current = repository.preInstallConfigFlow.first()
+            val filtered = current.configOverrides.filterKeys { it !in relativePaths }
+            repository.savePreInstallConfig(current.copy(configOverrides = filtered))
+        }
+    }
+
     fun syncRepository(silentOnError: Boolean = false) {
         if (ephemeral.value.isSyncingRepo) return
         viewModelScope.launch {
             ephemeral.update { it.copy(isSyncingRepo = true, bannerMessage = null) }
             repository.syncRepository()
                 .onSuccess { snap ->
-                    val newMsg = if (snap.advisory == UpdateAdvisory.UPSTREAM_HAS_CHANGES) {
-                        s().msgUpstreamChangesFmt.format(snap.latestRelease?.tagName ?: snap.latestCommitSha.take(7))
-                    } else {
-                        s().msgRepoCompatibleFmt.format(VerifiedBaseline.VERIFIED_RELEASE_TAG)
+                    val localPkg = repository.localPackageFlow.first()
+                    val (newMsg, isWarningErr) = when {
+                        snap.advisory == UpdateAdvisory.UPSTREAM_HAS_CHANGES -> {
+                            val remoteTag = snap.latestRelease?.tagName ?: snap.latestCommitSha.take(7)
+                            (s().msgUpstreamChangesFmt.format(remoteTag) + " " +
+                                s().upstreamInfoOnlyNoteFmt.format(VerifiedBaseline.VERIFIED_RELEASE_TAG)) to false
+                        }
+                        localPkg != null && !localPkg.matchesVerifiedBaseline ->
+                            s().pkgOutdatedPromptFmt.format(
+                                localPkg.branch.ifBlank { "?" },
+                                VerifiedBaseline.VERIFIED_RELEASE_TAG,
+                            ) to true
+                        else ->
+                            s().msgRepoCompatibleFmt.format(VerifiedBaseline.VERIFIED_RELEASE_TAG) to false
                     }
                     ephemeral.update {
                         it.copy(
                             isSyncingRepo = false,
                             bannerMessage = newMsg,
-                            bannerIsError = false,
+                            bannerIsError = isWarningErr,
                         )
                     }
                 }
@@ -639,16 +658,22 @@ class NacViewModel(
             }
             repository.verifyLocalPackageIntegrity()
                 .onSuccess { report ->
+                    val latestPkg = repository.localPackageFlow.first()
+                    val isOutdated = latestPkg != null && !latestPkg.matchesVerifiedBaseline
+                    val banner = when {
+                        !report.passed -> s().msgVerifyFailedFmt.format(report.issues.firstOrNull() ?: "—")
+                        isOutdated -> s().pkgOutdatedPromptFmt.format(
+                            latestPkg?.branch.orEmpty().ifBlank { "?" },
+                            VerifiedBaseline.VERIFIED_RELEASE_TAG,
+                        )
+                        else -> s().msgVerifyPassedFmt.format(report.totalFiles)
+                    }
                     ephemeral.update {
                         it.copy(
                             downloadProgress = TransferProgress(),
                             localIntegrityReport = report,
-                            bannerMessage = if (report.passed) {
-                                s().msgVerifyPassedFmt.format(report.totalFiles)
-                            } else {
-                                s().msgVerifyFailedFmt.format(report.issues.firstOrNull() ?: "—")
-                            },
-                            bannerIsError = !report.passed,
+                            bannerMessage = banner,
+                            bannerIsError = !report.passed || isOutdated,
                         )
                     }
                 }
@@ -1118,7 +1143,7 @@ class NacViewModel(
             if (DeployPreflightChecker.shouldWarnUninstallVersionMismatch(state.deviceInfo)) {
                 appendLog("⚠ ${s().uninstallAllVersionMismatchWarning}")
             }
-            if (!state.deviceInfo.hasRemoteUninstallAll && state.localPackage?.integrityPassed == true) {
+            if (!state.deviceInfo.hasRemoteUninstallAll && state.localPackage?.isReadyForVerifiedDeploy == true) {
                 ephemeral.update {
                     it.copy(deployProgress = TransferProgress(true, 0.1f, s().msgExtractingLocal))
                 }

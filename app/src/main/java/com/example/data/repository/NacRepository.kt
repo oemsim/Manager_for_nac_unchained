@@ -188,10 +188,14 @@ class NacRepository(
             )
             prefs.saveSnapshot(snapshot)
 
-            val statusNote = if (snapshot.advisory == com.example.domain.UpdateAdvisory.UPSTREAM_HAS_CHANGES) {
-                "Yeni değişiklik var — Manager güncellemesi önerilir"
-            } else {
-                "✓ UYGUN • ${VerifiedBaseline.VERIFIED_RELEASE_TAG} (01–10)"
+            val localPkg = prefs.localPackage.first()
+            val statusNote = when {
+                snapshot.advisory == com.example.domain.UpdateAdvisory.UPSTREAM_HAS_CHANGES ->
+                    "Yeni değişiklik var (salt bilgi) — uyumlu sürüm: ${VerifiedBaseline.VERIFIED_RELEASE_TAG}"
+                localPkg != null && !localPkg.matchesVerifiedBaseline ->
+                    "Eski yerel paket (${localPkg.branch}) — ${VerifiedBaseline.VERIFIED_RELEASE_TAG} indirilmeli"
+                else ->
+                    "✓ UYGUN • ${VerifiedBaseline.VERIFIED_RELEASE_TAG} (01–10)"
             }
             recordAction(
                 type = "SYNC",
@@ -390,7 +394,14 @@ class NacRepository(
 
     suspend fun extractLocalPackage(): Result<Pair<File, PackageIntegrityReport>> {
         val pkg = prefs.localPackage.first()
-            ?: return Result.failure(IllegalStateException("Önce 'Tabanı İndir' ile paketi indirin."))
+            ?: return Result.failure(IllegalStateException("Önce '${VerifiedBaseline.VERIFIED_RELEASE_TAG}' paketini indirin."))
+        if (!pkg.matchesVerifiedBaseline) {
+            return Result.failure(
+                IllegalStateException(
+                    "Eski yerel paket algılandı (${pkg.branch.ifBlank { "bilinmiyor" }}). Güvenlik için lütfen ${VerifiedBaseline.VERIFIED_RELEASE_TAG} paketini indirin."
+                )
+            )
+        }
         if (!pkg.integrityPassed) {
             return Result.failure(
                 IllegalStateException("Yerel paket bütünlük doğrulamasından geçmemiş. Güvenlik için işlem engellendi; paketi yeniden indirin veya doğrulayın.")

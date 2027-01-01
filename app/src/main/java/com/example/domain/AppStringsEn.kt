@@ -522,4 +522,14 @@ object AppStringsEn : AppStrings {
     override val changelogArchivedBadge = "Archived / Alpha"
     override val btnOpenChangelogGithub = "Open CHANGELOG.md on GitHub"
     override val btnOpenChangelog = "Changelog"
+
+    override val pkgOutdatedLocked = "Outdated Package — Download Required"
+    override val pkgOutdatedPromptFmt = "Cached package is %1\$s, but this app matches %2\$s. Please download %2\$s before deploying."
+    override val btnDownloadVerifiedFmt = "Download %1\$s"
+    override val preflightBlockerPkgOutdated = "Local package version does not match the verified baseline; download the compatible release first."
+    override val upstreamInfoOnlyNoteFmt = "Newer upstream releases are info/warning only. Downloads stay pinned to %1\$s."
+    override val localPkgOutdatedShortFmt = "Outdated local package: %1\$s → download %2\$s"
+    override val preInstallGlobalConfigsTitle = "Global Settings (Module-Independent)"
+    override val preInstallModuleConfigsTitleFmt = "Fine Settings (%1\$d)"
+    override val preInstallModulePresetAndConfigsTitle = "Cluster Preset & Fine Settings"
 }
