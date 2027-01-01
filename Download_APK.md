@@ -9,19 +9,19 @@ How to download, verify, install, and update **Manager for nac_unchained (Omelny
 ## 1. Download the Latest APK
 
 <!-- DOWNLOAD_INFO:START -->
-| Field | Latest Release (`2026-12-31`) |
+| Field | Latest Release (`2027-01-01`) |
 | :--- | :--- |
-| **Release Tag** | [**`v2.1-beta.1-b32`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.1-beta.1-b32) (Beta (Active)) |
-| **Direct APK Download** | [**`nac-unchained-manager-v2.1-beta.1-b32-release.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.1-beta.1-b32/nac-unchained-manager-v2.1-beta.1-b32-release.apk) (20M) |
-| **SHA-256 File** | [**`nac-unchained-manager-v2.1-beta.1-b32-release.apk.sha256`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.1-beta.1-b32/nac-unchained-manager-v2.1-beta.1-b32-release.apk.sha256) |
-| **APK File SHA-256** | `0226796dc22209d65efba32b35525d3cb6316b3816deeb61c84519aa9b535aa7` *(changes every build)* |
+| **Release Tag** | [**`v2.2-beta.1-b33`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.2-beta.1-b33) (Beta (Active)) |
+| **Direct APK Download** | [**`nac-unchained-manager-v2.2-beta.1-b33-release.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.2-beta.1-b33/nac-unchained-manager-v2.2-beta.1-b33-release.apk) (20M) |
+| **SHA-256 File** | [**`nac-unchained-manager-v2.2-beta.1-b33-release.apk.sha256`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.2-beta.1-b33/nac-unchained-manager-v2.2-beta.1-b33-release.apk.sha256) |
+| **APK File SHA-256** | `497a0bf26b2fbe583b85bd96f8898200b8b58540f007afca0f951910693551fd` *(changes every build)* |
 | **Signing Cert SHA-256** | `0B:C1:15:5A:C5:25:8B:94:3B:9C:E2:B1:12:9C:50:F3:5D:EF:83:DB:CA:54:87:AB:42:75:12:A7:AD:7C:A3:A2` *(stays identical across updates)* |
-| **Version / Build** | `v2.1-beta.1-b32` (`versionCode 32`) |
-| **Version Scheme** | upstream `v2.1` · channel `beta` · major `1` · build `32` · [VERSIONING.md](https://github.com/oemsim/Manager_for_nac_unchained/blob/main/VERSIONING.md) |
+| **Version / Build** | `v2.2-beta.1-b33` (`versionCode 33`) |
+| **Version Scheme** | upstream `v2.2` · channel `beta` · major `1` · build `33` · [VERSIONING.md](https://github.com/oemsim/Manager_for_nac_unchained/blob/main/VERSIONING.md) |
 | **Package ID** | `com.aistudio.nacunchained.xkrpvm` |
-| **Aligned `nac_unchained`** | [`Nac_Unchained_v2.1`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.1) |
+| **Aligned `nac_unchained`** | [`Nac_Unchained_v2.2`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.2) |
 | **Build / Tests** | release (signed) · Unit tests: `success` |
-| **Source Commit** | [`d363681`](https://github.com/oemsim/Manager_for_nac_unchained/commit/d363681dfa3c2f1b77dca2e0b66767fc264705d4) |
+| **Source Commit** | [`359d5fb`](https://github.com/oemsim/Manager_for_nac_unchained/commit/359d5fb2f9c0e8a050b12b4b3e0fffd11a203721) |
 | **All Releases** | [Browse all releases](https://github.com/oemsim/Manager_for_nac_unchained/releases) *(legacy `v1–v29` archived as Alpha / Pre-release)* |
 <!-- DOWNLOAD_INFO:END -->
 
@@ -39,18 +39,18 @@ Compare the downloaded APK against the `.sha256` hash listed in the Release note
 <!-- CHECKSUM_CMDS:START -->
 - **Linux / macOS (file checksum):**
   ```bash
-  sha256sum nac-unchained-manager-v2.1-beta.1-b32-release.apk
+  sha256sum nac-unchained-manager-v2.2-beta.1-b33-release.apk
   ```
 - **Windows PowerShell (file checksum):**
   ```powershell
-  Get-FileHash .\nac-unchained-manager-v2.1-beta.1-b32-release.apk -Algorithm SHA256
+  Get-FileHash .\nac-unchained-manager-v2.2-beta.1-b33-release.apk -Algorithm SHA256
   ```
 
-Expected **APK File SHA-256** *(changes every build)*: `0226796dc22209d65efba32b35525d3cb6316b3816deeb61c84519aa9b535aa7`
+Expected **APK File SHA-256** *(changes every build)*: `497a0bf26b2fbe583b85bd96f8898200b8b58540f007afca0f951910693551fd`
 
 - **Verify Signing Certificate (optional, Android SDK `apksigner`):**
   ```bash
-  apksigner verify --print-certs nac-unchained-manager-v2.1-beta.1-b32-release.apk
+  apksigner verify --print-certs nac-unchained-manager-v2.2-beta.1-b33-release.apk
   ```
 Expected **Signing Cert SHA-256** *(must match across updates)*: `0B:C1:15:5A:C5:25:8B:94:3B:9C:E2:B1:12:9C:50:F3:5D:EF:83:DB:CA:54:87:AB:42:75:12:A7:AD:7C:A3:A2`
 <!-- CHECKSUM_CMDS:END -->
