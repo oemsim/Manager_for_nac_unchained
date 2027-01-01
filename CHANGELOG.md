@@ -6,6 +6,21 @@ Versioning follows [`VERSIONING.md`](VERSIONING.md): `<UPSTREAM_VERSION>-<RELEAS
 
 ---
 
+## [v2.2-beta.1-b33] — 2026-12-31
+
+**Upstream Alignment Release** · Aligned with [`Nac_Unchained_v2.2`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.2)
+
+### Added
+- **Module `08` Rear Camera v2.2 Support:** Documents and supports the new **IVI-style camera screen** (view buttons moved to the left for single-touch switching, bottom bar removed for full-height feed, enlarged car/parking-sensor panel) and **VP2 dual-camera (front & rear)** auto-detection.
+- **New Pre-Install Config Hints:** Added localized fallback hints in EN/TR/FR/RU for Module `08` (`MENU`, `VIEW`, `CONTRAST`, `TWO_CAMERAS`) and Module `10` (`CAR_KEY`, `COVER_NO_LEAK`).
+- **v2.2 Unit Tests:** Updated baseline & compatibility reporter tests for `Nac_Unchained_v2.2` and added `PackageConfigScannerTest` coverage for `08_Rear_Camera_Tweaks/payload/config` and `10_Misc_Stuff/payload/config`.
+
+### Changed
+- **Pinned Verified Baseline:** Updated `VerifiedBaseline` and `version.properties` to `Nac_Unchained_v2.2` (`v2.2-beta.1-b33`, `versionCode 33`).
+- **Localization & Docs:** Updated all EN/TR/FR/RU strings, module catalog descriptions, guides, FAQs, diagnostics labels, SSH warnings, downloader `User-Agent`/fallback ref, `README.md`, `VERSIONING.md`, and in-app `AppChangelog`.
+
+---
+
 ## [v2.1-beta.1-b32] — 2026-12-31
 
 **Major Manager Release** · Aligned with [`Nac_Unchained_v2.1`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.1)
@@ -64,6 +79,7 @@ Legacy sequential releases published before adopting the unified versioning sche
 
 ---
 
+[v2.2-beta.1-b33]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.2-beta.1-b33
 [v2.1-beta.1-b32]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.1-beta.1-b32
 [v2.1-beta.0-b31]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.1-beta.0-b31
 [v2.1-beta.0-b30]: https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.1-beta.0-b30

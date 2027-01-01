@@ -1,14 +1,14 @@
 # Manager for nac_unchained (Omelnyk55)
 
 <!-- RELEASE_BADGES:START -->
-[![Aligned Release](https://img.shields.io/badge/nac__unchained-v2.1-blue)](https://github.com/Omelnyk55/nac_unchained/releases)
+[![Aligned Release](https://img.shields.io/badge/nac__unchained-v2.2-blue)](https://github.com/Omelnyk55/nac_unchained/releases)
 [![Latest APK](https://img.shields.io/badge/APK-v2.1--beta.1--b32-orange)](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.1-beta.1-b32)
 <!-- RELEASE_BADGES:END -->
 [![Target Hardware](https://img.shields.io/badge/Hardware-NAC%20Wave%204%20(HW19%20%2F%20HW21)-success)](#compatibility)
 [![Languages](https://img.shields.io/badge/UI-EN%20%7C%20TR%20%7C%20FR%20%7C%20RU-informational)](#features)
 [![Upstream License](https://img.shields.io/badge/Upstream%20License-PolyForm%20Noncommercial%201.0.0-orange)](https://github.com/Omelnyk55/nac_unchained/blob/main/LICENSE)
 
-An experimental Android utility for deploying, configuring, updating, pausing, and uninstalling [**Omelnyk55/nac_unchained**](https://github.com/Omelnyk55/nac_unchained) (`Nac_Unchained_v2.1`) on rooted **PSA / Stellantis NAC Wave 4 (HW19 & HW21)** head units directly from an Android phone over SSH.
+An experimental Android utility for deploying, configuring, updating, pausing, and uninstalling [**Omelnyk55/nac_unchained**](https://github.com/Omelnyk55/nac_unchained) (`Nac_Unchained_v2.2`) on rooted **PSA / Stellantis NAC Wave 4 (HW19 & HW21)** head units directly from an Android phone over SSH.
 
 > **Important:** This app is an independent, experimental runner that executes the official `nac_unchained` scripts **verbatim** (`install-all.sh`, `uninstall-all.sh`, `check-clean.sh`). Read the [Disclaimer](DISCLAIMER.md) before connecting to a vehicle. **Never run on NAC Wave 2.**
 
@@ -42,7 +42,7 @@ An experimental Android utility for deploying, configuring, updating, pausing, a
 
 - **Supported Head Units:** PSA / Stellantis **NAC Wave 4 (HW19 & HW21)** only
 - **Blocked:** **NAC Wave 2** (installation is blocked in-app when detected or warned)
-- **Tested Firmwares (per `nac_unchained` v2.1):**
+- **Tested Firmwares (per `nac_unchained` v2.2):**
   - `44.07.33.32`
   - `44.06.44.22`
   - `44.07.05.22`
@@ -55,33 +55,33 @@ An experimental Android utility for deploying, configuring, updating, pausing, a
 
 ---
 
-## Modules (`Nac_Unchained_v2.1`, 01–10)
+## Modules (`Nac_Unchained_v2.2`, 01–10)
 
 | # | Folder | Summary | `check-clean.sh` |
 | :-: | :--- | :--- | :-: |
 | 01 | `01_AA_AutoStart` | Automatically launches Android Auto when connected via USB, similar to CarPlay | Yes |
-| 02 | `02_Wireless_AA_CarPlay` | Wireless Android Auto and Apple CarPlay via built-in Wi-Fi *(v9: wireless CarPlay track info & album cover via `CP_TRACK`/`CP_TRACK_COVER`, Wi-Fi crash watcher fix — issue 97)* | Yes |
+| 02 | `02_Wireless_AA_CarPlay` | Wireless Android Auto and Apple CarPlay via built-in Wi-Fi *(wireless CarPlay track info & album cover via `CP_TRACK`/`CP_TRACK_COVER`, Wi-Fi crash watcher fix — issue 97)* | Yes |
 | 03 | `03_True_Fullscreen` | Expands AA/CarPlay to true 1920×720 fullscreen *(low-res/offset options & stock fallback)* | Yes |
 | 04 | `04_Cluster_Nav_From_Phone` | Legacy cluster mirroring *(deprecated in favor of `06_AA_Proxy_Cluster_Map`)* | Yes |
 | 05 | `05_Speed_And_Touch` | Doubles framerate (AA 60 FPS), improves touch response, drag CarPlay map with a finger | Yes |
-| 06 | `06_AA_Proxy_Cluster_Map` | Streams Google Maps, Waze & Apple Maps to the digital cluster *(v19: wireless CarPlay maneuvers with `02` v2.1, `feature-apply.sh --status`, 6 car presets, dynamic sizing, `payload/config`)* | Yes |
+| 06 | `06_AA_Proxy_Cluster_Map` | Streams Google Maps, Waze & Apple Maps to the digital cluster *(wireless CarPlay maneuvers with `02`, `feature-apply.sh --status`, 6 car presets, dynamic sizing, `payload/config`)* | Yes |
 | 07 | `07_Debloating` | Disables 5 unnecessary engineering/diagnostic services to reduce CPU load | Yes |
-| 08 | `08_Rear_Camera_Tweaks` | Wide rear camera view, sharpening, 25 FPS (VP1; auto-skipped on 360° VP2) | Yes |
+| 08 | `08_Rear_Camera_Tweaks` | IVI-style camera screen (left view buttons, full-height feed, larger car/sensor panel), sharpening, 25 FPS, and VP2 dual-camera (front & rear) auto-detection *(`MENU`, `VIEW`, `CONTRAST`, `TWO_CAMERAS`)* | Yes |
 | 09 | `09_Themes_Menus` | Peugeot only (VP1): replaces themes 3 & 5, adds DS themes 7 SAPPHIRE & 8 CASHMERE, fixes color sync | Yes |
-| 10 | `10_Misc_Stuff` | Individual switches *(v4: `NAVI_KEY=2` last view / `1` phone map / `0` stock, hold 2 s = stock; wired & wireless CarPlay track info & album art with `02` v2.1)* | Yes |
+| 10 | `10_Misc_Stuff` | Individual switches *(`NAVI_KEY=2/1/0`, `CAR_KEY` 2 s hold toggles camera on dual-camera cars, `COVER_NO_LEAK` RAM leak fix, wired & wireless CarPlay track info & album art)* | Yes |
 
 ---
 
 ## Features
 
-- **Pinned Verified Baseline (`Nac_Unchained_v2.1`):** Never auto-updates installer scripts or module definitions. Checks GitHub for newer releases/commits and notifies you only.
+- **Pinned Verified Baseline (`Nac_Unchained_v2.2`):** Never auto-updates installer scripts or module definitions. Checks GitHub for newer releases/commits and notifies you only.
 - **Double Integrity Verification:**
   1. **Local:** Verifies archive structure (`_framework`, `install-all.sh`, `uninstall-all.sh`, `README.md`, `LICENSE`, `01`–`10`), file sizes, MD5, and SHA-256.
   2. **Remote (on NAC):** Transfers a single verified `.tar` archive (with automatic per-file SFTP fallback), verifies file sizes and MD5 inside `/var/temp/NAC_UNCHAINED`, and only then applies config overrides and executes `install-all.sh`.
 - **Selected-Module Pre-Install Settings:**
   - Automatically hides configurations for modules you have not selected (including the **Module 06 Vehicle / Cluster Preset** section when Module 06 is excluded).
-  - Displays each option's **default value**, a **hint** (parsed from single- or multi-line `#` / `;` comments and inline comments, with verified layout descriptions for `PICTURE`, `CROP_...`, `SIZE_...`, `CROP_FULL_ROUTE`, `CROP_WINDOW_ROUTE`), and a **Modified** badge whenever a value differs from default.
-  - Supports `v2.1` switches including Module `02` (`CP_TRACK`, `CP_TRACK_COVER`, `WIFI_BUS`, `BT_OFF`), Module `06` (`CARPLAY_TURNS`, `CARPLAY_PICTURE`, `CROP_...`, `SIZE_...`), and Module `10` (`NAVI_KEY`, `CARPLAY_TEXT`, `CARPLAY_COVER`, `COVER_FRESH`).
+  - Displays each option's **default value**, a **hint** (parsed from single- or multi-line `#` / `;` comments and inline comments, with verified fallback descriptions for Module `06`, `08`, and `10` keys), and a **Modified** badge whenever a value differs from default.
+  - Supports `v2.2` switches including Module `02` (`CP_TRACK`, `CP_TRACK_COVER`, `WIFI_BUS`, `BT_OFF`), Module `06` (`CARPLAY_TURNS`, `CARPLAY_PICTURE`, `CROP_...`, `SIZE_...`), Module `08` (`MENU`, `VIEW`, `CONTRAST`, `TWO_CAMERAS`), and Module `10` (`NAVI_KEY`, `CAR_KEY`, `COVER_NO_LEAK`, `CARPLAY_TEXT`, `CARPLAY_COVER`, `COVER_FRESH`).
   - Preserves comments, quoting, and strict Unix **LF** line endings when applying overrides after remote integrity verification.
   - Scopes deployed overrides and Module 06 auto-reply strictly to the target module selection.
 - **Live Interactive PTY Prompts:** Surfaces a top prompt card during `install-all.sh` / uninstall execution with quick buttons (`Yes (y)`, `No (n)`, numbered car presets up to 8 choices, `all`), free text input, Enter, and Ctrl+C.

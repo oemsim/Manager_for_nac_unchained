@@ -28,7 +28,7 @@ class PackageDownloader(
             val url = "https://raw.githubusercontent.com/$owner/$repo/$branch/README.md"
             val request = Request.Builder()
                 .url(url)
-                .header("User-Agent", "NAC-Unchained-Manager/2.1")
+                .header("User-Agent", "NAC-Unchained-Manager/2.2")
                 .build()
             runCatching {
                 okHttpClient.newCall(request).execute().use { response ->
@@ -57,8 +57,8 @@ class PackageDownloader(
                     val cleanFb = fallbackTag.trim().replace(Regex("[^A-Za-z0-9._/-]"), "")
                     if (cleanFb.isNotBlank() && cleanFb != safeBranch) add(cleanFb)
                 }
-                if ("v2.1" !in this && safeBranch.equals(VerifiedBaseline.VERIFIED_RELEASE_TAG, ignoreCase = true)) {
-                    add("v2.1")
+                if ("v2.2" !in this && safeBranch.equals(VerifiedBaseline.VERIFIED_RELEASE_TAG, ignoreCase = true)) {
+                    add("v2.2")
                 }
             }
 
@@ -75,7 +75,7 @@ class PackageDownloader(
                 val url = archiveUrlForRef(safeOwner, safeRepo, ref)
                 val request = Request.Builder()
                     .url(url)
-                    .header("User-Agent", "NAC-Unchained-Manager/2.1")
+                    .header("User-Agent", "NAC-Unchained-Manager/2.2")
                     .build()
 
                 val candidateFile = File(packageDir, "${safeRepo}-${ref.replace('/', '_')}.zip")

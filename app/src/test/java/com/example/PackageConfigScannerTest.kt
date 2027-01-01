@@ -176,4 +176,47 @@ class PackageConfigScannerTest {
         assertEquals(2, config.overrideCountForFiles(listOf(f06, root)))
         assertEquals(1, config.overrideCountForFiles(listOf(root)))
     }
+
+    @Test
+    fun scanZip_parsesV22CameraAndMiscConfigs() {
+        val tempZip = File.createTempFile("nac_v22_cfg_test_", ".zip")
+        try {
+            ZipOutputStream(FileOutputStream(tempZip)).use { zos ->
+                fun addEntry(name: String, content: String) {
+                    zos.putNextEntry(ZipEntry(name))
+                    zos.write(content.toByteArray(Charsets.UTF_8))
+                    zos.closeEntry()
+                }
+                addEntry(
+                    "nac_unchained-v2.2/08_Rear_Camera_Tweaks/payload/config",
+                    "MENU=bottom\nVIEW=stretched\nCONTRAST=100\nTWO_CAMERAS=1\n",
+                )
+                addEntry(
+                    "nac_unchained-v2.2/10_Misc_Stuff/payload/config",
+                    "CAR_KEY=1\nCOVER_NO_LEAK=1\n",
+                )
+            }
+
+            val scanned = PackageConfigScanner.scanZip(tempZip)
+            assertEquals(2, scanned.size)
+
+            val mod08 = scanned[0]
+            assertEquals("08_Rear_Camera_Tweaks/payload/config", mod08.relativePath)
+            assertEquals("08", mod08.modulePrefix)
+            assertEquals(4, mod08.entries.size)
+            assertEquals(ConfigValueKind.TEXT, mod08.entries.first { it.key == "MENU" }.kind)
+            assertEquals(ConfigValueKind.TEXT, mod08.entries.first { it.key == "VIEW" }.kind)
+            assertEquals(ConfigValueKind.TEXT, mod08.entries.first { it.key == "CONTRAST" }.kind)
+            assertEquals(ConfigValueKind.BOOLEAN_01, mod08.entries.first { it.key == "TWO_CAMERAS" }.kind)
+
+            val mod10 = scanned[1]
+            assertEquals("10_Misc_Stuff/payload/config", mod10.relativePath)
+            assertEquals("10", mod10.modulePrefix)
+            assertEquals(2, mod10.entries.size)
+            assertEquals(ConfigValueKind.BOOLEAN_01, mod10.entries.first { it.key == "CAR_KEY" }.kind)
+            assertEquals(ConfigValueKind.BOOLEAN_01, mod10.entries.first { it.key == "COVER_NO_LEAK" }.kind)
+        } finally {
+            tempZip.delete()
+        }
+    }
 }

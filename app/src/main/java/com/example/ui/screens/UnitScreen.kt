@@ -197,7 +197,7 @@ fun UnitScreen(
             )
         }
 
-        // Always-visible Factory Backup Vault & v2.1 Read-Only Diagnostics
+        // Always-visible Factory Backup Vault & v2.2 Read-Only Diagnostics
         item {
             BackupVaultCard(
                 isConnected = isConnected,

@@ -330,6 +330,12 @@ interface AppStrings {
     val preInstallHintCropRoute: String
     val preInstallHintCrop: String
     val preInstallHintSize: String
+    val preInstallHintMenu: String
+    val preInstallHintView: String
+    val preInstallHintContrast: String
+    val preInstallHintTwoCameras: String
+    val preInstallHintCarKey: String
+    val preInstallHintCoverNoLeak: String
     // ViewModel & action log messages
     val msgSettingsSaved: String
     val msgUpstreamChangesFmt: String

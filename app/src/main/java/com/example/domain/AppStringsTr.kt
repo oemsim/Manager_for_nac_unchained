@@ -22,9 +22,9 @@ object AppStringsTr : AppStrings {
     override val cdCopyLogs = "Logları kopyala"
     override val cdClearLogs = "Logları temizle"
     override val cdClearNotices = "Uyarı özetini temizle"
-    override val verifiedBadge = "✓ UYGUN • Nac_Unchained_v2.1 (01–10)"
-    override val verifiedCompiledNote = "nac_unchained (Omelnyk55) • Nac_Unchained_v2.1 uyumlu"
-    override val verifiedReleaseNotes = "v2.1: Modül 02 (v9) kablosuz CarPlay parça bilgisi/albüm kapağı (CP_TRACK, CP_TRACK_COVER) ve Wi-Fi çökme izleyici düzeltmesi; Modül 06 (v19) kablosuz CarPlay manevra okları (Apple/Google Maps, 02 v2.1 ile) ve feature-apply.sh --status; Modül 10 (v4) yeni Navi tuşu (NAVI_KEY=2: son durumu aç, 1: harita, 0: stok; 2 sn basılı tut = stok) ve kablosuz CarPlay kapak/metin; 10 modülün tamamında check-clean.sh; D-Bus reboot düzeltmesi (issue 82/96)."
+    override val verifiedBadge = "✓ UYGUN • Nac_Unchained_v2.2 (01–10)"
+    override val verifiedCompiledNote = "nac_unchained (Omelnyk55) • Nac_Unchained_v2.2 uyumlu"
+    override val verifiedReleaseNotes = "v2.2: Modül 08 yeni IVI tarzı kamera ekranı (sol tek dokunuş görünüm tuşları, alt çubuk kaldırıldı, büyütülmüş araç/sensör paneli), çift kamera (VP2 ön+arka) desteği ve payload/config anahtarları (MENU=bottom, VIEW=stretched, CONTRAST=0–100, TWO_CAMERAS=0/1); Modül 10 çift kameralı araçlarda Car tuşu (CAR_KEY=1/0, 2 sn basılı tut = kamera aç/kapat) ve albüm kapağı bellek sızıntısı düzeltmesi (COVER_NO_LEAK); v2.1'deki 02/06 kablosuz CarPlay, NAVI_KEY, check-clean.sh ve D-Bus reboot düzeltmeleri dahildir."
     override val disclaimerTitle = "Deneysel Araç • Sorumluluk Reddi"
     override val disclaimerBody = "Bu uygulama yalnızca referans gösterilen nac_unchained (Omelnyk55) reposunun kurulumunu Android üzerinden birebir (noktasından virgülüne aynı scriptlerle) çalıştırmak için hazırlanmış basit ve deneysel bir aracıdır. Tüm krediler ilgili repoları geliştirenlere (Omelnyk55, ludwig-v ve topluluk katkıcılarına) aittir. Yalnızca NAC Wave 4 (HW19/HW21) içindir; Wave 2 ünitelerinde kesinlikle denemeyin (cihazı kullanılamaz hale getirebilir). Tüm risk ve sorumluluk tamamen kullanıcıya aittir; hiçbir sorumluluk veya garanti kabul edilmez."
     override val disclaimerAcceptButton = "Anladım, Kabul Ediyorum"
@@ -49,7 +49,7 @@ object AppStringsTr : AppStrings {
     override val compatCardTitle = "Uyumluluk & Repo Kontrolü"
     override val pillNewVersion = "Yeni Sürüm Var"
     override val pillCompatible = "✓ UYGUN"
-    override val pillCompatibleV16 = "✓ UYGUN • v2.1"
+    override val pillCompatibleV16 = "✓ UYGUN • v2.2"
     override val verifiedVersionLine = "Doğrulanan sürüm"
     override val latestGithubLabel = "Son GitHub"
     override val lastCheckedLabel = "Son kontrol"
@@ -139,11 +139,11 @@ object AppStringsTr : AppStrings {
     override val pillOff = "Kapalı"
     override val btnVerifyBackups = "Fabrika Yedeklerini Doğrula"
     override val deployCardTitle = "Paket Dağıtımı"
-    override val deployNeedDownload = "Önce Genel sekmesinden Nac_Unchained_v2.1 paketini indirin."
+    override val deployNeedDownload = "Önce Ana Sayfa sekmesinden Nac_Unchained_v2.2 paketini indirin."
     override val deployIntegrityFailed = "Yerel bütünlük kontrolü (isim/boyut/MD5) başarısız veya eksik! Güvenlik için kurulum kilitlendi."
     override val deployReadyDesc = "Doğrulanan paket hazır: önce eski uzak klasör silinip yeniden oluşturulur, ardından tüm dosyalar SFTP ile aktarılır ve NAC üzerinde isim/boyut/MD5 doğrulaması yapılır."
-    override val v16NoMixTitle = "Resmi v2.1 Kuralı • Sürüm Karıştırmayın"
-    override val v16NoMixBody = "Yükseltmede eski /var/temp/NAC_UNCHAINED klasörü otomatik temizlenir. Farklı sürümlerin modüllerini (örn. v2.0 ve v2.1) asla karıştırmayın; kablosuz CarPlay parça/kapak/manevra için 02, 06 ve 10'u birlikte yeniden kurun."
+    override val v16NoMixTitle = "Resmi v2.2 Kuralı • Sürüm Karıştırmayın"
+    override val v16NoMixBody = "Yükseltmede eski /var/temp/NAC_UNCHAINED klasörü otomatik temizlenir. Farklı sürümlerin modüllerini (örn. v2.1 ve v2.2) asla karıştırmayın; tüm kurulu modülleri birlikte v2.2 paketinden yeniden kurun."
     override val btnIncludeInstalledFmt = "Kurulu %1\$d Modülü de Seçime Ekle (%2\$s)"
     override val remoteVerifyPassedFmt = "✓ NAC Uzak Bütünlük Doğrulaması GEÇTİ (%1\$d/%2\$d dosya)"
     override val remoteVerifyFailed = "✗ NAC Uzak Bütünlük Doğrulaması BAŞARISIZ (Kurulum Durduruldu)"
@@ -171,8 +171,8 @@ object AppStringsTr : AppStrings {
     override val scriptRunningHint = "Script çalışıyor — soru gelirse buradan yanıtlayabilirsiniz."
     override val safetyDialogTitle = "Güvenlik Kontrol Listesi"
     override val mixRiskTitle = "Sürüm Karışma Riski Tespit Edildi"
-    override val mixRiskBody = "Araçta zaten kurulu olup seçime dahil edilmeyen modüller var. Resmi v2.1 kuralına göre tüm kurulu modülleri birlikte yeniden kurmanız önerilir."
-    override val safetyIntroFmt = "Eski klasör temizlenip %d seçili modül ile v2.1 paketi eksiksiz aktarılacak; NAC üzerinde isim/boyut/MD5 doğrulandıktan sonra resmi install-all.sh çalıştırılacaktır. Devam etmeden önce onaylayın:"
+    override val mixRiskBody = "Araçta zaten kurulu olup seçime dahil edilmeyen modüller var. Resmi v2.2 kuralına göre tüm kurulu modülleri birlikte yeniden kurmanız önerilir."
+    override val safetyIntroFmt = "Eski klasör temizlenip %d seçili modül ile v2.2 paketi eksiksiz aktarılacak; NAC üzerinde isim/boyut/MD5 doğrulandıktan sonra resmi install-all.sh çalıştırılacaktır. Devam etmeden önce onaylayın:"
     override val safetyCheckWave4 = "Ünitemin NAC Wave 4 (HW19/HW21) olduğunu doğruladım (Wave 2 değil)."
     override val safetyCheckParked = "Araç güvenli/park konumunda ve güç kesilmeyecek durumda."
     override val safetyCheckRisk = "Farklı sürüm modüllerini karıştırmayacağımı, lisansı ve tüm sorumluluğun bana ait olduğunu kabul ediyorum."
@@ -181,7 +181,7 @@ object AppStringsTr : AppStrings {
     override val rebootDialogBody = "NAC head unit üzerine D-Bus yeniden başlatma komutu (fallback: systemctl --force reboot) gönderilecek. Araç sabit ve güvenli konumdayken devam edin."
     override val compatPolicyTitle = "Uyumluluk & Bildirim Politikası"
     override val compatPolicyChanges = "Yeni nac_unchained (Omelnyk55) sürümü veya değişikliği tespit edildi. Uyumluluk için otomatik güncelleme yapılmaz: yeni Manager sürümünü beklemeniz önerilir veya riski kabul ederek GitHub üzerinden manuel kurulum yapabilirsiniz."
-    override val compatPolicyMatch = "Bu araç yalnızca derlendiği sırada doğrulanan nac_unchained (Omelnyk55) Nac_Unchained_v2.1 sürümüyle (01–10) birebir çalışmak üzere işaretlenmiştir. GitHub'da yeni değişiklik algılandığında Manager güncellemesi önerilir; otomatik güncelleme yapılmaz."
+    override val compatPolicyMatch = "Bu araç yalnızca derlendiği sırada doğrulanan nac_unchained (Omelnyk55) Nac_Unchained_v2.2 sürümüyle (01–10) birebir çalışmak üzere işaretlenmiştir. GitHub'da yeni değişiklik algılandığında Manager güncellemesi önerilir; otomatik güncelleme yapılmaz."
     override val pillNewVersionManager = "YENİ SÜRÜM VAR • Manager Güncellemesi Önerilir"
     override val btnCheckNow = "Şimdi Kontrol Et"
     override val btnGitHubManual = "GitHub Manuel"
@@ -215,7 +215,7 @@ object AppStringsTr : AppStrings {
     override val labelAppVersion = "Uygulama Sürümü"
     override val guideTabTroubleshoot = "Sorun Giderme"
     override val helpTitle = "Yardım Merkezi & Rehber"
-    override val helpSubtitle = "Omelnyk55/nac_unchained v2.1 için güvenli kurulum, güncelleme, kaldırma ve SSH bağlantı yardımı."
+    override val helpSubtitle = "Omelnyk55/nac_unchained v2.2 için güvenli kurulum, güncelleme, kaldırma ve SSH bağlantı yardımı."
     override val helpFaqTitle = "Sık Sorulan Sorular"
     override val labelNotYet = "Henüz yok"
     override val verifyMismatchSummaryFmt = "Eksik: %1\$d • Boyut: %2\$d • MD5: %3\$d"
@@ -235,8 +235,8 @@ object AppStringsTr : AppStrings {
     override val preInstallApplyingConfigs = "Yapılandırma ayarları NAC'a uygulanıyor (LF)…"
     override val preInstallSummaryFmt = "Modül 06: %1\$s • Değişiklik: %2\$d"
     override val preInstallOverridesCountFmt = "%d özel ayar"
-    override val preInstallLatestRepoNote = "GitHub'daki güncel son sürüm Nac_Unchained_v2.1 ile hizalandı."
-    override val preInstallVehiclePresetsNote = "v2.1 ön ayarları (canlı istemden seçilir): Peugeot 3008/5008 (2020 öncesi & sonrası), 508, 2008, Citroën C5 Aircross, Opel Corsa F. Arşiv indirildiğinde 02 (CP_TRACK, CP_TRACK_COVER), 06 (CARPLAY_TURNS, CARPLAY_PICTURE, CROP_..., SIZE_...) ve 10 (NAVI_KEY) ayarları aşağıda görünür."
+    override val preInstallLatestRepoNote = "GitHub'daki güncel son sürüm Nac_Unchained_v2.2 ile hizalandı."
+    override val preInstallVehiclePresetsNote = "Ön ayarlar (canlı istemden seçilir): Peugeot 3008/5008 (2020 öncesi & sonrası), 508, 2008, Citroën C5 Aircross, Opel Corsa F. Arşiv indirildiğinde 02 (CP_TRACK, CP_TRACK_COVER), 06 (CARPLAY_TURNS, CARPLAY_PICTURE, CROP_..., SIZE_...), 08 (MENU, VIEW, CONTRAST, TWO_CAMERAS) ve 10 (NAVI_KEY, CAR_KEY, COVER_NO_LEAK) ayarları aşağıda görünür."
     override val preInstallDefaultValueFmt = "Varsayılan: %s"
     override val preInstallEmptyValue = "(boş)"
     override val preInstallModifiedBadge = "Değiştirildi"
@@ -246,6 +246,12 @@ object AppStringsTr : AppStrings {
     override val preInstallHintCropRoute = "Etkin rota varken gösterge haritasında uygulanacak kırpma alanı."
     override val preInstallHintCrop = "Gösterge ekranındaki harita kırpma alanı."
     override val preInstallHintSize = "Gösterge ekranında harita konumu ve boyutu."
+    override val preInstallHintMenu = "Modül 08 tuş çubuğu konumu: varsayılan IVI sol çubuk; klasik alt çubuk için 'bottom' yazın (reboot gerekir)."
+    override val preInstallHintView = "Modül 08 kamera ölçeği: varsayılan geniş görünüm; fabrika gerilmiş görünümü için 'stretched' yazın."
+    override val preInstallHintContrast = "Modül 08 kontrast ve renk yoğunluğu (0–100, varsayılan 100; 0 = orijinal fabrika görüntüsü)."
+    override val preInstallHintTwoCameras = "Modül 08 çift kamera (ön & arka, VP2) desteği: 1 etkin, 0 fabrika ekranını korur."
+    override val preInstallHintCarKey = "Modül 10 çift kameralı araçlarda Car tuşu: 1 (varsayılan) 2 sn basılı tutunca kamera aç/kapat; 0 fabrika davranışı."
+    override val preInstallHintCoverNoLeak = "Modül 10 albüm kapağı bellek koruması: 1 kapakların RAM'de birikip sızıntı yapmasını önler."
     override val msgSettingsSaved = "Ayarlar kaydedildi."
     override val msgUpstreamChangesFmt = "Yeni nac_unchained (Omelnyk55) sürümü/değişikliği mevcut (%s). Otomatik güncelleme yapılmadı; yeni Manager sürümünü bekleyebilir veya GitHub üzerinden manuel kurabilirsiniz."
     override val msgRepoCompatibleFmt = "GitHub kontrol edildi: %s ile uyumlu."
@@ -317,15 +323,15 @@ object AppStringsTr : AppStrings {
     override val sshUnknownHostErrorFmt = "Geçersiz IP veya adres (%s)."
     override val moduleDescriptions = mapOf(
         "01_AA_AutoStart" to "Telefon USB ile bağlandığında Android Auto'yu CarPlay gibi otomatik başlatır. (check-clean.sh destekli.)",
-        "02_Wireless_AA_CarPlay" to "Ünitenin dahili Wi-Fi erişim noktası üzerinden kablosuz Android Auto ve Apple CarPlay etkinleştirir. (v2.1 / v9: Kablosuz CarPlay parça bilgisi/albüm kapağı (CP_TRACK, CP_TRACK_COVER), Wi-Fi çökme izleyici düzeltmesi; check-clean.sh destekli.)",
+        "02_Wireless_AA_CarPlay" to "Ünitenin dahili Wi-Fi erişim noktası üzerinden kablosuz Android Auto ve Apple CarPlay etkinleştirir. (Kablosuz CarPlay parça bilgisi/albüm kapağı (CP_TRACK, CP_TRACK_COVER), Wi-Fi çökme izleyici düzeltmesi; check-clean.sh destekli.)",
         "03_True_Fullscreen" to "Android Auto ve CarPlay görüntüsünü yan panelleri kaldırarak 1920×720 tam ekrana yayar. (Düşük çözünürlük/hizalama anahtarları ve güvenli stok geri dönüş; check-clean.sh destekli.)",
         "04_Cluster_Nav_From_Phone" to "Android Auto haritasını gösterge paneline yansıtır (06_AA_Proxy_Cluster_Map lehine eski sürümdür; check-clean.sh destekli).",
         "05_Speed_And_Touch" to "Kare hızını ikiye katlar (Android Auto 60 FPS), dokunmatik tepkisini hızlandırır ve CarPlay haritasını parmakla kaydırmayı etkinleştirir. (check-clean.sh destekli.)",
-        "06_AA_Proxy_Cluster_Map" to "Google Maps, Waze ve Apple Maps navigasyonunu dijital gösterge paneline aktarır. (v2.1 / v19: Kablosuz CarPlay manevra okları (02 v2.1 ile), feature-apply.sh --status, 6 araç ön ayarı ve payload/config yerleşim ayarları; check-clean.sh destekli.)",
+        "06_AA_Proxy_Cluster_Map" to "Google Maps, Waze ve Apple Maps navigasyonunu dijital gösterge paneline aktarır. (Kablosuz CarPlay manevra okları (02 ile), feature-apply.sh --status, 6 araç ön ayarı ve payload/config yerleşim ayarları; check-clean.sh destekli.)",
         "07_Debloating" to "Gereksiz 5 mühendislik ve tanılama servisini devre dışı bırakarak CPU yükünü azaltır. (check-clean.sh destekli.)",
-        "08_Rear_Camera_Tweaks" to "Geri görüş kamerasını tam geniş ekrana yayar, keskinliği artırır ve kare hızını 25 FPS yapar (VP1 için; 360° VP2 varsa otomatik atlanır; check-clean.sh destekli).",
+        "08_Rear_Camera_Tweaks" to "v2.2: Yeni IVI tarzı kamera ekranı (sol tek dokunuş görünüm tuşları, alt çubuk kaldırıldı, büyütülmüş araç/sensör paneli), çift kamera (VP2) desteği ve MENU/VIEW/CONTRAST/TWO_CAMERAS ayarları; check-clean.sh destekli.",
         "09_Themes_Menus" to "Yalnızca Peugeot (VP1): Tema 3 ve 5'i değiştirir, DS modellerinden 7 SAPPHIRE ve 8 CASHMERE temalarını ekler (8 ambiyans telekodlanmış olmalıdır). (check-clean.sh destekli.)",
-        "10_Misc_Stuff" to "Ayrı anahtarlarla yönetilen eklentiler: (v2.1 / v4) Yeni Navi tuşu (NAVI_KEY=2: son durumu aç, 1: harita, 0: stok; 2 sn basılı tut = stok), kablolu ve kablosuz CarPlay (02 v2.1 ile) parça metni ve albüm kapağı; check-clean.sh destekli.",
+        "10_Misc_Stuff" to "Ayrı anahtarlı eklentiler: Navi tuşu (NAVI_KEY=2 son durum, 1 harita, 0 stok; 2 sn basılı tut = stok), çift kameralı araçlarda Car tuşu (CAR_KEY=1, 2 sn basılı tut = kamera), albüm kapağı bellek koruması (COVER_NO_LEAK) ve CarPlay/AA parça/kapak; check-clean.sh destekli.",
     )
     override val creditDisplayNames = mapOf(
         "Omelnyk55" to "Omelnyk55",
@@ -355,9 +361,9 @@ object AppStringsTr : AppStrings {
         LocalizedGuideStep("?", "Modül 06 güncellenirken ne seçmeliyim?", "Modül 06 zaten kuruluysa 'Mevcudu Koru (Enter)' seçin. Yeni bir araç ön ayarı seçmek önceki ayarlarınızın üzerine yazar."),
         LocalizedGuideStep("?", "Bazı modül ayarları neden gizli?", "Kurulum Öncesi Ayarlar yalnızca seçili modüllerin ayarlarını (ve genel dosyaları) gösterir; Modül 06 seçili değilse ön ayarları da gizlenir. Her seçenek varsayılan değerini ve ipucunu gösterir."),
         LocalizedGuideStep("?", "Duraklatma (DISABLED) ile Kaldırma farkı nedir?", "Duraklatma yalnızca DISABLED bayrağı oluşturur ve yedekleri korur; kaldırma ise resmi uninstall scriptini çalıştırıp orijinal dosyaları geri yükler."),
-        LocalizedGuideStep("?", "Neden farklı sürüm modüllerini karıştırmamalıyım?", "v2.1 ve eski sürümlerin (örn. v2.0) _framework ve ortak protokol dosyaları farklıdır. Karışık kurulum beklenmedik hatalara yol açar; tüm kurulu modülleri birlikte yeniden kurun."),
+        LocalizedGuideStep("?", "Neden farklı sürüm modüllerini karıştırmamalıyım?", "v2.2 ve eski sürümlerin (örn. v2.1) _framework ve ortak protokol dosyaları farklıdır. Karışık kurulum beklenmedik hatalara yol açar; tüm kurulu modülleri birlikte yeniden kurun."),
         LocalizedGuideStep("?", "Güncellemeden önce /var/temp/NAC_UNCHAINED yedeklemeli miyim?", "İçinde kendi özel dosyalarınız varsa evet; yükseltme sırasında bu klasör silinip yeniden oluşturulur."),
-        LocalizedGuideStep("?", "Uygulama neden otomatik güncellenmiyor?", "Araç güvenliği için Manager yalnızca doğrulanan v2.1 tabanıyla çalışır. GitHub'da yeni değişiklik görürseniz yalnızca bildirim alırsınız."),
+        LocalizedGuideStep("?", "Uygulama neden otomatik güncellenmiyor?", "Araç güvenliği için Manager yalnızca doğrulanan v2.2 tabanıyla çalışır. GitHub'da yeni değişiklik görürseniz yalnızca bildirim alırsınız."),
     )
     override val appUpdateSectionTitle = "Uygulama Güncellemeleri (Manager)"
     override val labelAppUpdateRepo = "Manager GitHub Reposu (owner/repo)"
@@ -405,19 +411,19 @@ object AppStringsTr : AppStrings {
     override val preflightBlockerPkgIntegrity = "Yerel paket bütünlük doğrulamasından (isim/boyut/MD5) geçmemiş."
     override val preflightBlockerPkgStructure = "Paket içinde _framework veya uninstall-all.sh dosyası eksik."
     override val preflightBlockerNoModules = "Kurulacak hiçbir modül seçili değil."
-    override val preflightBlockerDowngrade = "Sürüm düşürme engellendi: Araçta v2.1'den daha yeni bir sürüm algılandı. Orijinal repo kuralı gereği önce araçtaki mevcut sürümün kendi uninstall-all.sh scriptiyle kaldırın."
+    override val preflightBlockerDowngrade = "Sürüm düşürme engellendi: Araçta v2.2'den daha yeni bir sürüm algılandı. Orijinal repo kuralı gereği önce araçtaki mevcut sürümün kendi uninstall-all.sh scriptiyle kaldırın."
     override val preflightBlockerLowSpace = "/var/temp üzerinde kritik derecede düşük boş alan (< 5 MB) algılandı. Kurulum durduruldu."
-    override val preflightWarnUnverifiedFw = "Bu firmware v2.1 doğrulanmış listesinde yer almıyor. Dikkatli ilerleyin."
+    override val preflightWarnUnverifiedFw = "Bu firmware v2.2 doğrulanmış listesinde yer almıyor. Dikkatli ilerleyin."
     override val preflightWarnUnknownFw = "NAC firmware sürümü otomatik tespit edilemedi. Wave 4 olduğundan emin olun."
     override val preflightWarnMixedModules = "Kurulu bazı modüller yeni seçimde yok! Farklı sürüm modüllerini karıştırmamak için hepsini birlikte seçmeniz önerilir."
-    override val preflightWarnOlderVersion = "Araçta daha eski bir sürüm algılandı (v1.x/v2.0). Normal yükseltmede uninstall gerekmez; tüm kurulu modülleri birlikte v2.1'den yeniden kurun."
+    override val preflightWarnOlderVersion = "Araçta daha eski bir sürüm algılandı (v1.x/v2.0/v2.1). Normal yükseltmede uninstall gerekmez; tüm kurulu modülleri birlikte v2.2'den yeniden kurun."
     override val preflightWarnMissingBackups = "Kurulu bazı modüllerin /opt/nac-unchained/backup/ altında yedek klasörü görünmüyor. İşlem öncesi dikkatli olun."
-    override val preflightWarnLegacyModules = "Araçta güncel v2.1 listesi dışında eski/özel modül klasörleri algılandı."
+    override val preflightWarnLegacyModules = "Araçta güncel v2.2 listesi dışında eski/özel modül klasörleri algılandı."
     override val preflightWarnModule06Overwrite = "Modül 06 zaten kurulu ve 'Mevcudu Koru (Enter)' seçili değil. Yeni ön ayar mevcut düzeninizin üzerine yazabilir."
-    override val preflightWarnRemoteUninstallMissing = "Araçta şu an uninstall-all.sh bulunmuyor (eski kurulum). Gerekirse v2.1 paketiyle aktarılacaktır."
+    override val preflightWarnRemoteUninstallMissing = "Araçta şu an uninstall-all.sh bulunmuyor (eski kurulum). Gerekirse v2.2 paketiyle aktarılacaktır."
     override val preflightWarnBackupSafety = "/opt/nac-unchained/backup/ fabrika yedekleri değiştirilmez ve silinmez. Yalnızca /var/temp/NAC_UNCHAINED yenilenir."
     override val uninstallAllConfigLossWarning = "Uyarı: Orijinal nac_unchained kuralı gereği kaldırma sırasında modüllerin kullanıcı payload/config dosyaları silinir; fabrika yedekleri (/opt/nac-unchained/backup/) korunur."
-    override val uninstallAllVersionMismatchWarning = "Dikkat: Araçtaki sürüm v2.1'den farklı veya belirsiz ve uzak uninstall-all.sh eksik. Farklı sürümün kaldırıcısını kullanmak artık dosya bırakabilir veya yedek yapısıyla uyuşmayabilir."
+    override val uninstallAllVersionMismatchWarning = "Dikkat: Araçtaki sürüm v2.2'den farklı veya belirsiz ve uzak uninstall-all.sh eksik. Farklı sürümün kaldırıcısını kullanmak artık dosya bırakabilir veya yedek yapısıyla uyuşmayabilir."
     override val uninstallAllBackupStatusFmt = "Mevcut fabrika yedek klasörleri: %d"
 
     override val versionCardTitle = "Sürümler ve Uyumluluk"
@@ -450,7 +456,7 @@ object AppStringsTr : AppStrings {
     override val backupExternalSavedFmt = "Yedek cihaz klasörüne kaydedildi: %s"
     override val backupPulledMsgFmt = "Yedek arşivlendi (%1\$d klasör, SHA-256 doğrulandı). Kalıcı kopya için klasör seçin."
     override val backupPullFailedFmt = "Yedek kopyalanamadı: %s"
-    override val diagToolsTitle = "v2.1 Salt Okunur Tanılama"
+    override val diagToolsTitle = "v2.2 Salt Okunur Tanılama"
     override val btnFeatureStatus = "feature-apply --status"
     override val btnCheckCleanAll = "Toplu check-clean.sh"
     override val msgFeatureStatusDone = "feature-apply.sh --status tamamlandı. Terminal çıktısına bakın."
@@ -477,7 +483,7 @@ object AppStringsTr : AppStrings {
     override val uninstallModulesTitle = "Modül Bazlı İşlemler"
     override val uninstallModulesOfflineHint = "Katalog önizlemesi (01–10) — ünitedeki kurulu modülleri görmek ve işlem yapmak için SSH ile bağlanın."
     override val uninstallBatchDiagTitle = "Temizlik ve Sağlık Kontrolleri"
-    override val uninstallBatchDiagBody = "Tüm modüllerde salt okunur v2.1 tanılama çalıştırır (feature-apply.sh --status ve check-clean.sh)."
+    override val uninstallBatchDiagBody = "Tüm modüllerde salt okunur v2.2 tanılama çalıştırır (feature-apply.sh --status ve check-clean.sh)."
     override val uninstallAllCardTitle = "Tümünü Kaldır (uninstall-all.sh)"
     override val uninstallAllCardBody = "Resmi script ile tüm nac_unchained modüllerini ve servisi kaldırır. Fabrika yedeklerine dokunulmaz."
     override val activityLogEmptyShort = "Teknik çıktıyı görmek için dokunun"

@@ -54,7 +54,7 @@ class UpstreamCompatReporterTest {
 
     @Test
     fun newerMinorTag_returnsReviewOnly() {
-        val report = UpstreamCompatReporter.evaluate(baseSnapshot(tag = "Nac_Unchained_v2.2"))
+        val report = UpstreamCompatReporter.evaluate(baseSnapshot(tag = "Nac_Unchained_v2.3"))
         assertEquals(UpstreamCompatLevel.NEWER_MINOR_OR_COMMIT, report.level)
         assertTrue(report.tagChanged)
         assertEquals("REVIEW_RELEASE_ONLY", report.recommendation)

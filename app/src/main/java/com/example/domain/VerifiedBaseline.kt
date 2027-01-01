@@ -2,7 +2,7 @@ package com.example.domain
 
 /**
  * Built-in baseline that this Manager APK was compiled and verified against.
- * Matched against official GitHub release: Nac_Unchained_v2.1 (Omelnyk55).
+ * Matched against official GitHub release: Nac_Unchained_v2.2 (Omelnyk55).
  * Upstream changes beyond this tag are surfaced as informational notices only —
  * the app never auto-updates its installer logic or module definitions.
  */
@@ -17,19 +17,19 @@ object VerifiedBaseline {
     const val OPEN_MY_NAC_URL = "https://github.com/ludwig-v/open-my-nac"
 
     /** Exact official release tag verified with this Manager build. */
-    const val VERIFIED_RELEASE_TAG = "Nac_Unchained_v2.1"
-    const val VERIFIED_REF = "Nac_Unchained_v2.1"
-    const val VERIFIED_LABEL = "✓ UYGUN • Nac_Unchained_v2.1 (01–10)"
-    const val VERIFIED_COMPILED_NOTE = "nac_unchained (Omelnyk55) • Nac_Unchained_v2.1 uyumlu"
+    const val VERIFIED_RELEASE_TAG = "Nac_Unchained_v2.2"
+    const val VERIFIED_REF = "Nac_Unchained_v2.2"
+    const val VERIFIED_LABEL = "✓ UYGUN • Nac_Unchained_v2.2 (01–10)"
+    const val VERIFIED_COMPILED_NOTE = "nac_unchained (Omelnyk55) • Nac_Unchained_v2.2 uyumlu"
     const val VERIFIED_RELEASE_NOTES =
-        "v2.1: Modül 02 (v9) kablosuz CarPlay parça adı/sanatçı/albüm/kapak (CP_TRACK, CP_TRACK_COVER) ve Wi-Fi çökme/yazma düzeltmeleri; " +
-            "Modül 02+06 (v19) kablosuz CarPlay manevra okları ve 'feature-apply.sh --status' kontrolü; " +
-            "Modül 10 (v4) 'Navi' tuşuyla AA/CarPlay açma (NAVI_KEY=2, 2 sn basılı tutunca NAC navi) ve kablosuz CarPlay müzik/kapak desteği; " +
-            "tüm modüllerde check-clean.sh ve SSH'den reboot için D-Bus düzeltmesi."
-    const val VERIFIED_DATE = "2026-12-29"
+        "v2.2: Modül 08 yeni IVI tarzı kamera ekranı (sol tek dokunuş görünüm tuşları, alt çubuk kaldırıldı, büyütülmüş araç/sensör paneli), " +
+            "çift kamera (VP2 ön+arka) desteği ve yeni payload/config anahtarları (MENU=bottom, VIEW=stretched, CONTRAST=0–100, TWO_CAMERAS=0/1); " +
+            "Modül 10 çift kameralı araçlarda Car tuşu (CAR_KEY=1/0, 2 sn basılı tut = kamera aç/kapat) ve albüm kapağı bellek sızıntısı düzeltmesi (COVER_NO_LEAK); " +
+            "v2.1'deki 02/06 kablosuz CarPlay, NAVI_KEY, check-clean.sh ve D-Bus reboot düzeltmeleri dahildir."
+    const val VERIFIED_DATE = "2026-12-31"
     const val DISCLAIMER_VERSION = 2
 
-    /** Hardware & firmware explicitly documented as supported in nac_unchained (Omelnyk55) v2.1. */
+    /** Hardware & firmware explicitly documented as supported in nac_unchained (Omelnyk55) v2.2. */
     const val SUPPORTED_HARDWARE = "PSA / Stellantis NAC Wave 4 (HW19 & HW21)"
     val TESTED_FIRMWARES = listOf("44.07.33.32", "44.06.44.22", "44.07.05.22", "44.02.16.52")
 
@@ -46,7 +46,7 @@ object VerifiedBaseline {
     fun matchesVerifiedTag(tag: String): Boolean {
         val clean = tag.trim().lowercase()
         if (clean.isBlank()) return false
-        return clean == VERIFIED_RELEASE_TAG.lowercase() || clean == "v2.1" || clean == "v2.1.0"
+        return clean == VERIFIED_RELEASE_TAG.lowercase() || clean == "v2.2" || clean == "v2.2.0"
     }
 
     /** License summary */
@@ -94,7 +94,7 @@ object VerifiedBaseline {
         ),
     )
 
-    /** Safe step-by-step guides matching the official nac_unchained (Omelnyk55) v2.1 README verbatim. */
+    /** Safe step-by-step guides matching the official nac_unchained (Omelnyk55) v2.2 README verbatim. */
     data class GuideStep(
         val number: String,
         val title: String,
@@ -103,15 +103,15 @@ object VerifiedBaseline {
 
     val INSTALL_STEPS = listOf(
         GuideStep("1", "Ön Koşulları Doğrula", "Ünitenin NAC Wave 4 (HW19/HW21), desteklenen yazılımlardan biri (${TESTED_FIRMWARES.joinToString(", ")}) ve root SSH erişimli olduğundan emin olun. Wave 2 ünitelerinde kesinlikle çalıştırmayın."),
-        GuideStep("2", "Tam Paketi İndir & Yerel Bütünlük Kontrolü", "nac_unchained (Omelnyk55) Nac_Unchained_v2.1 arşivinin tamamı indirilir; _framework, install-all.sh, uninstall-all.sh, README.md, LICENSE, 01–10 klasörleri, dosya boyutları, MD5 ve arşiv SHA-256 özetleri doğrulanır."),
-        GuideStep("3", "Kurulum Öncesi Ayarlar & payload/config", "Modül 06 için kurulumda canlı 6 araç ön ayarından birini seçin veya güncellemede 'Mevcudu Koru (Enter)' kullanın. 02 (CP_TRACK, CP_TRACK_COVER), 06 (CARPLAY_TURNS, CARPLAY_PICTURE, CROP_..., SIZE_...) ve 10 (NAVI_KEY) payload/config anahtarları LF uyumlu düzenlenebilir."),
+        GuideStep("2", "Tam Paketi İndir & Yerel Bütünlük Kontrolü", "nac_unchained (Omelnyk55) Nac_Unchained_v2.2 arşivinin tamamı indirilir; _framework, install-all.sh, uninstall-all.sh, README.md, LICENSE, 01–10 klasörleri, dosya boyutları, MD5 ve arşiv SHA-256 özetleri doğrulanır."),
+        GuideStep("3", "Kurulum Öncesi Ayarlar & payload/config", "Modül 06 için canlı 6 araç ön ayarından birini seçin veya güncellemede 'Mevcudu Koru (Enter)' kullanın. 02 (CP_TRACK, CP_TRACK_COVER), 06 (CARPLAY_TURNS, CARPLAY_PICTURE, CROP_..., SIZE_...), 08 (MENU, VIEW, CONTRAST, TWO_CAMERAS) ve 10 (NAVI_KEY, CAR_KEY, COVER_NO_LEAK) payload/config anahtarları LF uyumlu düzenlenebilir."),
         GuideStep("4", "Eski Klasörü Sil & Doğrulanmış Tek Arşiv Aktarımı", "Eski /var/temp/NAC_UNCHAINED silinip yeniden oluşturulur. Paket güvenli .tar ile tek akışta aktarılır, NAC üzerinde boyut/MD5 kontrol edilip açılır (destek yoksa SFTP dosya dosya yedeğine döner)."),
         GuideStep("5", "Resmi Script & Yeniden Başlatma", "Çift bütünlük kontrolü geçilince (ve seçiliyse payload/config değişiklikleri LF olarak yazılınca) 'sh install-all.sh <no...>' çalıştırılır. Sonunda üniteyi bir kez yeniden başlatın."),
     )
 
     val UPDATE_STEPS = listOf(
         GuideStep("1", "Özel Dosyalarınızı Yedekleyin", "Eski /var/temp/NAC_UNCHAINED klasörü silinmeden önce içinde kendi sakladığınız özel bir dosya varsa yedeğini alın."),
-        GuideStep("2", "Sürüm Karıştırma Yasağı (v2.1 Kuralı)", "Farklı sürümlerin modüllerini (örn. v2.0 ve v2.1) asla karıştırmayın. Kablosuz CarPlay manevra ve müzik/kapak desteği için 02, 06 ve 10 modüllerini birlikte v2.1'den kurun."),
+        GuideStep("2", "Sürüm Karıştırma Yasağı (v2.2 Kuralı)", "Farklı sürümlerin modüllerini (örn. v2.1 ve v2.2) asla karıştırmayın. Tüm kurulu modülleri birlikte v2.2 paketinden yeniden kurun."),
         GuideStep("3", "Modül 06 Ayarlarını Koruma (Enter)", "Modül 06 zaten kuruluysa araç/gösterge ön ayarı sorulduğunda Enter (Mevcudu Koru) gönderin; yeni bir ön ayar seçmek mevcut ayarlarınızın üzerine yazar."),
         GuideStep("4", "Salt Bildirim Takibi & Temiz Değişim", "Manager otomatik güncelleme yapmaz; yeni sürüm çıktığında bildirir. Yükseltmede eski klasör silinir, yeni paket çift doğrulamadan geçer ve mevcut ayarlarınız korunarak yeniden kurulur."),
     )
@@ -120,6 +120,6 @@ object VerifiedBaseline {
         GuideStep("1", "Geçici Duraklatma (İsteğe Bağlı)", "Tamamen kaldırmadan önce /opt/nac-unchained/features/<modül>/DISABLED dosyası oluşturarak özelliği güvenle kapatabilirsiniz (silince tekrar açılır)."),
         GuideStep("2", "Resmi Kaldırma Scripti", "Doğrudan resmi 'sh uninstall-all.sh <no>' (veya ilgili modülün resmi uninstall.sh scripti) çalıştırılır; her modül yalnızca kendi değiştirdiği satır/baytları geri alır."),
         GuideStep("3", "Yedekler Korunur & Servis Temizliği", "Orijinal fabrika yedekleri /opt/nac-unchained/backup/ altında bilerek saklanır. Son modül kaldırıldığında nac-unchained.service otomatik temizlenir."),
-        GuideStep("4", "Yeniden Başlatma & check-clean.sh Kontrolü", "Üniteyi yeniden başlatın (v2.1 D-Bus düzeltmesi dahil); ardından ilgili modüldeki check-clean.sh (01–10 tümünde mevcut, salt okunur) ile geride artık kalmadığını doğrulayın."),
+        GuideStep("4", "Yeniden Başlatma & check-clean.sh Kontrolü", "Üniteyi yeniden başlatın (D-Bus düzeltmesi dahil); ardından ilgili modüldeki check-clean.sh (01–10 tümünde mevcut, salt okunur) ile geride artık kalmadığını doğrulayın."),
     )
 }

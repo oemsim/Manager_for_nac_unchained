@@ -22,9 +22,9 @@ object AppStringsRu : AppStrings {
     override val cdCopyLogs = "Копировать логи"
     override val cdClearLogs = "Очистить логи"
     override val cdClearNotices = "Очистить уведомления"
-    override val verifiedBadge = "✓ СОВМЕСТИМО • Nac_Unchained_v2.1 (01–10)"
-    override val verifiedCompiledNote = "nac_unchained (Omelnyk55) • Совместимо с Nac_Unchained_v2.1"
-    override val verifiedReleaseNotes = "v2.1: Модуль 02 (v9) — название трека и обложка беспроводного CarPlay (CP_TRACK, CP_TRACK_COVER) и исправление монитора сбоев Wi-Fi (issue 97); Модуль 06 (v19) — манёвры беспроводного CarPlay на приборке (с 02 v2.1) и feature-apply.sh --status; Модуль 10 (v4) — кнопка Navi (NAVI_KEY=2: последний экран, 1: карта, 0: сток; удержание 2 с = сток) и обложки/текст беспроводного CarPlay; check-clean.sh во всех 10 модулях; исправление перезагрузки D-Bus (issues 82, 96)."
+    override val verifiedBadge = "✓ СОВМЕСТИМО • Nac_Unchained_v2.2 (01–10)"
+    override val verifiedCompiledNote = "nac_unchained (Omelnyk55) • Совместимо с Nac_Unchained_v2.2"
+    override val verifiedReleaseNotes = "v2.2: Модуль 08 — новый экран камеры в стиле IVI (кнопки видов слева в одно касание, нижняя панель убрана, увеличенная панель авто/датчиков), поддержка двух камер (VP2) и параметры payload/config (MENU=bottom, VIEW=stretched, CONTRAST=0–100, TWO_CAMERAS=0/1); Модуль 10 — кнопка Car на авто с двумя камерами (CAR_KEY=1/0, удержание 2 с = камера) и исправление утечки памяти обложек (COVER_NO_LEAK); включает все изменения v2.1 (02/06 CarPlay, NAVI_KEY, check-clean.sh, D-Bus reboot)."
     override val disclaimerTitle = "Экспериментальный инструмент • Отказ от ответственности"
     override val disclaimerBody = "Это простое экспериментальное приложение-посредник для запуска репозитория nac_unchained (Omelnyk55) с Android с использованием тех же официальных скриптов без изменений. Все права и благодарности принадлежат авторам (Omelnyk55, ludwig-v и сообществу). Только для NAC Wave 4 (HW19/HW21); НЕ запускайте на Wave 2 (можно превратить устройство в кирпич). Весь риск и ответственность полностью лежат на пользователе."
     override val disclaimerAcceptButton = "Понимаю и принимаю"
@@ -49,7 +49,7 @@ object AppStringsRu : AppStrings {
     override val compatCardTitle = "Совместимость и проверка"
     override val pillNewVersion = "Новая версия"
     override val pillCompatible = "✓ ОК"
-    override val pillCompatibleV16 = "✓ ОК • v2.1"
+    override val pillCompatibleV16 = "✓ ОК • v2.2"
     override val verifiedVersionLine = "Проверенная версия"
     override val latestGithubLabel = "Последний GitHub"
     override val lastCheckedLabel = "Проверено"
@@ -139,11 +139,11 @@ object AppStringsRu : AppStrings {
     override val pillOff = "Выкл."
     override val btnVerifyBackups = "Проверить заводские бэкапы"
     override val deployCardTitle = "Развёртывание пакета"
-    override val deployNeedDownload = "Сначала скачайте пакет Nac_Unchained_v2.1 на вкладке Главная."
+    override val deployNeedDownload = "Сначала скачайте пакет Nac_Unchained_v2.2 на вкладке Главная."
     override val deployIntegrityFailed = "Локальная проверка (имя/размер/MD5) не пройдена! Установка заблокирована."
     override val deployReadyDesc = "Пакет проверен: старая удалённая папка удаляется и создаётся заново, все файлы передаются по SFTP, затем на NAC проверяются имя, размер и MD5 перед install-all.sh."
-    override val v16NoMixTitle = "Правило v2.1 • Не смешивайте версии"
-    override val v16NoMixBody = "Старая папка /var/temp/NAC_UNCHAINED очищается автоматически. Не смешивайте модули разных версий (например v2.0 и v2.1) — переустановите 02, 06 и 10 вместе для беспроводного CarPlay."
+    override val v16NoMixTitle = "Правило v2.2 • Не смешивайте версии"
+    override val v16NoMixBody = "Старая папка /var/temp/NAC_UNCHAINED очищается автоматически. Не смешивайте модули разных версий (например v2.1 и v2.2) — переустановите все активные модули из v2.2."
     override val btnIncludeInstalledFmt = "Добавить установленные (%1\$d): %2\$s"
     override val remoteVerifyPassedFmt = "✓ Проверка файлов на NAC ПРОЙДЕНА (%1\$d/%2\$d)"
     override val remoteVerifyFailed = "✗ Проверка файлов на NAC НЕ ПРОЙДЕНА (остановлено)"
@@ -171,8 +171,8 @@ object AppStringsRu : AppStrings {
     override val scriptRunningHint = "Скрипт выполняется — введите ответ при появлении вопроса."
     override val safetyDialogTitle = "Чек-лист безопасности"
     override val mixRiskTitle = "Обнаружен риск смешивания версий"
-    override val mixRiskBody = "На блоке уже установлены модули, не вошедшие в выбор. По правилам v2.1 рекомендуется переустановить все установленные модули вместе."
-    override val safetyIntroFmt = "Старая папка будет удалена, пакет v2.1 и %d выбранных модулей загружены, проверены на NAC (имя/размер/MD5), после чего запустится официальный install-all.sh. Подтвердите:"
+    override val mixRiskBody = "На блоке уже установлены модули, не вошедшие в выбор. По правилам v2.2 рекомендуется переустановить все установленные модули вместе."
+    override val safetyIntroFmt = "Старая папка будет удалена, пакет v2.2 и %d выбранных модулей загружены, проверены на NAC (имя/размер/MD5), после чего запустится официальный install-all.sh. Подтвердите:"
     override val safetyCheckWave4 = "Я проверил, что у меня NAC Wave 4 (HW19/HW21), а не Wave 2."
     override val safetyCheckParked = "Автомобиль безопасно припаркован, питание не прервётся."
     override val safetyCheckRisk = "Я не буду смешивать версии, принимаю лицензию и полную ответственность."
@@ -181,7 +181,7 @@ object AppStringsRu : AppStrings {
     override val rebootDialogBody = "На головное устройство NAC будет отправлена команда перезагрузки D-Bus (fallback: systemctl --force reboot). Продолжайте только на стоянке."
     override val compatPolicyTitle = "Политика совместимости"
     override val compatPolicyChanges = "На GitHub обнаружена новая версия nac_unchained (Omelnyk55). Автообновление отключено: дождитесь обновления Manager или установите вручную."
-    override val compatPolicyMatch = "Инструмент закреплён и проверен для nac_unchained (Omelnyk55) Nac_Unchained_v2.1 (01–10). Изменения на GitHub только уведомляют."
+    override val compatPolicyMatch = "Инструмент закреплён и проверен для nac_unchained (Omelnyk55) Nac_Unchained_v2.2 (01–10). Изменения на GitHub только уведомляют."
     override val pillNewVersionManager = "НОВАЯ ВЕРСИЯ • Рекомендуется обновить Manager"
     override val btnCheckNow = "Проверить сейчас"
     override val btnGitHubManual = "GitHub вручную"
@@ -215,7 +215,7 @@ object AppStringsRu : AppStrings {
     override val labelAppVersion = "Версия приложения"
     override val guideTabTroubleshoot = "Неполадки"
     override val helpTitle = "Центр помощи и руководство"
-    override val helpSubtitle = "Безопасная установка, обновление, удаление и настройка SSH для Omelnyk55/nac_unchained v2.1."
+    override val helpSubtitle = "Безопасная установка, обновление, удаление и настройка SSH для Omelnyk55/nac_unchained v2.2."
     override val helpFaqTitle = "Частые вопросы"
     override val labelNotYet = "Ещё нет"
     override val verifyMismatchSummaryFmt = "Отсутствуют: %1\$d • Размер: %2\$d • MD5: %3\$d"
@@ -235,8 +235,8 @@ object AppStringsRu : AppStrings {
     override val preInstallApplyingConfigs = "Применение настроек на NAC (LF)…"
     override val preInstallSummaryFmt = "Модуль 06: %1\$s • Изменений: %2\$d"
     override val preInstallOverridesCountFmt = "изменений: %d"
-    override val preInstallLatestRepoNote = "Синхронизировано с последним релизом GitHub: Nac_Unchained_v2.1."
-    override val preInstallVehiclePresetsNote = "Пресеты v2.1 (выбираются вживую): Peugeot 3008/5008 (до и после 2020), 508, 2008, Citroën C5 Aircross, Opel Corsa F. После загрузки архива параметры 02 (CP_TRACK, CP_TRACK_COVER), 06 (CARPLAY_TURNS, CARPLAY_PICTURE, CROP_..., SIZE_...) и 10 (NAVI_KEY) появятся ниже."
+    override val preInstallLatestRepoNote = "Синхронизировано с последним релизом GitHub: Nac_Unchained_v2.2."
+    override val preInstallVehiclePresetsNote = "Пресеты (выбираются вживую): Peugeot 3008/5008 (до и после 2020), 508, 2008, Citroën C5 Aircross, Opel Corsa F. После загрузки архива параметры 02 (CP_TRACK, CP_TRACK_COVER), 06 (CARPLAY_TURNS, CARPLAY_PICTURE, CROP_..., SIZE_...), 08 (MENU, VIEW, CONTRAST, TWO_CAMERAS) и 10 (NAVI_KEY, CAR_KEY, COVER_NO_LEAK) появятся ниже."
     override val preInstallDefaultValueFmt = "По умолчанию: %s"
     override val preInstallEmptyValue = "(пусто)"
     override val preInstallModifiedBadge = "Изменено"
@@ -246,6 +246,12 @@ object AppStringsRu : AppStrings {
     override val preInstallHintCropRoute = "Область обрезки карты при активном маршруте на приборке."
     override val preInstallHintCrop = "Область обрезки карты на приборной панели."
     override val preInstallHintSize = "Положение и размер карты на приборной панели."
+    override val preInstallHintMenu = "Панель кнопок модуля 08: слева в стиле IVI по умолчанию; 'bottom' — вернуть нижнюю панель (нужна перезагрузка)."
+    override val preInstallHintView = "Масштаб камеры модуля 08: широкий по умолчанию; 'stretched' — заводской растянутый вид."
+    override val preInstallHintContrast = "Контрастность и насыщенность камеры модуля 08 (0–100, по умолчанию 100; 0 = заводской вид)."
+    override val preInstallHintTwoCameras = "Поддержка двух камер (перед+зад, VP2) модуля 08: 1 вкл., 0 — оставить заводской экран."
+    override val preInstallHintCarKey = "Кнопка Car (модуль 10, две камеры): 1 (по умолчанию) удержание 2 с = камера; 0 — сток."
+    override val preInstallHintCoverNoLeak = "Исправление утечки памяти обложек (модуль 10): 1 не даёт обложкам копиться в RAM до перезагрузки."
     override val msgSettingsSaved = "Настройки сохранены."
     override val msgUpstreamChangesFmt = "Обнаружена новая версия/изменение nac_unchained (Omelnyk55) (%s). Автообновление отключено: дождитесь обновления Manager или установите вручную с GitHub."
     override val msgRepoCompatibleFmt = "GitHub проверен: совместимо с %s."
@@ -317,15 +323,15 @@ object AppStringsRu : AppStrings {
     override val sshUnknownHostErrorFmt = "Неверный IP-адрес или хост (%s)."
     override val moduleDescriptions = mapOf(
         "01_AA_AutoStart" to "Автоматически запускает Android Auto при подключении по USB, как CarPlay. (Есть check-clean.sh.)",
-        "02_Wireless_AA_CarPlay" to "Включает беспроводные Android Auto и Apple CarPlay через встроенный Wi-Fi. (v2.1 / v9: трек и обложка беспроводного CarPlay (CP_TRACK, CP_TRACK_COVER), исправлен монитор сбоев Wi-Fi; есть check-clean.sh.)",
+        "02_Wireless_AA_CarPlay" to "Включает беспроводные Android Auto и Apple CarPlay через встроенный Wi-Fi. (Трек и обложка беспроводного CarPlay (CP_TRACK, CP_TRACK_COVER), исправлен монитор сбоев Wi-Fi; есть check-clean.sh.)",
         "03_True_Fullscreen" to "Растягивает Android Auto и CarPlay на полный экран 1920×720. (Опции низкого разрешения/смещения и безопасный откат; есть check-clean.sh.)",
         "04_Cluster_Nav_From_Phone" to "Выводит карту Android Auto на приборную панель (устарел, заменён на 06_AA_Proxy_Cluster_Map; есть check-clean.sh).",
         "05_Speed_And_Touch" to "Удваивает частоту кадров (AA 60 FPS), ускоряет сенсор и позволяет перетаскивать карту CarPlay пальцем. (Есть check-clean.sh.)",
-        "06_AA_Proxy_Cluster_Map" to "Выводит Google Maps, Waze и Apple Maps на цифровую приборную панель. (v2.1 / v19: манёвры беспроводного CarPlay с 02 v2.1, feature-apply.sh --status, 6 пресетов авто и настройки payload/config; есть check-clean.sh.)",
+        "06_AA_Proxy_Cluster_Map" to "Выводит Google Maps, Waze и Apple Maps на цифровую приборную панель. (Манёвры беспроводного CarPlay с 02, feature-apply.sh --status, 6 пресетов авто и настройки payload/config; есть check-clean.sh.)",
         "07_Debloating" to "Отключает 5 лишних диагностических сервисов для снижения нагрузки на CPU. (Есть check-clean.sh.)",
-        "08_Rear_Camera_Tweaks" to "Расширяет камеру заднего вида, повышает резкость и частоту до 25 FPS (VP1; автоматически пропускается при 360° VP2; есть check-clean.sh).",
+        "08_Rear_Camera_Tweaks" to "v2.2: Новый экран камеры в стиле IVI (кнопки слева, нижняя панель убрана, увеличенная панель авто/датчиков), поддержка двух камер (VP2) и параметры MENU/VIEW/CONTRAST/TWO_CAMERAS; есть check-clean.sh.",
         "09_Themes_Menus" to "Только Peugeot (VP1): заменяет темы 3 и 5, добавляет 7 SAPPHIRE и 8 CASHMERE (нужно 8 тем). (Есть check-clean.sh.)",
-        "10_Misc_Stuff" to "Отдельные переключатели: (v2.1 / v4) кнопка Navi (NAVI_KEY=2 последний экран, 1 карта, 0 сток; удержание 2 с = сток), текст и обложки проводного и беспроводного CarPlay (с 02 v2.1); есть check-clean.sh.",
+        "10_Misc_Stuff" to "Отдельные переключатели: кнопка Navi (NAVI_KEY=2 последний экран, 1 карта, 0 сток; 2 с = сток), кнопка Car (CAR_KEY=1, 2 с = камера на 2 камерах), защита от утечки обложек (COVER_NO_LEAK), текст и обложки CarPlay; есть check-clean.sh.",
     )
     override val creditDisplayNames = mapOf(
         "Omelnyk55" to "Omelnyk55",
@@ -341,14 +347,14 @@ object AppStringsRu : AppStrings {
     )
     override val installSteps = listOf(
         LocalizedGuideStep("1", "Проверьте требования", "Убедитесь, что у вас NAC Wave 4 (HW19/HW21), одна из прошивок (${VerifiedBaseline.TESTED_FIRMWARES.joinToString(", ")}) и root SSH. Не для Wave 2."),
-        LocalizedGuideStep("2", "Загрузка и локальная проверка", "Скачивает Nac_Unchained_v2.1 и проверяет _framework, install-all.sh, uninstall-all.sh, README.md, LICENSE, 01–10, размеры, MD5 и SHA-256."),
-        LocalizedGuideStep("3", "Параметры перед установкой и payload/config", "Выберите один из 6 пресетов авто для модуля 06 вживую (или «Оставить текущие» при обновлении) и при необходимости измените параметры 02 (CP_TRACK, CP_TRACK_COVER), 06 (CARPLAY_TURNS, CARPLAY_PICTURE, CROP_..., SIZE_...) и 10 (NAVI_KEY) в LF."),
+        LocalizedGuideStep("2", "Загрузка и локальная проверка", "Скачивает Nac_Unchained_v2.2 и проверяет _framework, install-all.sh, uninstall-all.sh, README.md, LICENSE, 01–10, размеры, MD5 и SHA-256."),
+        LocalizedGuideStep("3", "Параметры перед установкой и payload/config", "Выберите один из 6 пресетов авто для модуля 06 вживую (или «Оставить текущие» при обновлении) и при необходимости измените параметры 02 (CP_TRACK, CP_TRACK_COVER), 06 (CARPLAY_TURNS, CARPLAY_PICTURE, CROP_..., SIZE_...), 08 (MENU, VIEW, CONTRAST, TWO_CAMERAS) и 10 (NAVI_KEY, CAR_KEY, COVER_NO_LEAK) в LF."),
         LocalizedGuideStep("4", "Чистая передача одним .tar", "Старая папка /var/temp/NAC_UNCHAINED очищается, пакет отправляется одним проверенным .tar (размер/MD5) и распаковывается (автоматический fallback на SFTP)."),
         LocalizedGuideStep("5", "Официальный скрипт и перезагрузка", "После двойной проверки (и применения LF-конфигов) запускается 'sh install-all.sh <nums...>'. Перезагрузите блок (команда D-Bus)."),
     )
     override val updateSteps = listOf(
         LocalizedGuideStep("1", "Сохраните свои файлы", "Перед удалением старой папки /var/temp/NAC_UNCHAINED сохраните собственные файлы, если они там были."),
-        LocalizedGuideStep("2", "Не смешивайте версии (v2.1)", "Не смешивайте модули разных релизов (например v2.0 и v2.1). Переустановите 02, 06 и 10 вместе из v2.1 для беспроводного CarPlay."),
+        LocalizedGuideStep("2", "Не смешивайте версии (v2.2)", "Не смешивайте модули разных релизов (например v2.1 и v2.2). Переустановите все активные модули из v2.2."),
         LocalizedGuideStep("3", "Сохраните настройки модуля 06 (Enter)", "Если модуль 06 уже стоит, нажмите Enter (Оставить текущие) — выбор нового пресета перезапишет настройки."),
         LocalizedGuideStep("4", "Уведомления и чистая замена", "Автообновление отключено: при новой версии будет уведомление. Папка меняется целиком после двойной проверки."),
     )
@@ -371,9 +377,9 @@ object AppStringsRu : AppStrings {
         LocalizedGuideStep("?", "Почему для установленного модуля 06 нужно нажать Enter?", "Выбор нового пресета автомобиля перезапишет текущую конфигурацию модуля 06. Enter сохраняет существующие настройки."),
         LocalizedGuideStep("?", "Почему скрыты настройки некоторых модулей?", "Показываются только параметры выбранных модулей (и общие файлы); блок модуля 06 скрыт, если он не выбран. Для каждой опции видны значение по умолчанию и подсказка."),
         LocalizedGuideStep("?", "В чём разница между паузой (DISABLED) и удалением?", "Пауза создаёт файл DISABLED и сохраняет бэкапы; удаление запускает официальный uninstall-скрипт и восстанавливает стоковые файлы."),
-        LocalizedGuideStep("?", "Почему нельзя смешивать версии модулей?", "Файлы _framework различаются между релизами (например v2.0 и v2.1). Всегда переустанавливайте все активные модули вместе."),
+        LocalizedGuideStep("?", "Почему нельзя смешивать версии модулей?", "Файлы _framework различаются между релизами (например v2.1 и v2.2). Всегда переустанавливайте все активные модули вместе."),
         LocalizedGuideStep("?", "Зачем сохранять свои файлы перед обновлением?", "Перед чистой установкой удаляется старая папка /var/temp/NAC_UNCHAINED. Сначала скопируйте оттуда собственные файлы."),
-        LocalizedGuideStep("?", "Почему приложение не обновляется автоматически?", "Для безопасности Manager привязан к проверенной базе v2.1. При изменениях на GitHub вы получаете только уведомление."),
+        LocalizedGuideStep("?", "Почему приложение не обновляется автоматически?", "Для безопасности Manager привязан к проверенной базе v2.2. При изменениях на GitHub вы получаете только уведомление."),
     )
     override val appUpdateSectionTitle = "Обновления приложения (Manager)"
     override val labelAppUpdateRepo = "Репозиторий GitHub Manager (owner/repo)"
@@ -421,19 +427,19 @@ object AppStringsRu : AppStrings {
     override val preflightBlockerPkgIntegrity = "Локальный пакет не прошёл проверку целостности (имя/размер/MD5)."
     override val preflightBlockerPkgStructure = "В пакете отсутствуют _framework или uninstall-all.sh."
     override val preflightBlockerNoModules = "Не выбрано ни одного модуля для установки."
-    override val preflightBlockerDowngrade = "Понижение версии заблокировано: на NAC обнаружена версия новее v2.1. Сначала удалите её собственным uninstall-all.sh."
+    override val preflightBlockerDowngrade = "Понижение версии заблокировано: на NAC обнаружена версия новее v2.2. Сначала удалите её собственным uninstall-all.sh."
     override val preflightBlockerLowSpace = "Критически мало места в /var/temp (< 5 МБ). Установка остановлена."
-    override val preflightWarnUnverifiedFw = "Эта прошивка отсутствует в проверенном списке v2.1. Будьте осторожны."
+    override val preflightWarnUnverifiedFw = "Эта прошивка отсутствует в проверенном списке v2.2. Будьте осторожны."
     override val preflightWarnUnknownFw = "Не удалось автоматически определить прошивку NAC. Убедитесь, что это Wave 4."
     override val preflightWarnMixedModules = "Некоторые установленные модули не выбраны! Включите их, чтобы не смешивать версии."
-    override val preflightWarnOlderVersion = "Обнаружена более старая версия (v1.x/v2.0). Для обычного обновления удаление не требуется — переустановите все активные модули из v2.1."
+    override val preflightWarnOlderVersion = "Обнаружена более старая версия (v1.x/v2.0/v2.1). Для обычного обновления удаление не требуется — переустановите все активные модули из v2.2."
     override val preflightWarnMissingBackups = "Для некоторых установленных модулей не найдены папки бэкапов в /opt/nac-unchained/backup/."
-    override val preflightWarnLegacyModules = "На NAC найдены старые/дополнительные папки модулей вне базы v2.1."
+    override val preflightWarnLegacyModules = "На NAC найдены старые/дополнительные папки модулей вне базы v2.2."
     override val preflightWarnModule06Overwrite = "Модуль 06 уже установлен, но «Оставить текущие (Enter)» не выбрано. Новый пресет может перезаписать настройки."
-    override val preflightWarnRemoteUninstallMissing = "На NAC отсутствует uninstall-all.sh (старая установка). При необходимости будет передан из v2.1."
+    override val preflightWarnRemoteUninstallMissing = "На NAC отсутствует uninstall-all.sh (старая установка). При необходимости будет передан из v2.2."
     override val preflightWarnBackupSafety = "Заводские копии в /opt/nac-unchained/backup/ никогда не изменяются и не удаляются. Обновляется только /var/temp/NAC_UNCHAINED."
     override val uninstallAllConfigLossWarning = "Внимание: по правилам оригинального nac_unchained удаление стирает пользовательский файл payload/config; заводские копии (/opt/nac-unchained/backup/) сохраняются."
-    override val uninstallAllVersionMismatchWarning = "Осторожно: установленная версия отличается от v2.1 или неизвестна, а удалённый uninstall-all.sh отсутствует. Удаление скриптом другой версии может оставить остатки или не совпасть с бэкапами."
+    override val uninstallAllVersionMismatchWarning = "Осторожно: установленная версия отличается от v2.2 или неизвестна, а удалённый uninstall-all.sh отсутствует. Удаление скриптом другой версии может оставить остатки или не совпасть с бэкапами."
     override val uninstallAllBackupStatusFmt = "Текущие папки заводских копий: %d"
 
     override val versionCardTitle = "Версии и совместимость"
@@ -466,7 +472,7 @@ object AppStringsRu : AppStrings {
     override val backupExternalSavedFmt = "Копия сохранена в папку устройства: %s"
     override val backupPulledMsgFmt = "Архив сохранён (%1\$d папок, SHA-256 проверен). Выберите папку для постоянной копии."
     override val backupPullFailedFmt = "Не удалось скопировать: %s"
-    override val diagToolsTitle = "Диагностика v2.1 (только чтение)"
+    override val diagToolsTitle = "Диагностика v2.2 (только чтение)"
     override val btnFeatureStatus = "feature-apply --status"
     override val btnCheckCleanAll = "Все check-clean.sh"
     override val msgFeatureStatusDone = "feature-apply.sh --status завершён. См. терминал."
@@ -493,7 +499,7 @@ object AppStringsRu : AppStrings {
     override val uninstallModulesTitle = "Действия по модулям"
     override val uninstallModulesOfflineHint = "Предпросмотр каталога (01–10) — подключитесь по SSH для управления установленными модулями."
     override val uninstallBatchDiagTitle = "Проверка чистоты и состояния"
-    override val uninstallBatchDiagBody = "Запускает диагностику v2.1 (feature-apply.sh --status и check-clean.sh) только для чтения."
+    override val uninstallBatchDiagBody = "Запускает диагностику v2.2 (feature-apply.sh --status и check-clean.sh) только для чтения."
     override val uninstallAllCardTitle = "Удалить всё (uninstall-all.sh)"
     override val uninstallAllCardBody = "Удаляет все модули nac_unchained и службу официальным скриптом. Заводские копии сохраняются."
     override val activityLogEmptyShort = "Нажмите для просмотра лога"

@@ -63,6 +63,12 @@ private fun resolveEntryHint(entry: ConfigEntry, s: AppStrings): String {
         upperKey == "CROP_FULL_ROUTE" || upperKey == "CROP_WINDOW_ROUTE" -> s.preInstallHintCropRoute
         upperKey.startsWith("CROP_") -> s.preInstallHintCrop
         upperKey.startsWith("SIZE_") -> s.preInstallHintSize
+        upperKey == "MENU" -> s.preInstallHintMenu
+        upperKey == "VIEW" -> s.preInstallHintView
+        upperKey == "CONTRAST" -> s.preInstallHintContrast
+        upperKey == "TWO_CAMERAS" -> s.preInstallHintTwoCameras
+        upperKey == "CAR_KEY" -> s.preInstallHintCarKey
+        upperKey == "COVER_NO_LEAK" -> s.preInstallHintCoverNoLeak
         else -> ""
     }
 }
@@ -169,7 +175,7 @@ fun PreInstallConfigCard(
                     )
 
                     if (showModule06Section) {
-                        // Module 06 v2.1 cluster & vehicle preset selector
+                        // Module 06 cluster & vehicle preset selector
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 text = s.preInstallClusterLabel,

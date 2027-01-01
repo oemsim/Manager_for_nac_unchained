@@ -510,7 +510,7 @@ class NacSshClient(context: Context) {
         onLog("• Kurulu modül: ${installedSet.size}${if (installedSet.isNotEmpty()) " (${installedOut.sorted().joinToString(", ")})" else ""}")
         if (waveWarning != null) onLog("⚠ $waveWarning")
         if (firmwareCompatibility == FirmwareCompatibility.UNVERIFIED_WAVE4) {
-            onLog("⚠ UYARI: Tespit edilen firmware ($fw) v2.1 doğrulama listesinde (${VerifiedBaseline.TESTED_FIRMWARES.joinToString(", ")}) görünmüyor. Dikkatli ilerleyin.")
+            onLog("⚠ UYARI: Tespit edilen firmware ($fw) v2.2 doğrulama listesinde (${VerifiedBaseline.TESTED_FIRMWARES.joinToString(", ")}) görünmüyor. Dikkatli ilerleyin.")
         }
 
         return RemoteScanResult(
@@ -551,7 +551,7 @@ class NacSshClient(context: Context) {
     }
 
     /**
-     * Strictly follows nac_unchained (Omelnyk55) v2.1 clean-upgrade procedure:
+     * Strictly follows nac_unchained (Omelnyk55) v2.2 clean-upgrade procedure:
      * validates target path safety, deletes stale folder completely, recreates it,
      * and uploads the ENTIRE extracted repository verbatim.
      *
@@ -583,9 +583,9 @@ class NacSshClient(context: Context) {
             val parentDir = targetBase.substringBeforeLast('/').ifBlank { "/" }
             val remoteTarPath = "$parentDir/.nac_unchained_stage.tar"
 
-            // Official v2.1 upgrade rule: remove old folder and stale temp tar completely.
+            // Official v2.2 upgrade rule: remove old folder and stale temp tar completely.
             val wipeCmd = "rm -rf ${shellQuote(targetBase)} ${shellQuote(remoteTarPath)} && mkdir -p ${shellQuote(targetBase)}"
-            onLog("• Cleaning $targetBase (v2.1 clean upgrade rule)…")
+            onLog("• Cleaning $targetBase (v2.2 clean upgrade rule)…")
             onLog("$ $wipeCmd")
             val wipeCode = runExecStreaming(active, wipeCmd, onLog)
             if (wipeCode != 0) {

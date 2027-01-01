@@ -27,10 +27,23 @@ object AppChangelog {
 
     private val englishEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-beta.1-b33",
+            date = "2026-12-31",
+            title = "Aligned with nac_unchained v2.2",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "Updated pinned verified baseline to Nac_Unchained_v2.2 and bumped BUILD_NUMBER to 33.",
+                "Added Module 08 Rear Camera v2.2 support: IVI-style camera layout (left view buttons, full-height feed, larger car/sensor panel) and VP2 dual-camera (front & rear) auto-detection.",
+                "Added fallback pre-install hints and switch labels for Module 08 (MENU, VIEW, CONTRAST, TWO_CAMERAS) and Module 10 (CAR_KEY, COVER_NO_LEAK).",
+                "Updated all EN/TR/FR/RU strings, module descriptions, guides, FAQs, diagnostics, and downloader fallback refs to v2.2.",
+                "Expanded unit tests for v2.2 baseline checks and Module 08 / 10 config scanning.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.1-beta.1-b32",
             date = "2026-12-31",
             title = "5-Tab Architecture & Modern UI",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Reorganized navigation into Home, Unit, Install, Uninstall, and Info (Settings in top bar; NavigationRail on wide screens).",
                 "Dedicated Uninstall tab with always-visible pause/resume, single uninstall, check-clean.sh, feature-apply --status, and uninstall-all controls.",
@@ -76,10 +89,23 @@ object AppChangelog {
 
     private val turkishEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-beta.1-b33",
+            date = "2026-12-31",
+            title = "nac_unchained v2.2 Uyumu",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "Doğrulanmış temel sürüm Nac_Unchained_v2.2 olarak güncellendi ve BUILD_NUMBER 33'e yükseltildi.",
+                "Modül 08 Arka Kamera v2.2 desteği: IVI tarzı yeni kamera düzeni (sol görünüm düğmeleri, tam boy görüntü, daha büyük araç/sensör paneli) ve VP2 çift kamera (ön & arka) otomatik algılama.",
+                "Modül 08 (MENU, VIEW, CONTRAST, TWO_CAMERAS) ve Modül 10 (CAR_KEY, COVER_NO_LEAK) için kurulum öncesi ipuçları eklendi.",
+                "Tüm EN/TR/FR/RU metinleri, modül açıklamaları, rehberler, SSS, tanılama ve indirme yedeği v2.2'ye güncellendi.",
+                "v2.2 temel sürüm kontrolleri ve Modül 08 / 10 config tarama testleri eklendi.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.1-beta.1-b32",
             date = "2026-12-31",
             title = "5 Sekmeli Yapı ve Modern Arayüz",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Gezinme yapısı Ana Sayfa, Ünite, Kurulum, Kaldır ve Bilgi olarak yenilendi (Ayarlar üst çubukta; geniş ekranda NavigationRail).",
                 "Kaldır sekmesinde duraklatma/etkinleştirme, tekil kaldırma, check-clean.sh, feature-apply --status ve uninstall-all bağlantısızken de görünür hale getirildi.",
@@ -125,10 +151,23 @@ object AppChangelog {
 
     private val frenchEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-beta.1-b33",
+            date = "2026-12-31",
+            title = "Aligné sur nac_unchained v2.2",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "Référence vérifiée mise à jour vers Nac_Unchained_v2.2 et BUILD_NUMBER incrémenté à 33.",
+                "Prise en charge du Module 08 caméra v2.2 : interface style IVI (boutons à gauche, plein écran vertical, panneau voiture/capteurs agrandi) et double caméra VP2 (avant & arrière).",
+                "Ajout d'infobulles par défaut pour le Module 08 (MENU, VIEW, CONTRAST, TWO_CAMERAS) et le Module 10 (CAR_KEY, COVER_NO_LEAK).",
+                "Mise à jour EN/TR/FR/RU des descriptions, guides, FAQ, diagnostics et références de téléchargement vers v2.2.",
+                "Ajout des tests unitaires v2.2 pour la ligne de base et l'analyse config des modules 08 / 10.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.1-beta.1-b32",
             date = "2026-12-31",
             title = "Navigation 5 onglets & UI moderne",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Nouvelle structure : Accueil, Unité, Installer, Retirer et Infos (Paramètres dans la barre supérieure).",
                 "Onglet Retirer dédié : pause/reprise, suppression unitaire, check-clean.sh, feature-apply --status et uninstall-all toujours visibles même hors ligne.",
@@ -173,10 +212,23 @@ object AppChangelog {
 
     private val russianEntries = listOf(
         ChangelogEntry(
+            versionTag = "v2.2-beta.1-b33",
+            date = "2026-12-31",
+            title = "Совместимость с nac_unchained v2.2",
+            badge = ChangelogBadge.CURRENT,
+            highlights = listOf(
+                "Закреплённая базовая версия обновлена до Nac_Unchained_v2.2, BUILD_NUMBER увеличен до 33.",
+                "Поддержка Модуля 08 (камера v2.2): новый экран в стиле IVI (кнопки видов слева, полный экран по высоте, увеличенная панель авто/парктроников) и две камеры VP2 (передняя и задняя).",
+                "Добавлены подсказки по умолчанию для Модуля 08 (MENU, VIEW, CONTRAST, TWO_CAMERAS) и Модуля 10 (CAR_KEY, COVER_NO_LEAK).",
+                "Обновлены строки EN/TR/FR/RU, описания модулей, руководства, FAQ, диагностика и резервный ref загрузчика до v2.2.",
+                "Расширены модульные тесты для проверки базовой версии v2.2 и сканирования конфигов 08 / 10.",
+            ),
+        ),
+        ChangelogEntry(
             versionTag = "v2.1-beta.1-b32",
             date = "2026-12-31",
             title = "5 вкладок и современный интерфейс",
-            badge = ChangelogBadge.CURRENT,
+            badge = ChangelogBadge.STANDARD,
             highlights = listOf(
                 "Новая навигация: Главная, Блок, Устан., Удал. и Инфо (Настройки в верхней панели).",
                 "Отдельная вкладка удаления: пауза/возобновление, удаление по одному, check-clean.sh, feature-apply --status и uninstall-all видны всегда.",

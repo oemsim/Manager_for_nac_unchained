@@ -20,7 +20,7 @@ class DeployPreflightCheckerTest {
 
     private val validPackage = LocalPackageInfo(
         commitSha = "abc123",
-        branch = "Nac_Unchained_v2.1",
+        branch = "Nac_Unchained_v2.2",
         filePath = "/tmp/pkg.zip",
         sizeBytes = 1024L,
         sha256 = "sha",
@@ -39,7 +39,7 @@ class DeployPreflightCheckerTest {
         freeSpaceTemp = "120M",
         backupFolders = listOf("01_AA_AutoStart", "06_AA_Proxy_Cluster_Map"),
         hasRemoteUninstallAll = true,
-        installedVersionHint = "Nac_Unchained_v2.1",
+        installedVersionHint = "Nac_Unchained_v2.2",
         installedComponents = listOf(
             InstalledComponentInfo("01_AA_AutoStart", ModuleInstallStatus.INSTALLED, hasBackup = true),
             InstalledComponentInfo("06_AA_Proxy_Cluster_Map", ModuleInstallStatus.INSTALLED, hasBackup = true),
@@ -49,10 +49,10 @@ class DeployPreflightCheckerTest {
     @Test
     fun compareVersionToBaseline_handlesAllCases() {
         assertEquals(VersionComparison.OLDER_INSTALLED, DeployPreflightChecker.compareVersionToBaseline("v1.6"))
-        assertEquals(VersionComparison.OLDER_INSTALLED, DeployPreflightChecker.compareVersionToBaseline("Nac_Unchained_v2.0"))
-        assertEquals(VersionComparison.SAME, DeployPreflightChecker.compareVersionToBaseline("Nac_Unchained_v2.1"))
-        assertEquals(VersionComparison.SAME, DeployPreflightChecker.compareVersionToBaseline("v2.1.0"))
-        assertEquals(VersionComparison.NEWER_INSTALLED, DeployPreflightChecker.compareVersionToBaseline("v2.2"))
+        assertEquals(VersionComparison.OLDER_INSTALLED, DeployPreflightChecker.compareVersionToBaseline("Nac_Unchained_v2.1"))
+        assertEquals(VersionComparison.SAME, DeployPreflightChecker.compareVersionToBaseline("Nac_Unchained_v2.2"))
+        assertEquals(VersionComparison.SAME, DeployPreflightChecker.compareVersionToBaseline("v2.2.0"))
+        assertEquals(VersionComparison.NEWER_INSTALLED, DeployPreflightChecker.compareVersionToBaseline("v2.3"))
         assertEquals(VersionComparison.NEWER_INSTALLED, DeployPreflightChecker.compareVersionToBaseline("Nac_Unchained_v3.0"))
         assertEquals(VersionComparison.UNKNOWN, DeployPreflightChecker.compareVersionToBaseline(""))
         assertEquals(VersionComparison.UNKNOWN, DeployPreflightChecker.compareVersionToBaseline("unknown"))
@@ -76,7 +76,7 @@ class DeployPreflightCheckerTest {
             deviceInfo = healthyDevice.copy(
                 waveWarning = "Wave 2 detected!",
                 firmwareCompatibility = FirmwareCompatibility.FORBIDDEN_WAVE2,
-                installedVersionHint = "Nac_Unchained_v2.2",
+                installedVersionHint = "Nac_Unchained_v2.3",
                 freeSpaceTemp = "2.5M",
             ),
             targetModuleIds = emptySet(),
@@ -134,7 +134,7 @@ class DeployPreflightCheckerTest {
         assertFalse(DeployPreflightChecker.shouldWarnUninstallVersionMismatch(healthyDevice))
         assertTrue(
             DeployPreflightChecker.shouldWarnUninstallVersionMismatch(
-                healthyDevice.copy(installedVersionHint = "v2.2", hasRemoteUninstallAll = true)
+                healthyDevice.copy(installedVersionHint = "v2.3", hasRemoteUninstallAll = true)
             )
         )
         assertTrue(

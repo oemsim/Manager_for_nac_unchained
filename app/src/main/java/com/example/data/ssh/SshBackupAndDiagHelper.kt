@@ -14,7 +14,7 @@ import java.util.zip.GZIPOutputStream
 
 /**
  * Modular helper for read-only NAC factory backup extraction (`/opt/nac-unchained/backup/`)
- * and upstream v2.1 diagnostics (`feature-apply.sh --status`, batch `check-clean.sh`).
+ * and upstream v2.2 diagnostics (`feature-apply.sh --status`, batch `check-clean.sh`).
  */
 internal object SshBackupAndDiagHelper {
 
@@ -84,7 +84,7 @@ internal object SshBackupAndDiagHelper {
             val scriptPath = execCapture(active, probeCmd).stdout.lineSequence()
                 .map { it.trim() }
                 .firstOrNull { it.isNotBlank() }
-                ?: error("feature-apply.sh bulunamadı (Modül 06/02 kurulu değil veya v2.1 paketi aktarılmamış).")
+                ?: error("feature-apply.sh bulunamadı (Modül 06/02 kurulu değil veya v2.2 paketi aktarılmamış).")
 
             val cmd = "sh ${shellQuote(scriptPath)} --status 2>&1"
             onLog("$ $cmd")
@@ -122,7 +122,7 @@ internal object SshBackupAndDiagHelper {
                 .toList()
 
             if (modules.isEmpty()) {
-                error("$base altında check-clean.sh scripti bulunamadı. Önce v2.1 paketini aktarın.")
+                error("$base altında check-clean.sh scripti bulunamadı. Önce v2.2 paketini aktarın.")
             }
 
             onLog("• Toplu check-clean.sh kontrolü başlatılıyor (${modules.size} modül, salt okunur)...")
