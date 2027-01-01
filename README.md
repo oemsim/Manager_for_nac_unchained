@@ -144,12 +144,12 @@ Every commit pushed to `main` (and every `v*` tag or manual run) triggers [`.git
 5. Updates the badges, version info, checksum commands, signing certificate fingerprint, and download links in **`README.md`** and **`Download_APK.md`** and commits them back to `main` (`[skip ci]`).
 
 <!-- LATEST_RELEASE:START -->
-**Latest Build:** [`v2.2-beta.1-b33`](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.2-beta.1-b33) (Beta (Active)) — released `2027-01-01` · commit [`359d5fb`](https://github.com/oemsim/Manager_for_nac_unchained/commit/359d5fb2f9c0e8a050b12b4b3e0fffd11a203721)
+**Latest Build:** [`v2.2-beta.1-b33`](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.2-beta.1-b33) (Beta (Active)) — released `2027-01-01` · commit [`b961e6d`](https://github.com/oemsim/Manager_for_nac_unchained/commit/b961e6dae8d41bf0f082b468512cae251e1ecdf9)
 
 | Field | Details |
 | :--- | :--- |
 | **Direct Download** | [**`nac-unchained-manager-v2.2-beta.1-b33-release.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.2-beta.1-b33/nac-unchained-manager-v2.2-beta.1-b33-release.apk) (20M) |
-| **APK File SHA-256** | [`nac-unchained-manager-v2.2-beta.1-b33-release.apk.sha256`](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.2-beta.1-b33/nac-unchained-manager-v2.2-beta.1-b33-release.apk.sha256) · `497a0bf26b2fbe583b85bd96f8898200b8b58540f007afca0f951910693551fd` |
+| **APK File SHA-256** | [`nac-unchained-manager-v2.2-beta.1-b33-release.apk.sha256`](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.2-beta.1-b33/nac-unchained-manager-v2.2-beta.1-b33-release.apk.sha256) · `c52bbd9d04595358fdf2f567b2eef59f398943609f9dcf411ef4776e6062fcb9` |
 | **Signing Cert SHA-256** | `0B:C1:15:5A:C5:25:8B:94:3B:9C:E2:B1:12:9C:50:F3:5D:EF:83:DB:CA:54:87:AB:42:75:12:A7:AD:7C:A3:A2` *(stays identical across updates)* |
 | **App Version** | `v2.2-beta.1-b33` (`versionCode 33`) · `com.aistudio.nacunchained.xkrpvm` |
 | **Version Scheme** | upstream `v2.2` · channel `beta` · major `1` · build `33` · [VERSIONING.md](https://github.com/oemsim/Manager_for_nac_unchained/blob/main/VERSIONING.md) |
