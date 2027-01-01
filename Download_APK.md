@@ -11,17 +11,17 @@ How to download, verify, install, and update **Manager for nac_unchained (Omelny
 <!-- DOWNLOAD_INFO:START -->
 | Field | Latest Release (`2027-01-01`) |
 | :--- | :--- |
-| **Release Tag** | [**`v2.2-beta.1-b33`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.2-beta.1-b33) (Beta (Active)) |
-| **Direct APK Download** | [**`nac-unchained-manager-v2.2-beta.1-b33-release.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.2-beta.1-b33/nac-unchained-manager-v2.2-beta.1-b33-release.apk) (20M) |
-| **SHA-256 File** | [**`nac-unchained-manager-v2.2-beta.1-b33-release.apk.sha256`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.2-beta.1-b33/nac-unchained-manager-v2.2-beta.1-b33-release.apk.sha256) |
-| **APK File SHA-256** | `c52bbd9d04595358fdf2f567b2eef59f398943609f9dcf411ef4776e6062fcb9` *(changes every build)* |
+| **Release Tag** | [**`v2.2-beta.1-b34`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/tag/v2.2-beta.1-b34) (Beta (Active)) |
+| **Direct APK Download** | [**`nac-unchained-manager-v2.2-beta.1-b34-release.apk`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.2-beta.1-b34/nac-unchained-manager-v2.2-beta.1-b34-release.apk) (20M) |
+| **SHA-256 File** | [**`nac-unchained-manager-v2.2-beta.1-b34-release.apk.sha256`**](https://github.com/oemsim/Manager_for_nac_unchained/releases/download/v2.2-beta.1-b34/nac-unchained-manager-v2.2-beta.1-b34-release.apk.sha256) |
+| **APK File SHA-256** | `9085f8622d6f350e7b20c5adc29fb97348eacf97ac0cbcf0425c7eebb0a45add` *(changes every build)* |
 | **Signing Cert SHA-256** | `0B:C1:15:5A:C5:25:8B:94:3B:9C:E2:B1:12:9C:50:F3:5D:EF:83:DB:CA:54:87:AB:42:75:12:A7:AD:7C:A3:A2` *(stays identical across updates)* |
-| **Version / Build** | `v2.2-beta.1-b33` (`versionCode 33`) |
-| **Version Scheme** | upstream `v2.2` · channel `beta` · major `1` · build `33` · [VERSIONING.md](https://github.com/oemsim/Manager_for_nac_unchained/blob/main/VERSIONING.md) |
+| **Version / Build** | `v2.2-beta.1-b34` (`versionCode 34`) |
+| **Version Scheme** | upstream `v2.2` · channel `beta` · major `1` · build `34` · [VERSIONING.md](https://github.com/oemsim/Manager_for_nac_unchained/blob/main/VERSIONING.md) |
 | **Package ID** | `com.aistudio.nacunchained.xkrpvm` |
 | **Aligned `nac_unchained`** | [`Nac_Unchained_v2.2`](https://github.com/Omelnyk55/nac_unchained/releases/tag/Nac_Unchained_v2.2) |
 | **Build / Tests** | release (signed) · Unit tests: `success` |
-| **Source Commit** | [`b961e6d`](https://github.com/oemsim/Manager_for_nac_unchained/commit/b961e6dae8d41bf0f082b468512cae251e1ecdf9) |
+| **Source Commit** | [`c29005a`](https://github.com/oemsim/Manager_for_nac_unchained/commit/c29005a4c455583c6b08305b699470d8b67f43c9) |
 | **All Releases** | [Browse all releases](https://github.com/oemsim/Manager_for_nac_unchained/releases) *(legacy `v1–v29` archived as Alpha / Pre-release)* |
 <!-- DOWNLOAD_INFO:END -->
 
@@ -39,18 +39,18 @@ Compare the downloaded APK against the `.sha256` hash listed in the Release note
 <!-- CHECKSUM_CMDS:START -->
 - **Linux / macOS (file checksum):**
   ```bash
-  sha256sum nac-unchained-manager-v2.2-beta.1-b33-release.apk
+  sha256sum nac-unchained-manager-v2.2-beta.1-b34-release.apk
   ```
 - **Windows PowerShell (file checksum):**
   ```powershell
-  Get-FileHash .\nac-unchained-manager-v2.2-beta.1-b33-release.apk -Algorithm SHA256
+  Get-FileHash .\nac-unchained-manager-v2.2-beta.1-b34-release.apk -Algorithm SHA256
   ```
 
-Expected **APK File SHA-256** *(changes every build)*: `c52bbd9d04595358fdf2f567b2eef59f398943609f9dcf411ef4776e6062fcb9`
+Expected **APK File SHA-256** *(changes every build)*: `9085f8622d6f350e7b20c5adc29fb97348eacf97ac0cbcf0425c7eebb0a45add`
 
 - **Verify Signing Certificate (optional, Android SDK `apksigner`):**
   ```bash
-  apksigner verify --print-certs nac-unchained-manager-v2.2-beta.1-b33-release.apk
+  apksigner verify --print-certs nac-unchained-manager-v2.2-beta.1-b34-release.apk
   ```
 Expected **Signing Cert SHA-256** *(must match across updates)*: `0B:C1:15:5A:C5:25:8B:94:3B:9C:E2:B1:12:9C:50:F3:5D:EF:83:DB:CA:54:87:AB:42:75:12:A7:AD:7C:A3:A2`
 <!-- CHECKSUM_CMDS:END -->
